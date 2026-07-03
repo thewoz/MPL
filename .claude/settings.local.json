@@ -4,7 +4,13 @@
       "Bash(ls -la /usr/local/include/mpl)",
       "Bash(pkg-config --exists opencv4)",
       "Bash(pkg-config --exists opencv)",
-      "Bash(echo \"exit: $?\")"
+      "Bash(echo \"exit: $?\")",
+      "Bash(git -C /Users/thewoz/Dropbox/Research/MPL log --oneline -25)",
+      "Bash(cat)",
+      "Bash(bash /tmp/check_functions.sh)",
+      "Bash(pkg-config --modversion opencv4)",
+      "Read(//opt/homebrew/include/**)",
+      "Bash(clang++ --version)"
     ]
   }
 }
