@@ -20,6 +20,9 @@
 #ifndef _H_MPL_MATH_MATH_H_
 #define _H_MPL_MATH_MATH_H_
 
+#include <cstdio>
+#include <cstdlib>
+
 #include <cmath>
 
 #include <vector>
@@ -32,15 +35,26 @@
 #include <mpl/math/matrix.hpp>
 
 //****************************************************************************/
-// namespace mpl
+// namespace mpl::math
 //****************************************************************************/
-namespace mpl {
+namespace mpl::math {
 
   //****************************************************************************/
   // combinations()
   //****************************************************************************/
-  void combinations(size_t n, size_t k, std::vector<std::vector<size_t>> & combinations, size_t maxCombinationsNum = std::numeric_limits<size_t>::max(), bool random = false) {
+  // [USO] MPL: math.hpp(2) | COBBS: zStat.cpp(2), acaso.cpp
+  inline void combinations(size_t n, size_t k, std::vector<std::vector<size_t>> & combinations, size_t maxCombinationsNum = std::numeric_limits<size_t>::max(), bool random = false) {
     
+    if(k > n){
+      fprintf(stderr, "mpl::math::combinations() error: k must be <= n\n");
+      abort();
+    }
+
+    if(random && maxCombinationsNum == std::numeric_limits<size_t>::max()){
+      fprintf(stderr, "mpl::math::combinations() error: with random=true an explicit maxCombinationsNum is required\n");
+      abort();
+    }
+
     static std::random_device rd;
     static std::mt19937 g(rd());
     
@@ -97,7 +111,8 @@ namespace mpl {
   //****************************************************************************/
   // polySolve()
   //****************************************************************************/
-  size_t polySolve(const std::vector<double> & coeff, std::vector<double> & sol) {
+  // [USO] mai chiamata (MPL, COBBS, LIBS; CVL/OGL non usano MPL)
+  inline size_t polySolve(const std::vector<double> & coeff, std::vector<double> & sol) {
     
     std::vector<cv::Complex<double>> roots;
 
@@ -105,10 +120,12 @@ namespace mpl {
 
     for(size_t i=0; i<roots.size(); i++) {
 
-      if(roots[i].im == 0) sol.push_back(roots[i].re);
-      
+      // le radici reali calcolate numericamente hanno una parte immaginaria
+      // residua ~1e-16: serve una tolleranza, non il confronto esatto con 0
+      if(std::abs(roots[i].im) <= 1.0e-9 * (1.0 + std::abs(roots[i].re))) sol.push_back(roots[i].re);
+
     }
-    
+
     return sol.size();
     
   }
@@ -116,7 +133,8 @@ namespace mpl {
   //****************************************************************************/
   // polySolve()
   //****************************************************************************/
-  size_t polySolveAll(const std::vector<double> & coeff, std::vector<double> & sol) {
+  // [USO] MPL: utils.hpp
+  inline size_t polySolveAll(const std::vector<double> & coeff, std::vector<double> & sol) {
     
     std::vector<cv::Complex<double>> roots;
     
@@ -135,16 +153,19 @@ namespace mpl {
   //****************************************************************************/
   // solveCubic()
   //****************************************************************************/
-  size_t solveCubic(const std::vector<double> & coeff, std::vector<double> & sol) {
+  // [USO] MPL: math.hpp
+  inline size_t solveCubic(const std::vector<double> & coeff, std::vector<double> & sol) {
     
     std::vector<double> roots;
 
-    cv::solveCubic(coeff, roots);
+    // cv::solveCubic restituisce il numero di radici reali trovate;
+    // il filtro "!= 0" scartava anche le radici genuinamente nulle
+    int rootsNum = cv::solveCubic(coeff, roots);
 
-    for(size_t i=0; i<roots.size(); i++) {
-      if(roots[i] != 0) sol.push_back(roots[i]);
+    for(int i=0; i<rootsNum && i<(int)roots.size(); i++) {
+      sol.push_back(roots[i]);
     }
-    
+
     return sol.size();
     
   }
@@ -152,7 +173,8 @@ namespace mpl {
   //****************************************************************************/
   // svd()
   //****************************************************************************/
-  void svd(cv::Mat & A, cv::Mat & W, cv::Mat & U, cv::Mat & V, int flags = 0) {
+  // [USO] MPL: utils.hpp(7), reconstruction.hpp(2) | LIBS: trifocal.hpp(6)
+  inline void svd(cv::Mat & A, cv::Mat & W, cv::Mat & U, cv::Mat & V, int flags = 0) {
 
     // NOTE:
     //     cv::SVD::MODIFY_A e' ignorato in OpenCV
@@ -165,10 +187,11 @@ namespace mpl {
   //****************************************************************************/
   // eigen()
   //****************************************************************************/
-  void eigen(const mpl::Mat & A, mpl::Vec & eigenvalues, mpl::Mat & eigenvectors) {
+  // [USO] MPL: utils.hpp, mvee.hpp, math.hpp
+  inline void eigen(const mpl::Mat & A, mpl::Vec & eigenvalues, mpl::Mat & eigenvectors) {
 
     if(A.rows != A.cols) {
-      fprintf(stderr, "error mpl::eigen() - matrix must be symmetric\n");
+      fprintf(stderr, "mpl::math::eigen() error: matrix must be square\n");
       abort();
     }
 
@@ -198,6 +221,7 @@ namespace mpl {
     }
       
     // Ordino gli autovalori
+    // [USO] MPL: stdio.hpp(2), neighbors.hpp, stat.hpp | COBBS: clustering.cpp(11), main.cpp(3), tofu.cpp(2), maat.cpp(2), cells4xLineage.cpp(2), +3 file | LIBS: handmatch.hpp, pijk.hpp, features.hpp, custom_math.hpp
     std::sort(solution.begin(), solution.end(), [](const auto & a, const auto & b) { return a.first < b.first; });
 
     // Ricopio ordinando
@@ -208,7 +232,7 @@ namespace mpl {
     
   }
 
-} // namespace mpl
+} // namespace mpl::math
 
 
 #endif // _H_MPL_MATH_MATH_H_

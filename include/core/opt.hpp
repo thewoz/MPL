@@ -73,6 +73,7 @@ namespace mpl {
       //*****************************************************************************/
       // printHeader
       //*****************************************************************************/
+      // [USO] MPL: opt.hpp(3)
       void printHeader(FILE * output = stderr, bool mode = false) {
         
         if(!key.empty()) fprintf(output, "-%s ", key.c_str());
@@ -88,6 +89,7 @@ namespace mpl {
       //*****************************************************************************/
       // printInfo
       //*****************************************************************************/
+      // [USO] MPL: opt.hpp(2)
       void printInfo(FILE * output = stderr) {
         
         std::cout << std::setw(10);
@@ -107,6 +109,7 @@ namespace mpl {
       //*****************************************************************************/
       // isDefined
       //*****************************************************************************/
+      // [USO] MPL: opt.hpp(5) | COBBS: talpa.cpp(19), dynamicDebug.cpp(9), trajectoriesCleaner.cpp(5), trajectoriesDebug.cpp(5), clustering.cpp(4), +12 file  [conteggio cumulativo degli overload]
       inline bool isDefined() const { return isInArgv; }
       
       //*****************************************************************************/
@@ -148,20 +151,29 @@ namespace mpl {
     enum { NO_MANDATORY, IS_MANDATORY };
     enum { NONE_ARGUMENT, HAVE_ARGUMENT };
     
+    // [USO] COBBS: main.cpp(3), cells.cpp(2), corners.cpp, calibration.cpp, kali.cpp, +19 file
     static void addProgram(const std::string & _name, const std::string & _shortDescription = "", const std::string & _description = "") { name = _name;  shortDescription = _shortDescription; description = _description; }
     
+    // [USO] MPL: opt.cpp
     static void addProgramName(const std::string & _name) { name = _name; }
+    // [USO] MPL: opt.cpp | COBBS: main.cpp(3), cells.cpp(2), corners.cpp, calibration.cpp, kali.cpp, +18 file
     static void addShortDescription(const std::string & _shortDescription) { shortDescription = _shortDescription; }
+    // [USO] MPL: opt.cpp | COBBS: talpa.cpp, main.cpp
     static void addDescription(const std::string & _description) { description = _description; }
     
+    // [USO] COBBS: cayley.cpp(2)
     static void addInfo(const std::string & _version, const std::string & _credits, const std::string & _license) { version = _version; credits = _credits; license = _license; }
+    // [USO] MPL: opt.cpp | COBBS: main.cpp(3), cells.cpp(2), corners.cpp, calibration.cpp, kali.cpp, +19 file
     static void addVersion(const std::string & _version) { version = _version; }
+    // [USO] MPL: opt.cpp | COBBS: main.cpp(3), cells.cpp(2), corners.cpp, calibration.cpp, kali.cpp, +19 file
     static void addCredits(const std::string & _credits) { credits = _credits; }
+    // [USO] MPL: opt.cpp | COBBS: main.cpp(3), cells.cpp(2), corners.cpp, calibration.cpp, kali.cpp, +19 file
     static void addLicense(const std::string & _license) { license = _license; }
     
     //*****************************************************************************/
     // add
     //*****************************************************************************/
+    // [USO] MPL: opt.cpp(7), opt.hpp(6), cplex.hpp(3), loader.hpp, histogram.hpp | COBBS: cells4xLineage.cpp(24), cells.cpp(21), trajectoriesCleaner.cpp(18), cells4x.cpp(18), talpa.cpp(15), +21 file | LIBS: modules.hpp(24), cells.hpp(19), param.hpp(5), rotary.hpp(4), trajectories2d.hpp(2), +7 file  [nome comune: possibili falsi positivi; conteggio cumulativo degli overload]
     static void add(const std::string & key, const std::string & description, int haveArgument, bool isMandatory, const std::string & value = "") {
       
       add(key, description, "", haveArgument, isMandatory, value);
@@ -171,13 +183,14 @@ namespace mpl {
     //*****************************************************************************/
     // add
     //*****************************************************************************/
+    // [USO] MPL: opt.cpp(7), opt.hpp(6), cplex.hpp(3), loader.hpp, histogram.hpp | COBBS: cells4xLineage.cpp(24), cells.cpp(21), trajectoriesCleaner.cpp(18), cells4x.cpp(18), talpa.cpp(15), +21 file | LIBS: modules.hpp(24), cells.hpp(19), param.hpp(5), rotary.hpp(4), trajectories2d.hpp(2), +7 file  [nome comune: possibili falsi positivi; conteggio cumulativo degli overload]
     static bool add(const std::string & key, const std::string & description, const std::string & longDescription, int haveArgument, bool isMandatory, const std::string & value = "") {
       
       opt::param_t opt;
       
       std::vector<std::string> keys;
       
-      std::parse(key, " ", keys);
+      mpl::parse(key, " ", keys);
       
       if(keys.size() > 2) {
         fprintf(stderr, "mpl::opt::add() error: an option can be have only one long and one short descriptor\n");
@@ -189,6 +202,7 @@ namespace mpl {
         else opt.longKey = keys[i];
       }
       
+      // [USO] MPL: opt.hpp(9), configure.hpp(6), bimap.hpp(4), ssh.hpp(4), alphaShape.hpp(4), +1 file | COBBS: cells4xLineage.cpp(13), maat.cpp(9), cells4x.cpp(7), trajectoriesDebug.cpp(6), main.cpp(6), +4 file | LIBS: pijk.hpp(6), trajectory2d.hpp(5), point2d.hpp(3), trajectories3d.hpp(2), cells.hpp, +4 file  [nome comune: possibili falsi positivi; conteggio cumulativo degli overload]
       if(find(opt.key) || find(opt.longKey)) {
         fprintf(stderr, "mpl::opt::add() error: option \"%s\" already defined\n", key.c_str());
         abort();
@@ -222,6 +236,7 @@ namespace mpl {
     //*****************************************************************************/
     // extractOption()
     //*****************************************************************************/
+    // [USO] MPL: opt.hpp(2)
     static std::string extractOption(const std::string & arg) {
       
       size_t pos = 0;
@@ -240,6 +255,7 @@ namespace mpl {
     // get()
     //*****************************************************************************/
     template <class T>
+    // [USO] MPL: cameraSystem.hpp(12), opt.hpp(10), curl.hpp(8), params.hpp(7), opt.cpp(3), +6 file | COBBS: dynamicDebug.cpp(39), cells.cpp(36), undistort.cpp(33), main.cpp(29), cells4xLineage.cpp(24), +29 file | LIBS: points2d.hpp(38), points3d.hpp(20), track.hpp(14), handmatch.hpp(13), param.hpp(12), +10 file  [nome comune: possibili falsi positivi; conteggio cumulativo degli overload]
     static T get(const std::string & key) {
       
       std::string tmp = get(key);
@@ -259,16 +275,19 @@ namespace mpl {
     //*****************************************************************************/
     // dump()
     //*****************************************************************************/
+    // [USO] COBBS: clustering.cpp(9), handmatch.cpp, trajectoriesCleaner.cpp, trajectoriesDebug.cpp, simulaZ.cpp, +1 file | LIBS: inparams.hpp, trajectories3d.hpp, handmatch.hpp, pijk.hpp
     static void dump(FILE * output) { fprintf(output, "%s\n", args.c_str()); fflush(output); }
     
     //*****************************************************************************/
     // getArgs()
     //*****************************************************************************/
+    // [USO] mai chiamata (MPL, COBBS, LIBS; CVL/OGL non usano MPL)
     static void getArgs(std::string & str) { str = args; }
     
     //*****************************************************************************/
     // init()
     //*****************************************************************************/
+    // [USO] MPL: opt.hpp(4), algorithm.hpp, log.hpp, opt.cpp | COBBS: main.cpp(12), cells4xLineage.cpp(9), icaro.cpp(9), cells4x.cpp(8), cells.cpp(8), +30 file | LIBS: param.hpp(6), exparams.hpp(5), trajectory2d.hpp(3), rotary.hpp(3), histo2D.hpp(3), +7 file  [nome comune: possibili falsi positivi]
     static void init(int argc, const char * argv[]) {
       
       if(argc == 1) { usage(); exit(EXIT_FAILURE); }
@@ -289,6 +308,7 @@ namespace mpl {
         
         if(waitForArgument) {
           // se trovo che il prossimo argomento è un opzione mi incacchio
+          // [USO] MPL: opt.hpp(9), configure.hpp(6), bimap.hpp(4), ssh.hpp(4), alphaShape.hpp(4), +1 file | COBBS: cells4xLineage.cpp(13), maat.cpp(9), cells4x.cpp(7), trajectoriesDebug.cpp(6), main.cpp(6), +4 file | LIBS: pijk.hpp(6), trajectory2d.hpp(5), point2d.hpp(3), trajectories3d.hpp(2), cells.hpp, +4 file  [nome comune: possibili falsi positivi; conteggio cumulativo degli overload]
           if(opt::find(extractOption(argv[i]))) {
             fprintf(stderr, "mpl::opt::init() error: the '%s' option needs an argument\n", option.c_str());
             exit(EXIT_FAILURE);
@@ -348,6 +368,7 @@ namespace mpl {
     //*****************************************************************************/
     // set()
     //*****************************************************************************/
+    // [USO] MPL: opt.cpp(3), opt.hpp(2) | COBBS: clustering.cpp(8), main.cpp(6), From3DTrajectoriesToPointsAndLinks.cpp(5), tofu.cpp(3), CheckDynamicLinks.cpp(2), +6 file | LIBS: candidates.hpp(3), point2d.hpp, pijk.hpp  [nome comune: possibili falsi positivi; conteggio cumulativo degli overload]
     static bool set(const std::string & key, const std::string & value) {
       
       opt::param_t * optPtr = NULL;
@@ -368,6 +389,7 @@ namespace mpl {
     // set()
     //*****************************************************************************/
     template <class T>
+    // [USO] MPL: opt.cpp(3), opt.hpp(2) | COBBS: clustering.cpp(8), main.cpp(6), From3DTrajectoriesToPointsAndLinks.cpp(5), tofu.cpp(3), CheckDynamicLinks.cpp(2), +6 file | LIBS: candidates.hpp(3), point2d.hpp, pijk.hpp  [nome comune: possibili falsi positivi; conteggio cumulativo degli overload]
     static bool set(const std::string &  key, const T & value) {
       
       opt::param_t * optPtr = NULL;
@@ -394,6 +416,7 @@ namespace mpl {
     //*****************************************************************************/
     // get()
     //*****************************************************************************/
+    // [USO] MPL: cameraSystem.hpp(12), opt.hpp(10), curl.hpp(8), params.hpp(7), opt.cpp(3), +6 file | COBBS: dynamicDebug.cpp(39), cells.cpp(36), undistort.cpp(33), main.cpp(29), cells4xLineage.cpp(24), +29 file | LIBS: points2d.hpp(38), points3d.hpp(20), track.hpp(14), handmatch.hpp(13), param.hpp(12), +10 file  [nome comune: possibili falsi positivi; conteggio cumulativo degli overload]
     static std::string get(const std::string & key) {
       
       opt::param_t * optPtr = NULL;
@@ -419,11 +442,12 @@ namespace mpl {
     //*****************************************************************************/
     // getList()
     //*****************************************************************************/
+    // [USO] COBBS: calibration.cpp, trajectoriesCleaner.cpp, idra.cpp
     static std::vector<std::string> getList(const std::string & key) {
       
       std::vector<std::string> tokens;
       
-      std::parse(mpl::opt::get(key), ",", tokens);
+      mpl::parse(mpl::opt::get(key), ",", tokens);
       
       return tokens;
       
@@ -432,24 +456,27 @@ namespace mpl {
     //*****************************************************************************/
     // getInt()
     //*****************************************************************************/
+    // [USO] COBBS: idra.cpp(27), talpa.cpp(17), argo.cpp(5), trajectoriesDebug.cpp(4), calibration.cpp(3), +9 file
     static int getInt(const std::string & key) { return get<int>(key); }
     
     //*****************************************************************************/
     // getReal()
     //*****************************************************************************/
+    // [USO] COBBS: idra.cpp(20), argo.cpp(17), kali.cpp(3), gathering.cpp(2), calibration.cpp, +4 file
     static double getReal(const std::string & key) { return get<double>(key); }
     
     //*****************************************************************************/
     // getListPairs()
     //*****************************************************************************/
     template <class T>
+    // [USO] COBBS: talpa.cpp
     static std::vector<T> getListPairs(const std::string & key) {
       
       std::vector<T> output;
       
       std::vector<std::string> tokens;
       
-      std::parse(mpl::opt::get(key), " ", tokens);
+      mpl::parse(mpl::opt::get(key), " ", tokens);
       
       std::vector<std::string> coords;
       
@@ -457,7 +484,7 @@ namespace mpl {
         
         if(tokens[i].empty()) continue;
         
-        std::parse(tokens[i], ",", coords);
+        mpl::parse(tokens[i], ",", coords);
         
         output.push_back(T(atof(coords[0].c_str()),atof(coords[1].c_str())));
         
@@ -470,11 +497,12 @@ namespace mpl {
     //****************************************************************************/
     // getRange()
     //****************************************************************************/
+    // [USO] MPL: configure.hpp, opt.hpp | COBBS: gathering.cpp(2), undistort.cpp, talpa.cpp, dynamicDebug.cpp
     static cv::Range getRange(const std::string & key) {
       
       std::vector<std::string> tokens;
       
-      std::parse(mpl::opt::get(key), "-", tokens);
+      mpl::parse(mpl::opt::get(key), "-", tokens);
       
       if(tokens.size() != 2) {
         fprintf(stderr, "mpl::opt::getRange() error: cannot parse '%s'\n", key.c_str());
@@ -488,11 +516,12 @@ namespace mpl {
     //****************************************************************************/
     // getPoint()
     //****************************************************************************/
+    // [USO] MPL: opt.hpp | COBBS: FromPijkLabelToPijkId.cpp(4), FromPijkToTrajectories.cpp(4), FromDynamicLinksLabelToDynamicLinksId.cpp(3)
     static cv::Point2d getPoint(const std::string & key) {
       
       std::vector<std::string> tokens;
       
-      std::parse(mpl::opt::get(key), ",", tokens);
+      mpl::parse(mpl::opt::get(key), ",", tokens);
       
       if(tokens.size() != 2) {
         fprintf(stderr, "mpl::opt::getPoint() error: cannot parse '%s'\n", key.c_str());
@@ -506,11 +535,12 @@ namespace mpl {
     //****************************************************************************/
     // getSize
     //****************************************************************************/
+    // [USO] MPL: cplex.hpp(2), opt.hpp | COBBS: corners.cpp(3), zero.cpp(2), calibration.cpp
     static cv::Size getSize(const std::string & key) {
       
       std::vector<std::string> tokens;
       
-      std::parse(mpl::opt::get(key), "x", tokens);
+      mpl::parse(mpl::opt::get(key), "x", tokens);
       
       if(tokens.size() != 2) {
         fprintf(stderr, "mpl::opt::getSize() error: cannot parse '%s'\n", key.c_str());
@@ -524,6 +554,7 @@ namespace mpl {
     //*****************************************************************************/
     // isDefined()
     //*****************************************************************************/
+    // [USO] MPL: opt.hpp(5) | COBBS: talpa.cpp(19), dynamicDebug.cpp(9), trajectoriesCleaner.cpp(5), trajectoriesDebug.cpp(5), clustering.cpp(4), +12 file  [conteggio cumulativo degli overload]
     static bool isDefined(const std::string & key) {
       
       const opt::param_t * optPtr = NULL;
@@ -539,6 +570,7 @@ namespace mpl {
     //*****************************************************************************/
     // isDefined()
     //*****************************************************************************/
+    // [USO] MPL: opt.hpp(5) | COBBS: talpa.cpp(19), dynamicDebug.cpp(9), trajectoriesCleaner.cpp(5), trajectoriesDebug.cpp(5), clustering.cpp(4), +12 file  [conteggio cumulativo degli overload]
     static bool isDefined(const std::initializer_list<std::string> & values) {
       
       for(auto const & key : values) {
@@ -561,13 +593,14 @@ namespace mpl {
     //*****************************************************************************/
     // isEqual()
     //*****************************************************************************/
+    // [USO] MPL: opt.hpp(3), configure.hpp(2), stdlib.hpp | COBBS: idra.cpp(35), tofu.cpp(20), kali.cpp(12), argo.cpp(8), temi.cpp(7), +4 file  [conteggio cumulativo degli overload]
     static bool isEqual(const std::string & key, const std::initializer_list<std::string> & values) {
 
       const opt::param_t * optPtr = NULL;
 
       if((optPtr = find(key)) != NULL) {
 
-        return std::isEqual(optPtr->value, values);
+        return mpl::isEqual(optPtr->value, values);
 
       }
 
@@ -579,6 +612,7 @@ namespace mpl {
     //*****************************************************************************/
     // isEqual()
     //*****************************************************************************/
+    // [USO] MPL: opt.hpp(3), configure.hpp(2), stdlib.hpp | COBBS: idra.cpp(35), tofu.cpp(20), kali.cpp(12), argo.cpp(8), temi.cpp(7), +4 file  [conteggio cumulativo degli overload]
     static bool isEqual(const std::string & key, const std::string & value) {
       
       return isEqual(key, {value});
@@ -588,6 +622,7 @@ namespace mpl {
     //*****************************************************************************/
     // usage()
     //*****************************************************************************/
+    // [USO] MPL: opt.hpp(2), opt.cpp | COBBS: CreateDiff.cpp(3), histo.cpp(3)
     static void usage(FILE * output = stderr) {
             
       fprintf(output, "\nUSAGE: %s", name.c_str());
@@ -623,6 +658,7 @@ namespace mpl {
     //*****************************************************************************/
     // getInfo() - print the information about an option
     //*****************************************************************************/
+    // [USO] MPL: opt.cpp
     static bool getInfo(const std::string & key, FILE * output = stderr) {
       
       opt::param_t * optPtr = NULL;
@@ -644,6 +680,7 @@ namespace mpl {
     //*****************************************************************************/
     // find()
     //*****************************************************************************/
+    // [USO] MPL: opt.hpp(9), configure.hpp(6), bimap.hpp(4), ssh.hpp(4), alphaShape.hpp(4), +1 file | COBBS: cells4xLineage.cpp(13), maat.cpp(9), cells4x.cpp(7), trajectoriesDebug.cpp(6), main.cpp(6), +4 file | LIBS: pijk.hpp(6), trajectory2d.hpp(5), point2d.hpp(3), trajectories3d.hpp(2), cells.hpp, +4 file  [nome comune: possibili falsi positivi; conteggio cumulativo degli overload]
     static inline opt::param_t * find(const std::string & key) {
       
       if(key.empty()) return NULL;
@@ -661,6 +698,7 @@ namespace mpl {
     //*****************************************************************************/
     // check()
     //*****************************************************************************/
+    // [USO] MPL: opt.hpp(2), params.hpp, tests.cpp  [nome comune: possibili falsi positivi]
     static bool check() {
       
       std::vector<std::size_t> isNotOk;
@@ -698,14 +736,14 @@ namespace mpl {
   }; // class opt
 
 
-  std::vector<opt::param_t> opt::opts             = std::vector<opt::param_t>();
-  std::string               opt::name             = "";
-  std::string               opt::shortDescription = "";
-  std::string               opt::description      = "";
-  std::string               opt::version          = "";
-  std::string               opt::credits          = "";
-  std::string               opt::license          = "";
-  std::string               opt::args             = "";
+  inline std::vector<opt::param_t> opt::opts             = std::vector<opt::param_t>();
+  inline std::string               opt::name             = "";
+  inline std::string               opt::shortDescription = "";
+  inline std::string               opt::description      = "";
+  inline std::string               opt::version          = "";
+  inline std::string               opt::credits          = "";
+  inline std::string               opt::license          = "";
+  inline std::string               opt::args             = "";
 
 
   //****************************************************************************/

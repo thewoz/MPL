@@ -40,11 +40,12 @@
 //*****************************************************************************/
 // std
 //*****************************************************************************/
-namespace std {
+namespace mpl {
 
   //****************************************************************************/
   // normalize()
   //****************************************************************************/
+  // [USO] COBBS: gui.hpp, main.cpp
   inline std::string normalize(const std::string & value) {
     
     std::string lowered;
@@ -62,11 +63,13 @@ namespace std {
   //*****************************************************************************/
   // bool2str
   //*****************************************************************************/
+  // [USO] mai chiamata (MPL, COBBS, LIBS; CVL/OGL non usano MPL)
   inline const char * bool2str(bool value) { return value ? "true" : "false"; }
 
   //*****************************************************************************/
   // itoa
   //*****************************************************************************/
+  // [USO] MPL: stdlib.hpp  [conteggio cumulativo degli overload]
   inline char * itoa(int value, char * result, int base = 10) {
     
     // check that the base if valid
@@ -102,18 +105,22 @@ namespace std {
   //*****************************************************************************/
   // itoa
   //*****************************************************************************/
-  inline char * itoa(int value, int base = 10) {
-   
-    static char str[LINE_MAX];
-    
-    return itoa(value, str, base);
-    
+  // restituisce una std::string: la versione precedente usava un buffer
+  // statico condiviso (non thread-safe e invalidato dalla chiamata successiva)
+  // [USO] MPL: stdlib.hpp  [conteggio cumulativo degli overload]
+  inline std::string itoa(int value, int base = 10) {
+
+    char str[8 * sizeof(int) + 2];
+
+    return std::string(itoa(value, str, base));
+
   }
 
   //*****************************************************************************/
   // decToHex():
   // function to convert decimal to hexadecimal
   //*****************************************************************************/
+  // [USO] mai chiamata (MPL, COBBS, LIBS; CVL/OGL non usano MPL)
   inline std::string decToHex(int n) {
 
     // Two upper-case hexadecimal digits for a single byte (0-255).
@@ -128,6 +135,7 @@ namespace std {
   //*****************************************************************************/
   // ceilToSignificantFigures
   //*****************************************************************************/
+  // [USO] mai chiamata (MPL, COBBS, LIBS; CVL/OGL non usano MPL)
   inline double ceilToSignificantFigures(double num, int n = 1) {
     
     if(num == 0) return 0;
@@ -147,6 +155,7 @@ namespace std {
   //*****************************************************************************/
   // parse
   //*****************************************************************************/
+  // [USO] MPL: opt.hpp(7), configure.hpp(4), stdlib.hpp | COBBS: cells4xLineage.cpp | LIBS: cells.hpp(3)  [nome comune: possibili falsi positivi; conteggio cumulativo degli overload]
   inline void parse(const std::string & str, const std::string & delimiter, std::vector<std::string> & tokens) {
   
     tokens.clear();
@@ -154,7 +163,7 @@ namespace std {
     std::size_t last = 0;
     std::size_t next = 0;
     
-    while((next = str.find(delimiter, last)) != string::npos) {
+    while((next = str.find(delimiter, last)) != std::string::npos) {
       
       tokens.push_back(str.substr(last, next-last));
       
@@ -169,6 +178,7 @@ namespace std {
   //*****************************************************************************/
   // parse
   //*****************************************************************************/
+  // [USO] MPL: opt.hpp(7), configure.hpp(4), stdlib.hpp | COBBS: cells4xLineage.cpp | LIBS: cells.hpp(3)  [nome comune: possibili falsi positivi; conteggio cumulativo degli overload]
   inline std::vector<std::string> parse(const std::string & str, const std::string & delimiter) {
     
     std::vector<std::string> tokens;
@@ -196,6 +206,7 @@ namespace std {
   // intersection
   //*****************************************************************************/
   template<typename T1, typename T2>
+  // [USO] MPL: stdlib.hpp | COBBS: clustering.cpp(4), CheckDynamicLinks.cpp, CheckStaticLinks.cpp, tofu.cpp | LIBS: pijk.hpp(2), handmatch.hpp  [conteggio cumulativo degli overload]
   size_t intersection(const T1 & s1, const T2 & s2) {
     util_set::counter_t c;
     std::set_intersection(s1.begin(), s1.end(), s2.begin(), s2.end(), std::back_inserter(c));
@@ -206,6 +217,7 @@ namespace std {
   // difference
   //*****************************************************************************/
   template<typename T1, typename T2>
+  // [USO] mai chiamata (MPL, COBBS, LIBS; CVL/OGL non usano MPL)  [conteggio cumulativo degli overload]
   size_t difference(const T1 & s1, const T2 & s2) {
     util_set::counter_t c;
     std::set_difference(s1.begin(), s1.end(), s2.begin(), s2.end(), std::back_inserter(c));
@@ -216,6 +228,7 @@ namespace std {
   // equal
   //*****************************************************************************/
   template<typename T1, typename T2>
+  // [USO] MPL: stdio.hpp  [nome comune: possibili falsi positivi]
   bool equal(const T1& s1, const T2& s2) {
     
     if(s1.size() != s2.size()) return false;
@@ -238,12 +251,14 @@ namespace std {
 //   }
 
   template<class T>
+  // [USO] MPL: stdlib.hpp | COBBS: clustering.cpp(4), CheckDynamicLinks.cpp, CheckStaticLinks.cpp, tofu.cpp | LIBS: pijk.hpp(2), handmatch.hpp  [conteggio cumulativo degli overload]
   void intersection(const T & s1, const T & s2, T & r) {
     r.clear();
     std::set_intersection(s1.begin(), s1.end(), s2.begin(), s2.end(), std::inserter(r, r.begin()));
    }
 
   template<class T>
+  // [USO] MPL: stdlib.hpp | COBBS: clustering.cpp(4), CheckDynamicLinks.cpp, CheckStaticLinks.cpp, tofu.cpp | LIBS: pijk.hpp(2), handmatch.hpp  [conteggio cumulativo degli overload]
   T intersection(const T & s1, const T & s2) {
     T r;
     std::set_intersection(s1.begin(), s1.end(), s2.begin(), s2.end(), std::inserter(r, r.begin()));
@@ -254,12 +269,14 @@ namespace std {
   // difference
   //*****************************************************************************/
   template<typename T1, typename T2>
+  // [USO] mai chiamata (MPL, COBBS, LIBS; CVL/OGL non usano MPL)  [conteggio cumulativo degli overload]
   size_t difference(const T1& s1, const T2& s2, T1 & r) {
     r.resize(s1.size()+s2.size());
     auto it = std::set_difference(s1.begin(), s1.end(), s2.begin(), s2.end(), r.begin());
     r.resize(it-r.begin());
   }
 
+  // [USO] mai chiamata (MPL, COBBS, LIBS; CVL/OGL non usano MPL)
   inline bool is_number(const std::string& s){
     return !s.empty() && std::all_of(s.begin(), s.end(), [](unsigned char c){ return std::isdigit(c); });
   }
@@ -267,6 +284,7 @@ namespace std {
   //****************************************************************************/
   // exec
   //****************************************************************************/
+  // [USO] COBBS: main.cpp(3), cayley.cpp  [nome comune: possibili falsi positivi; conteggio cumulativo degli overload]
   inline void exec(const std::string & _command) {
 
     std::string command = "export PATH=$PATH:/usr/local/bin && " + _command;
@@ -278,6 +296,7 @@ namespace std {
   //****************************************************************************/
   // exec
   //****************************************************************************/
+  // [USO] COBBS: main.cpp(3), cayley.cpp  [nome comune: possibili falsi positivi; conteggio cumulativo degli overload]
   inline void exec(const std::string & path, const std::string & _command) {
 
     std::string command = "export PATH=$PATH:/usr/local/bin && cd " + path + " && " + _command;
@@ -289,6 +308,7 @@ namespace std {
   //*****************************************************************************/
   // isEqual()
   //*****************************************************************************/
+  // [USO] MPL: opt.hpp(3), configure.hpp(2), stdlib.hpp | COBBS: idra.cpp(35), tofu.cpp(20), kali.cpp(12), argo.cpp(8), temi.cpp(7), +4 file  [conteggio cumulativo degli overload]
   inline bool isEqual(const std::string & str, const std::initializer_list<std::string> & values) {
  
     for(auto const & value : values) {
@@ -304,6 +324,7 @@ namespace std {
   //*****************************************************************************/
   // isEqual()
   //*****************************************************************************/
+  // [USO] MPL: opt.hpp(3), configure.hpp(2), stdlib.hpp | COBBS: idra.cpp(35), tofu.cpp(20), kali.cpp(12), argo.cpp(8), temi.cpp(7), +4 file  [conteggio cumulativo degli overload]
   inline bool isEqual(const std::string & key, const std::string & value) {
     
     return isEqual(key, {value});
@@ -311,7 +332,7 @@ namespace std {
   }
 
 
-} // namespace std
+} // namespace mpl
 
 
 #endif // _H_MPL_CORE_STDLIB_H_

@@ -21,6 +21,7 @@
 #define _H_MPL_MATH_CUBICSPLINE_H_
 
 #include <cstdlib>
+#include <cstdio>
 #include <cmath>
 
 #include <vector>
@@ -41,8 +42,19 @@ namespace mpl::cubicspline {
   // Generate the polynomials coefficients of the cubic spline for the given points
   //*****************************************************************************/
   template <typename T>
+  // [USO] MPL: mvee.hpp(12), cubicspline.hpp(3), mvee.cpp  [nome comune: possibili falsi positivi]
   std::vector<double> fit(const std::vector<T> & x, const std::vector<T> & y) {
     
+    if(x.size() != y.size()){
+      fprintf(stderr, "mpl::cubicspline::fit() error: x and y must have the same length\n");
+      abort();
+    }
+
+    if(x.size() < 4){
+      fprintf(stderr, "mpl::cubicspline::fit() error: at least 4 points are needed to fit a cubic\n");
+      abort();
+    }
+
     int size = (int)x.size();
     
     // valori sulle x
@@ -60,8 +72,15 @@ namespace mpl::cubicspline {
 
     
     const cv::Mat At = A.t();
-    
-    const cv::Mat invAtA = (At * A).inv();
+
+    // cv::Mat::inv() su matrice singolare restituisce una matrice di zeri
+    // senza segnalare nulla: uso cv::invert e controllo il risultato
+    cv::Mat invAtA;
+    // [USO] MPL: mvee.hpp(3), clustering.hpp
+    if(cv::invert(At * A, invAtA) == 0.0){
+      fprintf(stderr, "mpl::cubicspline::fit() error: singular system (degenerate x values)\n");
+      abort();
+    }
 
     cv::Mat coeff = (At*X).t() * invAtA;
     
@@ -92,7 +111,8 @@ namespace mpl::cubicspline {
   //*****************************************************************************/
   // interpolate
   //*****************************************************************************/
-  double interpolate(double x, const std::vector<double> & coefficients) {
+  // [USO] mai chiamata (MPL, COBBS, LIBS; CVL/OGL non usano MPL)
+  inline double interpolate(double x, const std::vector<double> & coefficients) {
     
     // mi calcolo la y
     return coefficients[0] + (coefficients[1] * x) + (coefficients[2] * x * x) + (coefficients[3] * x * x * x);

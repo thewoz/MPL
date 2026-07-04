@@ -59,16 +59,36 @@ namespace mpl {
 
     static dictionary_t params;
 
+    //****************************************************************************/
+    // lookup - cerca una chiave nel dizionario; se manca stampa l'errore
+    //          (col nome del getter chiamante) e chiama abort()
+    //****************************************************************************/
+    // [USO] MPL: configure.hpp(7)
+    static const std::string & lookup(const std::string & key, const char * caller) {
+
+      dictionary_t::const_iterator itrKeys = params.find(key);
+
+      if(itrKeys == params.end()) {
+        fprintf(stderr, "mpl::configure::%s() error: variable \"%s\" not defined\n", caller, key.c_str());
+        abort();
+      }
+
+      return itrKeys->second;
+
+    }
+
   public:
 
     //****************************************************************************/
     // init()
     //****************************************************************************/
+    // [USO] MPL: opt.hpp(4), algorithm.hpp, log.hpp, opt.cpp | COBBS: main.cpp(12), cells4xLineage.cpp(9), icaro.cpp(9), cells4x.cpp(8), cells.cpp(8), +30 file | LIBS: param.hpp(6), exparams.hpp(5), trajectory2d.hpp(3), rotary.hpp(3), histo2D.hpp(3), +7 file  [nome comune: possibili falsi positivi]
     static void init(const std::string & filePath) { load(filePath); }
 
     //****************************************************************************/
     // update()
     //****************************************************************************/
+    // [USO] MPL: camera.hpp(28) | COBBS: cells.cpp(15), cells4x.cpp(6), cells4xLineage.cpp(6), gui.hpp(5), simulaZ.cpp(3), +2 file  [nome comune: possibili falsi positivi]
     static void update(int argc, const char * argv[]) {
 
       std::string arg;
@@ -91,7 +111,7 @@ namespace mpl {
             std::string substr = arg.substr(inizio + 1, fine - inizio - 1);
 
             // divido i vari update
-            std::vector<std::string> tokens = std::parse(substr, ";");
+            std::vector<std::string> tokens = mpl::parse(substr, ";");
 
             // li parserizzo
             for(size_t i=0; i<tokens.size(); ++i)
@@ -108,6 +128,7 @@ namespace mpl {
     //****************************************************************************/
     // print()
     //****************************************************************************/
+    // [USO] MPL: tests.cpp(3), matrix.hpp(2), testVision.cpp(2), loader.cpp(2), histogram.hpp | COBBS: histo.cpp(2), trajectoriesCleaner.cpp, main.cpp | LIBS: trajectories2d.hpp(4), trajectories3d.hpp(3), trajectory2d.hpp(3), inparams.hpp(2), handmatch.hpp(2), +7 file  [nome comune: possibili falsi positivi]
     static void print(FILE * output = stdout) {
 
       dictionary_t::const_iterator it_param;
@@ -120,33 +141,24 @@ namespace mpl {
     //****************************************************************************/
     // isDefined
     //****************************************************************************/
-    static bool isDefined(const char * key) {
+    // [USO] MPL: opt.hpp(5) | COBBS: talpa.cpp(19), dynamicDebug.cpp(9), trajectoriesCleaner.cpp(5), trajectoriesDebug.cpp(5), clustering.cpp(4), +12 file
+    static bool isDefined(const std::string & key) {
 
-      dictionary_t::const_iterator itrKey;
+      dictionary_t::const_iterator itrKey = params.find(key);
 
-      if((itrKey=params.find(key)) == params.end()) {
+      if(itrKey == params.end()) return false;
 
-        return false;
-
-      } else {
-
-        if(itrKey->second.empty()) return false;
-
-        if(itrKey->second.c_str()[0]=='\0') return false;
-
-        return true;
-
-      }
+      return !itrKey->second.empty();
 
     }
 
     //****************************************************************************/
     // haveKey
     //****************************************************************************/
-    static bool haveKey(const char * key) {
+    // [USO] mai chiamata (MPL, COBBS, LIBS; CVL/OGL non usano MPL)
+    static bool haveKey(const std::string & key) {
 
-      if(params.find(key) == params.end()) return false;
-      else return true;
+      return params.find(key) != params.end();
 
     }
 
@@ -154,7 +166,8 @@ namespace mpl {
     // setParam
     //****************************************************************************/
     template <class T>
-    static void setParam(const char * key, const T & value) {
+    // [USO] COBBS: idra.cpp(8)  [conteggio cumulativo degli overload]
+    static void setParam(const std::string & key, const T & value) {
 
       std::stringstream oss;
       oss << value;
@@ -167,7 +180,8 @@ namespace mpl {
     // setParam
     //****************************************************************************/
     template <class T>
-    static void setParam(const char * key, const cv::Point_<T> & value) {
+    // [USO] COBBS: idra.cpp(8)  [conteggio cumulativo degli overload]
+    static void setParam(const std::string & key, const cv::Point_<T> & value) {
 
       char str[PATH_MAX];
 
@@ -180,24 +194,14 @@ namespace mpl {
     //****************************************************************************/
     // isEqual
     //****************************************************************************/
+    // [USO] MPL: opt.hpp(3), configure.hpp(2), stdlib.hpp | COBBS: idra.cpp(35), tofu.cpp(20), kali.cpp(12), argo.cpp(8), temi.cpp(7), +4 file  [conteggio cumulativo degli overload]
     static bool isEqual(const std::string & key, const std::initializer_list<std::string> & values){
 
-      dictionary_t::const_iterator itrKeys;
-
-      if((itrKeys = params.find(key)) == params.end()) {
-
-        fprintf(stderr, "mpl::configure::isEqual() error: variable \"%s\" not defined\n", key.c_str());
-        abort();
-
-      }
-
-      return std::isEqual(itrKeys->second, values);
+      return mpl::isEqual(lookup(key, "isEqual"), values);
 
     }
 
-    //****************************************************************************/
-    // isEqual
-    //****************************************************************************/
+    // [USO] MPL: opt.hpp(3), configure.hpp(2), stdlib.hpp | COBBS: idra.cpp(35), tofu.cpp(20), kali.cpp(12), argo.cpp(8), temi.cpp(7), +4 file  [conteggio cumulativo degli overload]
     static bool isEqual(const std::string & key, const std::string & value){
 
       return isEqual(key, {value});
@@ -205,177 +209,74 @@ namespace mpl {
     }
 
     //****************************************************************************/
-    // getInt
+    // getParam
     //****************************************************************************/
-    static int getInt(const char * key) {
+    template <class T = std::string>
+    // [USO] MPL: configure.hpp(5) | COBBS: temi.cpp(77), dynamicCicero.cpp(48), tofu.cpp(41), idra.cpp(12), argo.cpp(12), +1 file | LIBS: modules.hpp(30), algorithm.hpp(4)  [conteggio cumulativo degli overload]
+    static T getParam(const std::string & key) {
 
-      dictionary_t::const_iterator itrKeys;
-
-      if((itrKeys = params.find(key)) == params.end()) {
-
-        fprintf(stderr, "mpl::configure::getInt() error: variable \"%s\" not defined\n", key);
-        abort();
-
-      } else {
-
-        std::stringstream iss(itrKeys->second);
-        int value;
-        iss >> value;
-        return value;
-
-      }
+      std::stringstream iss(lookup(key, "getParam"));
+      T value;
+      iss >> value;
+      return value;
 
     }
 
     //****************************************************************************/
-    // getString
+    // getter tipizzati - deleghe a getParam<T>
     //****************************************************************************/
-    static std::string getString(const char * key) {
+    // [USO] COBBS: idra.cpp(27), talpa.cpp(17), argo.cpp(5), trajectoriesDebug.cpp(4), calibration.cpp(3), +9 file
+    static int         getInt   (const std::string & key) { return getParam<int>(key); }
+    // [USO] COBBS: idra.cpp(20), argo.cpp(17), kali.cpp(3), gathering.cpp(2), calibration.cpp, +4 file
+    static double      getReal  (const std::string & key) { return getParam<double>(key); }
+    // [USO] COBBS: argo.cpp(2), idra.cpp
+    static std::string getString(const std::string & key) { return getParam<std::string>(key); }
 
-      dictionary_t::const_iterator itrKeys;
-
-      if((itrKeys = params.find(key)) == params.end()) {
-
-        fprintf(stderr, "mpl::configure::getString() error: variable \"%s\" not defined\n", key);
-        abort();
-
-      } else {
-
-        std::stringstream iss(itrKeys->second);
-        std::string value;
-        iss >> value;
-        return value;
-
-      }
-
-    }
+    // definita dopo la specializzazione esplicita getParam<bool> (in fondo al file)
+    static bool        getBool  (const std::string & key);
 
     //****************************************************************************/
     // getRange
     //****************************************************************************/
-    static std::pair<int,int> getRange(const char * key) {
+    // [USO] MPL: configure.hpp, opt.hpp | COBBS: gathering.cpp(2), undistort.cpp, talpa.cpp, dynamicDebug.cpp
+    static std::pair<int,int> getRange(const std::string & key) {
 
-      dictionary_t::const_iterator itrKeys;
+      const std::string & value = lookup(key, "getRange");
 
-      if((itrKeys = params.find(key)) == params.end()) {
+      std::vector<std::string> tokens;
 
-        fprintf(stderr, "mpl::configure::getRange() error: variable \"%s\" not defined\n", key);
+      mpl::parse(value, "-", tokens);
+
+      if(tokens.size() != 2) {
+        fprintf(stderr, "mpl::configure::getRange() error: cannot parse '%s'\n", value.c_str());
         abort();
-
-      } else {
-
-        std::vector<std::string> tokens;
-
-        std::parse(itrKeys->second, "-", tokens);
-
-        if(tokens.size() != 2) {
-          fprintf(stderr, "mpl::configure::getRange() error: cannot parse '%s'\n", itrKeys->second.c_str());
-          abort();
-        }
-
-        return std::pair<int,int>(std::stoi(tokens[0]),std::stoi(tokens[1]));
-
       }
+
+      return std::pair<int,int>(std::stoi(tokens[0]),std::stoi(tokens[1]));
 
     }
 
     //*****************************************************************************/
     // getList()
     //*****************************************************************************/
-    static std::vector<std::string> getList(const char * key) {
+    // [USO] COBBS: calibration.cpp, trajectoriesCleaner.cpp, idra.cpp
+    static std::vector<std::string> getList(const std::string & key) {
 
-      dictionary_t::const_iterator itrKeys;
+      std::vector<std::string> tokens;
 
-      if((itrKeys = params.find(key)) == params.end()) {
+      mpl::parse(lookup(key, "getList"), ",", tokens);
 
-        fprintf(stderr, "mpl::configure::getList() error: variable \"%s\" not defined\n", key);
-        abort();
-
-      } else {
-
-        std::vector<std::string> tokens;
-
-        std::parse(itrKeys->second, ",", tokens);
-
-        return tokens;
-
-      }
-
-    }
-
-    //*****************************************************************************/
-    // getDouble()
-    //*****************************************************************************/
-    static double getReal(const char * key) {
-
-      dictionary_t::const_iterator itrKeys;
-
-      if((itrKeys = params.find(key)) == params.end()) {
-
-        fprintf(stderr, "mpl::configure::getReal() error: variable \"%s\" not defined\n", key);
-        abort();
-
-      } else {
-
-        std::stringstream iss(itrKeys->second);
-        double value;
-        iss >> value;
-        return value;
-
-      }
-
-    }
-
-    //*****************************************************************************/
-    // getBool()
-    //*****************************************************************************/
-    static bool getBool(const char * key) {
-
-      dictionary_t::const_iterator itrKeys;
-
-      if((itrKeys = params.find(key)) == params.end()) {
-
-        fprintf(stderr, "mpl::configure::getBool() error: variable \"%s\" not defined\n", key);
-        abort();
-
-      } else {
-
-        return (itrKeys->second.compare("ON") == 0);
-
-      }
+      return tokens;
 
     }
 
     //****************************************************************************/
     // addKey
     //****************************************************************************/
+    // [USO] MPL: configure.hpp
     static void addKey(const std::string & key, const std::string & value) {
 
-      params[key] = std::string(value);
-
-    }
-
-    //****************************************************************************/
-    // getParam
-    //****************************************************************************/
-    template <class T = std::string>
-    static T getParam(const char * key) {
-
-      dictionary_t::const_iterator itrKeys;
-
-      if((itrKeys = params.find(key)) == params.end()) {
-
-        fprintf(stderr, "mpl::configure::getParam() error: variable \"%s\" not defined\n", key);
-        abort();
-
-      } else {
-
-        std::stringstream iss(itrKeys->second);
-        T value;
-        iss >> value;
-        return value;
-
-      }
+      params[key] = value;
 
     }
 
@@ -386,6 +287,7 @@ namespace mpl {
     //****************************************************************************/
     // load
     //****************************************************************************/
+    // [USO] MPL: configure.hpp(2), fits.hpp, ssh.hpp, testVision.cpp, tests.cpp, +1 file | COBBS: main.cpp(10), cells4xLineage.cpp(9), cells4x.cpp(7), trajectoriesDebug.cpp(4), dynamicCicero.cpp(3), +18 file | LIBS: handmatch.hpp(6), landmark.hpp(4), exparams.hpp(4), inparams.hpp(3), worker.hpp(3), +6 file  [nome comune: possibili falsi positivi]
     static void load(std::string filePath) {
 
       mpl::io::expandPath(filePath);
@@ -400,13 +302,8 @@ namespace mpl {
 
       if(infile.is_open()) {
 
-        while(!infile.eof()) {
-
-          getline(infile, tmpLine);
-
+        while(getline(infile, tmpLine))
           parseLine(tmpLine);
-
-        }
 
         infile.close();
 
@@ -422,6 +319,7 @@ namespace mpl {
     //****************************************************************************/
     // trimSpace
     //****************************************************************************/
+    // [USO] MPL: configure.hpp(2)
     static void trimSpace(const std::string & str, size_t & start, size_t & end){
 
       for(; end>=start; --end)
@@ -439,6 +337,7 @@ namespace mpl {
     //****************************************************************************/
     // parseLine
     //****************************************************************************/
+    // [USO] MPL: configure.hpp(2), profile.hpp(2)
     static void parseLine(std::string tmpLine) {
 
       if(tmpLine.empty()) return;
@@ -467,26 +366,16 @@ namespace mpl {
 
   };
 
-  dictionary_t configure::params = dictionary_t();
+  inline dictionary_t configure::params = dictionary_t();
 
   //****************************************************************************/
   // specialization of the template function getParam()
   //****************************************************************************/
   template <>
-  bool configure::getParam(const char * key) {
+  // [USO] MPL: configure.hpp(5) | COBBS: temi.cpp(77), dynamicCicero.cpp(48), tofu.cpp(41), idra.cpp(12), argo.cpp(12), +1 file | LIBS: modules.hpp(30), algorithm.hpp(4)  [conteggio cumulativo degli overload]
+  inline bool configure::getParam(const std::string & key) {
 
-    dictionary_t::const_iterator itrKeys;
-
-    if((itrKeys = params.find(key)) == params.end()) {
-
-      fprintf(stderr, "mpl::configure::getParam() error: variable \"%s\" not defined\n", key);
-      abort();
-
-    } else {
-
-      return (itrKeys->second.compare("ON") == 0);
-
-    }
+    return (lookup(key, "getParam").compare("ON") == 0);
 
   }
 
@@ -494,20 +383,10 @@ namespace mpl {
   // specialization of the template function getParam()
   //****************************************************************************/
   template <>
-  const char* configure::getParam(const char * key) {
+  // [USO] MPL: configure.hpp(5) | COBBS: temi.cpp(77), dynamicCicero.cpp(48), tofu.cpp(41), idra.cpp(12), argo.cpp(12), +1 file | LIBS: modules.hpp(30), algorithm.hpp(4)  [conteggio cumulativo degli overload]
+  inline const char* configure::getParam(const std::string & key) {
 
-    dictionary_t::const_iterator itrKeys;
-
-    if( (itrKeys = params.find(key)) == params.end()) {
-
-      fprintf(stderr, "mpl::configure::getParam() error: variable \"%s\" not defined\n", key);
-      abort();
-
-    } else {
-
-      return itrKeys->second.c_str();
-
-    }
+    return lookup(key, "getParam").c_str();
 
   }
 
@@ -515,31 +394,27 @@ namespace mpl {
   // specialization of the template function getParam()
   //****************************************************************************/
   template <>
-  cv::Point2d configure::getParam(const char * key) {
+  // [USO] MPL: configure.hpp(5) | COBBS: temi.cpp(77), dynamicCicero.cpp(48), tofu.cpp(41), idra.cpp(12), argo.cpp(12), +1 file | LIBS: modules.hpp(30), algorithm.hpp(4)  [conteggio cumulativo degli overload]
+  inline cv::Point2d configure::getParam(const std::string & key) {
 
-    dictionary_t::const_iterator itrKeys;
+    std::vector<std::string> tokens;
 
-    if((itrKeys = params.find(key)) == params.end()) {
+    mpl::parse(lookup(key, "getParam"), ",", tokens);
 
-      fprintf(stderr, "mpl::configure::getParam() error: variable \"%s\" not defined\n", key);
+    if(tokens.size() != 2) {
+      fprintf(stderr, "mpl::configure::getParam() error: cannot parse point config entry\n");
       abort();
-
-    } else {
-
-      std::vector<std::string> tokens;
-
-      std::parse(itrKeys->second, ",", tokens);
-
-      if(tokens.size() != 2) {
-        fprintf(stderr, "mpl::configure::getParam() error: cannot parse point config entry\n");
-        abort();
-      }
-
-      return cv::Point2d(atof(tokens[0].c_str()),atof(tokens[1].c_str()));
-
     }
 
+    return cv::Point2d(atof(tokens[0].c_str()),atof(tokens[1].c_str()));
+
   }
+
+  //****************************************************************************/
+  // getBool - delega a getParam<bool> (definita qui, dopo la specializzazione)
+  //****************************************************************************/
+  // [USO] MPL: configure.hpp | COBBS: idra.cpp(15), argo.cpp(3), kali.cpp, dynamicCicero.cpp, temi.cpp
+  inline bool configure::getBool(const std::string & key) { return getParam<bool>(key); }
 
 } // namespace
 

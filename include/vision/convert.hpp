@@ -39,7 +39,8 @@ namespace mpl::vision::convert {
   //*****************************************************************************/
   // homogeneous
   //*****************************************************************************/
-  void homogeneous(const std::vector<cv::Point2d> & points, std::vector<cv::Point3d> & pointsH) {
+  // [USO] mai chiamata (MPL, COBBS, LIBS; CVL/OGL non usano MPL)  [conteggio cumulativo degli overload]
+  inline void homogeneous(const std::vector<cv::Point2d> & points, std::vector<cv::Point3d> & pointsH) {
 
     // Alloco lo spazio
     pointsH.resize(points.size());
@@ -56,7 +57,8 @@ namespace mpl::vision::convert {
   //*****************************************************************************/
   // homogeneous
   //*****************************************************************************/
-  void homogeneous(const std::vector<cv::Point3d> & points, std::vector<point4d_t> & pointsH) {
+  // [USO] mai chiamata (MPL, COBBS, LIBS; CVL/OGL non usano MPL)  [conteggio cumulativo degli overload]
+  inline void homogeneous(const std::vector<cv::Point3d> & points, std::vector<point4d_t> & pointsH) {
 
     // Alloco lo spazio
     pointsH.resize(points.size());

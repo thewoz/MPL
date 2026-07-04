@@ -38,6 +38,7 @@ namespace mpl::vision {
   // reproject - 3D point (implicit w = 1)
   //*****************************************************************************/
   template <typename T>
+  // [USO] MPL: reprojection.hpp(7), reconstruction.hpp(5), cameraSystem.hpp, testVision.cpp, tests.cpp | COBBS: tofu.cpp(10)  [conteggio cumulativo degli overload]
   inline void reproject(const cv::Point3_<T> & point3D, cv::Point_<T> & point2D, const double * P) {
 
     double w = P[8] * point3D.x + P[9] * point3D.y + P[10] * point3D.z + P[11];
@@ -51,6 +52,7 @@ namespace mpl::vision {
   // reproject - 4D homogeneous point
   //*****************************************************************************/
   template <typename T>
+  // [USO] MPL: reprojection.hpp(7), reconstruction.hpp(5), cameraSystem.hpp, testVision.cpp, tests.cpp | COBBS: tofu.cpp(10)  [conteggio cumulativo degli overload]
   inline void reproject(const point4d_t & point4D, cv::Point_<T> & point2D, const double * P) {
 
     double w = P[8] * point4D.x + P[9] * point4D.y + P[10] * point4D.z + P[11] * point4D.w;
@@ -64,6 +66,7 @@ namespace mpl::vision {
   // reproject - cv::Mat projection matrix overloads (point2D by reference)
   //*****************************************************************************/
   template <typename T, typename P3D>
+  // [USO] MPL: reprojection.hpp(7), reconstruction.hpp(5), cameraSystem.hpp, testVision.cpp, tests.cpp | COBBS: tofu.cpp(10)  [conteggio cumulativo degli overload]
   inline void reproject(const P3D & point, cv::Point_<T> & point2D, const cv::Mat & projectionMatrix) {
     reproject(point, point2D, (double *)projectionMatrix.data);
   }
@@ -72,20 +75,24 @@ namespace mpl::vision {
   // reproject - value-returning overloads
   //*****************************************************************************/
   template <typename T>
+  // [USO] MPL: reprojection.hpp(7), reconstruction.hpp(5), cameraSystem.hpp, testVision.cpp, tests.cpp | COBBS: tofu.cpp(10)  [conteggio cumulativo degli overload]
   inline cv::Point_<T> reproject(const cv::Point3_<T> & point3D, const double * P) {
     cv::Point_<T> point2D; reproject(point3D, point2D, P); return point2D;
   }
 
   template <typename T>
+  // [USO] MPL: reprojection.hpp(7), reconstruction.hpp(5), cameraSystem.hpp, testVision.cpp, tests.cpp | COBBS: tofu.cpp(10)  [conteggio cumulativo degli overload]
   inline cv::Point_<T> reproject(const cv::Point3_<T> & point3D, const cv::Mat & projectionMatrix) {
     return reproject(point3D, (double *)projectionMatrix.data);
   }
 
   template <typename T>
+  // [USO] MPL: reprojection.hpp(7), reconstruction.hpp(5), cameraSystem.hpp, testVision.cpp, tests.cpp | COBBS: tofu.cpp(10)  [conteggio cumulativo degli overload]
   inline cv::Point_<T> reproject(const point4d_t & point4D, const double * P) {
     cv::Point_<T> point2D; reproject(point4D, point2D, P); return point2D;
   }
 
+  // [USO] MPL: reprojection.hpp(7), reconstruction.hpp(5), cameraSystem.hpp, testVision.cpp, tests.cpp | COBBS: tofu.cpp(10)  [conteggio cumulativo degli overload]
   inline cv::Point2d reproject(const point4d_t & point4D, const cv::Mat & projectionMatrix) {
     cv::Point2d point2D; reproject(point4D, point2D, (double *)projectionMatrix.data); return point2D;
   }
@@ -94,6 +101,7 @@ namespace mpl::vision {
   // reproject - vector of 3D points
   //*****************************************************************************/
   template <typename T>
+  // [USO] MPL: reprojection.hpp(7), reconstruction.hpp(5), cameraSystem.hpp, testVision.cpp, tests.cpp | COBBS: tofu.cpp(10)  [conteggio cumulativo degli overload]
   inline void reproject(const std::vector<cv::Point3_<T>> & point3D, std::vector<cv::Point_<T>> & points2D, const cv::Mat & projectionMatrix) {
 
     points2D.resize(point3D.size());
@@ -104,6 +112,7 @@ namespace mpl::vision {
   }
 
   template <typename T>
+  // [USO] MPL: reprojection.hpp(7), reconstruction.hpp(5), cameraSystem.hpp, testVision.cpp, tests.cpp | COBBS: tofu.cpp(10)  [conteggio cumulativo degli overload]
   inline std::vector<cv::Point_<T>> reproject(const std::vector<cv::Point3_<T>> & point3D, const cv::Mat & projectionMatrix) {
     std::vector<cv::Point_<T>> points2D; reproject(point3D, points2D, projectionMatrix); return points2D;
   }

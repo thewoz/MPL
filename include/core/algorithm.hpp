@@ -73,6 +73,7 @@ namespace mpl {
     virtual void init() = 0;
     
     template <class T>
+    // [USO] COBBS: gui.hpp(2)
     T & input(const std::string & key) {
       
       return inputs.get<T>(key);

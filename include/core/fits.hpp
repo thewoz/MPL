@@ -47,21 +47,41 @@ namespace mpl {
     //*****************************************************************************/
     // solveField
     //*****************************************************************************/
-    bool solveField(const std::string & filename, const std::string & _output = "") {
-      
+    //*****************************************************************************/
+    // shellQuote - racchiude una stringa tra apici singoli per la shell,
+    //              gestendo gli apici singoli contenuti nel path
+    //*****************************************************************************/
+    // [USO] MPL: fits.hpp(2)
+    inline std::string shellQuote(const std::string & str) {
+
+      std::string quoted = "'";
+
+      for(char c : str) {
+        if(c == '\'') quoted += "'\\''";
+        else          quoted += c;
+      }
+
+      quoted += "'";
+
+      return quoted;
+
+    }
+
+    // [USO] MPL: fits.hpp(3)  [conteggio cumulativo degli overload]
+    inline bool solveField(const std::string & filename, const std::string & _output = "") {
+
       bool solved = false;
-      
-      //std::string filepathTmp       = std::regex_replace(filepath, std::regex("\\s+"), "\\\\ ");
-      //std::string filepathSolvedTmp = std::regex_replace(filepathSolved, std::regex("\\s+"), "\\\\ ");
-      
+
       std::string output;
-      
+
       // Mi creo il path per l'immagine risolta da Astrometry
       if(_output.empty()) {
         output = mpl::io::dirname(filename) + "/" + mpl::io::name(filename) + "_solved.fit";
       } else { output = _output; }
-      
-      std::string command = "solve-field --new-fits " + output + " --no-plots --match none --rdls none --corr none --index-xyls none --overwrite --downsample 2 --tweak-order 2  --scale-units degwidth --scale-low 0.1 " + filename + " 2>/dev/null";
+
+      // i path vanno quotati: spazi o metacaratteri della shell nel nome
+      // del file altrimenti spezzano (o iniettano) il comando
+      std::string command = "solve-field --new-fits " + shellQuote(output) + " --no-plots --match none --rdls none --corr none --index-xyls none --overwrite --downsample 2 --tweak-order 2  --scale-units degwidth --scale-low 0.1 " + shellQuote(filename) + " 2>/dev/null";
             
       // apro la pipe
       FILE * fp = popen(command.c_str(), "r");
@@ -75,8 +95,10 @@ namespace mpl {
       char line[PATH_MAX];
       
       // leggo cosa passa sulla pipe
+      // [USO] COBBS: cells4xLineage.cpp(3), FromDynamicLinksLabelToDynamicLinksId.cpp, FromPijkLabelToPijkId.cpp, FromPijkToTrajectories.cpp, zero.cpp, +2 file | LIBS: cells.hpp(4), exparams.hpp, points2d.hpp
       while(fgets(line, PATH_MAX, fp) != NULL){
         //printf("%s", line);
+        // [USO] MPL: profile.hpp(2) | COBBS: CreateDiff.cpp(2)
         if(strncmp(line, "Field 1: solved", strlen("Field 1: solved")) == 0) {
           solved = true;
           //break;
@@ -85,6 +107,7 @@ namespace mpl {
       }
       
       // Chiudo la pipe
+      // [USO] MPL: gnuplot.hpp
       if(pclose(fp) == -1) {
         fprintf(stderr, "mpl::fits::solveField() error: cannot close pipe\n");
         abort();
@@ -120,6 +143,7 @@ namespace mpl {
     //*****************************************************************************/
     // splitFitsCard
     //*****************************************************************************/
+    // [USO] MPL: fits.hpp
     std::array<std::string,3> splitFitsCard(const std::string & str) {
       
       int mode = 0;
@@ -142,6 +166,7 @@ namespace mpl {
     //*****************************************************************************/
     // Read the header of a FITS file
     //*****************************************************************************/
+    // [USO] MPL: fits.hpp
     void readFitsHeader(fitsfile * fptr) {
       
       // Standard string lengths defined in fitsioc.h
@@ -211,6 +236,7 @@ namespace mpl {
     //*****************************************************************************/
     // Read a FITS image
     //*****************************************************************************/
+    // [USO] MPL: fits.hpp
     void readFitsImage() {
       
       // Pointer to the FITS file
@@ -295,6 +321,7 @@ namespace mpl {
     //*****************************************************************************/
     // load
     //*****************************************************************************/
+    // [USO] MPL: configure.hpp(2), fits.hpp, ssh.hpp, testVision.cpp, tests.cpp, +1 file | COBBS: main.cpp(10), cells4xLineage.cpp(9), cells4x.cpp(7), trajectoriesDebug.cpp(4), dynamicCicero.cpp(3), +18 file | LIBS: handmatch.hpp(6), landmark.hpp(4), exparams.hpp(4), inparams.hpp(3), worker.hpp(3), +6 file  [nome comune: possibili falsi positivi]
     cv::Mat load(const std::string & _filepath) {
       
       // Mi segno il path dell'immagine per solveField()
@@ -311,6 +338,7 @@ namespace mpl {
     //*****************************************************************************/
     // solveField
     //*****************************************************************************/
+    // [USO] MPL: fits.hpp(3)  [conteggio cumulativo degli overload]
     bool solveField() { return mpl::fits::solveField(filepath); }
     
   };

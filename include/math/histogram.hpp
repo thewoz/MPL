@@ -54,6 +54,7 @@ namespace mpl::statistic {
       int counter;
       double counterPer;
 
+      // [USO] mai chiamata (MPL, COBBS, LIBS; CVL/OGL non usano MPL)
       data_t() : rangeMin(INT_MAX), rangeMax(INT_MIN), counter(0) { }
       
     };
@@ -67,6 +68,7 @@ namespace mpl::statistic {
 
     histoInt_t() { }
     
+    // [USO] MPL: opt.cpp(7), opt.hpp(6), cplex.hpp(3), loader.hpp, histogram.hpp | COBBS: cells4xLineage.cpp(24), cells.cpp(21), trajectoriesCleaner.cpp(18), cells4x.cpp(18), talpa.cpp(15), +21 file | LIBS: modules.hpp(24), cells.hpp(19), param.hpp(5), rotary.hpp(4), trajectories2d.hpp(2), +7 file  [nome comune: possibili falsi positivi; conteggio cumulativo degli overload]
     void add(int value) { data[value]++; }
     
     void clear() { data.clear(); }
@@ -76,6 +78,7 @@ namespace mpl::statistic {
     //****************************************************************************/
     // binning
     //****************************************************************************/
+    // [USO] MPL: histogram.hpp
     void binning(size_t binNum, size_t norm) {
       
       if(data.size() == 0) {
@@ -132,6 +135,7 @@ namespace mpl::statistic {
     //****************************************************************************/
     // print
     //****************************************************************************/
+    // [USO] MPL: tests.cpp(3), matrix.hpp(2), testVision.cpp(2), loader.cpp(2), histogram.hpp | COBBS: histo.cpp(2), trajectoriesCleaner.cpp, main.cpp | LIBS: trajectories2d.hpp(4), trajectories3d.hpp(3), trajectory2d.hpp(3), inparams.hpp(2), handmatch.hpp(2), +7 file  [nome comune: possibili falsi positivi; conteggio cumulativo degli overload]
     void print(const char * format, ...) {
       
       char filename[PATH_MAX];
@@ -155,6 +159,7 @@ namespace mpl::statistic {
     //****************************************************************************/
     // print
     //****************************************************************************/
+    // [USO] MPL: tests.cpp(3), matrix.hpp(2), testVision.cpp(2), loader.cpp(2), histogram.hpp | COBBS: histo.cpp(2), trajectoriesCleaner.cpp, main.cpp | LIBS: trajectories2d.hpp(4), trajectories3d.hpp(3), trajectory2d.hpp(3), inparams.hpp(2), handmatch.hpp(2), +7 file  [nome comune: possibili falsi positivi; conteggio cumulativo degli overload]
     void print(FILE * output = stdout) {
       
       for(std::size_t i=0; i<histo.size(); ++i) {
@@ -177,6 +182,7 @@ namespace mpl::statistic {
     
     histo_t() { histo.resize(11, 0); }
     
+    // [USO] MPL: opt.cpp(7), opt.hpp(6), cplex.hpp(3), loader.hpp, histogram.hpp | COBBS: cells4xLineage.cpp(24), cells.cpp(21), trajectoriesCleaner.cpp(18), cells4x.cpp(18), talpa.cpp(15), +21 file | LIBS: modules.hpp(24), cells.hpp(19), param.hpp(5), rotary.hpp(4), trajectories2d.hpp(2), +7 file  [nome comune: possibili falsi positivi; conteggio cumulativo degli overload]
     void add(double value) {
       
       if(value == 1.0) { histo[0]++;
@@ -196,6 +202,7 @@ namespace mpl::statistic {
     
     void clear() { histo.clear(); histo.resize(11, 0); }
     
+    // [USO] MPL: tests.cpp(3), matrix.hpp(2), testVision.cpp(2), loader.cpp(2), histogram.hpp | COBBS: histo.cpp(2), trajectoriesCleaner.cpp, main.cpp | LIBS: trajectories2d.hpp(4), trajectories3d.hpp(3), trajectory2d.hpp(3), inparams.hpp(2), handmatch.hpp(2), +7 file  [nome comune: possibili falsi positivi; conteggio cumulativo degli overload]
     void print(double normVal, std::ostream & out = std::cout) {
       
       out << std::setw(8) << std::right << "100%"

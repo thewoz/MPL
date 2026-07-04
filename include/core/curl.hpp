@@ -31,14 +31,15 @@
 #include <curl/curl.h>
 
 //*****************************************************************************/
-// namespace mpl::web::curl
+// namespace mpl::curl
 //*****************************************************************************/
-namespace mpl::web::curl {
+namespace mpl::curl {
   
   //*****************************************************************************/
   // get
   //*****************************************************************************/
-  int get(const std::string & url, const std::string & outputFile, bool pedantic = false, bool verbose = false) {
+  // [USO] MPL: cameraSystem.hpp(12), opt.hpp(10), curl.hpp(8), params.hpp(7), opt.cpp(3), +6 file | COBBS: dynamicDebug.cpp(39), cells.cpp(36), undistort.cpp(33), main.cpp(29), cells4xLineage.cpp(24), +29 file | LIBS: points2d.hpp(38), points3d.hpp(20), track.hpp(14), handmatch.hpp(13), param.hpp(12), +10 file  [nome comune: possibili falsi positivi; conteggio cumulativo degli overload]
+  inline int get(const std::string & url, const std::string & outputFile, bool pedantic = false, bool verbose = false) {
 
     // init curl handler
     CURL * curl = curl_easy_init();
@@ -50,7 +51,7 @@ namespace mpl::web::curl {
 
       // controllo se ci sono errori
       if(input == NULL) {
-        if(verbose) fprintf(stderr, "mpl::web::curl::get() %s: cannot open the output tmp file: %s\n", (pedantic) ? "error" : "warning", strerror(errno));
+        if(verbose) fprintf(stderr, "mpl::curl::get() %s: cannot open the output tmp file: %s\n", (pedantic) ? "error" : "warning", strerror(errno));
         curl_easy_cleanup(curl);
         if(pedantic) abort(); else return 1;
       }
@@ -69,7 +70,7 @@ namespace mpl::web::curl {
       // controlo gli errori
       if(res != CURLE_OK) {
 
-        if(verbose) fprintf(stderr, "mpl::web::curl::get() %s: cannot get the file '%s': %s\n", (pedantic) ? "error" : "warning", url.c_str(), curl_easy_strerror(res));
+        if(verbose) fprintf(stderr, "mpl::curl::get() %s: cannot get the file '%s': %s\n", (pedantic) ? "error" : "warning", url.c_str(), curl_easy_strerror(res));
         if(pedantic) abort(); else return 1;
 
       } else {
@@ -80,7 +81,7 @@ namespace mpl::web::curl {
         
         // controllo se ci sono errori
         if(output == NULL) {
-          fprintf(stderr, "mpl::web::curl::get() error: cannot copy the file\n");
+          fprintf(stderr, "mpl::curl::get() error: cannot copy the file\n");
           abort();
         }
         
@@ -101,7 +102,7 @@ namespace mpl::web::curl {
       return 0;
       
     } else {
-      if(verbose) fprintf(stderr, "mpl::web::curl::get() %s: cannot initialize curl\n", (pedantic) ? "error" : "warning");
+      if(verbose) fprintf(stderr, "mpl::curl::get() %s: cannot initialize curl\n", (pedantic) ? "error" : "warning");
       if(pedantic) abort(); else return 1;
     }
     
@@ -110,7 +111,8 @@ namespace mpl::web::curl {
   //*****************************************************************************/
   // get
   //****************************************************************************/
-  int get(const std::string & url, const std::string & post, const std::string & outputFile, bool pedantic = false, bool verbose = false) {
+  // [USO] MPL: cameraSystem.hpp(12), opt.hpp(10), curl.hpp(8), params.hpp(7), opt.cpp(3), +6 file | COBBS: dynamicDebug.cpp(39), cells.cpp(36), undistort.cpp(33), main.cpp(29), cells4xLineage.cpp(24), +29 file | LIBS: points2d.hpp(38), points3d.hpp(20), track.hpp(14), handmatch.hpp(13), param.hpp(12), +10 file  [nome comune: possibili falsi positivi; conteggio cumulativo degli overload]
+  inline int get(const std::string & url, const std::string & post, const std::string & outputFile, bool pedantic = false, bool verbose = false) {
 
     // init curl handler
     CURL * curl = curl_easy_init();
@@ -122,7 +124,7 @@ namespace mpl::web::curl {
 
       // controllo se ci sono errori
       if(input == NULL) {
-        if(verbose) fprintf(stderr, "mpl::web::curl::get() %s: cannot open the output tmp file: %s\n", (pedantic) ? "error" : "warning", strerror(errno));
+        if(verbose) fprintf(stderr, "mpl::curl::get() %s: cannot open the output tmp file: %s\n", (pedantic) ? "error" : "warning", strerror(errno));
         curl_easy_cleanup(curl);
         if(pedantic) abort(); else return 1;
       }
@@ -142,7 +144,7 @@ namespace mpl::web::curl {
       // controlo gli errori
       if(res != CURLE_OK) {
 
-        if(verbose) fprintf(stderr, "mpl::web::curl::get() %s: cannot get the file '%s': %s\n", (pedantic) ? "error" : "warning", url.c_str(), curl_easy_strerror(res));
+        if(verbose) fprintf(stderr, "mpl::curl::get() %s: cannot get the file '%s': %s\n", (pedantic) ? "error" : "warning", url.c_str(), curl_easy_strerror(res));
         if(pedantic) abort(); else return 1;
 
       } else {
@@ -153,7 +155,7 @@ namespace mpl::web::curl {
         
         // controllo se ci sono errori
         if(output == NULL) {
-          fprintf(stderr, "mpl::web::curl::get() error: cannot copy the file\n");
+          fprintf(stderr, "mpl::curl::get() error: cannot copy the file\n");
           abort();
         }
         
@@ -174,7 +176,7 @@ namespace mpl::web::curl {
       return 0;
       
     } else {
-      if(verbose) fprintf(stderr, "mpl::web::curl::get() %s: cannot initialize curl\n", (pedantic) ? "error" : "warning");
+      if(verbose) fprintf(stderr, "mpl::curl::get() %s: cannot initialize curl\n", (pedantic) ? "error" : "warning");
       if(pedantic) abort(); else return 1;
     }
     

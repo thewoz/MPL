@@ -78,7 +78,8 @@ namespace mpl::kabsch {
   //*****************************************************************************/
   namespace detail {
   
-    cv::Mat _solve(int size, int dims, const double * P, const double * Q, cv::Mat & R, cv::Mat & T, double * S = NULL, double * barycenterP = NULL, double * barycenterQ = NULL, double EPS = DBL_EPSILON) {
+    // [USO] MPL: kabsch.hpp
+    inline cv::Mat _solve(int size, int dims, const double * P, const double * Q, cv::Mat & R, cv::Mat & T, double * S = NULL, double * barycenterP = NULL, double * barycenterQ = NULL, double EPS = DBL_EPSILON) {
 
       double * p0 = (double *) calloc((size_t)dims, sizeof(double));
       double * q0 = (double *) calloc((size_t)dims, sizeof(double));
@@ -149,8 +150,11 @@ namespace mpl::kabsch {
 
       R = V.t() * U.t();
 
+      // [USO] MPL: utils.hpp(6), kalman.hpp, stat.hpp | COBBS: como.cpp(3)
       if(cv::determinant(R) < 0){
-        V.col(dims-1) *= -1.0;
+        // V contiene V^T (output di cv::SVDecomp): l'ultima colonna della
+        // vera V e' l'ultima riga della matrice memorizzata
+        V.row(dims-1) *= -1.0;
         R = V.t() * U.t();
       }
 
@@ -224,7 +228,8 @@ namespace mpl::kabsch {
   //*****************************************************************************/
   // solve
   //*****************************************************************************/
-  cv::Mat solve(const cv::Mat & P, const cv::Mat & Q, cv::Mat & R, cv::Mat & T, double * S = NULL, double * barycenterP = NULL, double * barycenterQ = NULL, double EPS = DBL_EPSILON) {
+  // [USO] MPL: multifit.hpp(6), mvee.hpp(3), kabsch.hpp(2), cplex.hpp(2), kabsch.cpp(2), +2 file | COBBS: kali.cpp(3), acaso.cpp | LIBS: trifocal.hpp  [nome comune: possibili falsi positivi]
+  inline cv::Mat solve(const cv::Mat & P, const cv::Mat & Q, cv::Mat & R, cv::Mat & T, double * S = NULL, double * barycenterP = NULL, double * barycenterQ = NULL, double EPS = DBL_EPSILON) {
     
     assert(P.type()  == CV_64FC1);
     assert(Q.type()  == CV_64FC1);
@@ -240,7 +245,8 @@ namespace mpl::kabsch {
   //*****************************************************************************/
   // solve3D
   //*****************************************************************************/
-  cv::Point3d solve3D(const cv::Mat & P, const cv::Mat & Q, cv::Mat & R, cv::Mat & T, double * S = NULL, cv::Point3d _barycenterP = cv::Point3d(DBL_MAX,DBL_MAX,DBL_MAX),  cv::Point3d _barycenterQ = cv::Point3d(DBL_MAX,DBL_MAX,DBL_MAX), double EPS = DBL_EPSILON) {
+  // [USO] MPL: geometry.hpp
+  inline cv::Point3d solve3D(const cv::Mat & P, const cv::Mat & Q, cv::Mat & R, cv::Mat & T, double * S = NULL, cv::Point3d _barycenterP = cv::Point3d(DBL_MAX,DBL_MAX,DBL_MAX),  cv::Point3d _barycenterQ = cv::Point3d(DBL_MAX,DBL_MAX,DBL_MAX), double EPS = DBL_EPSILON) {
 
     double barycenterP[3] = { _barycenterP.x, _barycenterP.y, _barycenterP.z };
     double barycenterQ[3] = { _barycenterQ.x, _barycenterQ.y, _barycenterQ.z };
@@ -254,7 +260,8 @@ namespace mpl::kabsch {
   //*****************************************************************************/
   // solve2D
   //*****************************************************************************/
-  cv::Point2d solve2D(const cv::Mat & P, const cv::Mat & Q, cv::Mat & R, cv::Mat & T, double * S = NULL, cv::Point2d _barycenterP = cv::Point2d(DBL_MAX,DBL_MAX), cv::Point2d _barycenterQ = cv::Point2d(DBL_MAX,DBL_MAX), double EPS = DBL_EPSILON) {
+  // [USO] MPL: geometry.hpp
+  inline cv::Point2d solve2D(const cv::Mat & P, const cv::Mat & Q, cv::Mat & R, cv::Mat & T, double * S = NULL, cv::Point2d _barycenterP = cv::Point2d(DBL_MAX,DBL_MAX), cv::Point2d _barycenterQ = cv::Point2d(DBL_MAX,DBL_MAX), double EPS = DBL_EPSILON) {
         
     double barycenterP[2] = { _barycenterP.x, _barycenterP.y };
     double barycenterQ[2] = { _barycenterQ.x, _barycenterQ.y };

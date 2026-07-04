@@ -46,7 +46,13 @@ namespace mpl::distance {
   //  distanceAvg() - distanza media tra i punti
   //*****************************************************************************/
   template <typename T, typename Op = decltype(defaultDistanceOp)>
+  // [USO] MPL: distance.hpp
   double distanceAvg(const T & data, Op op = defaultDistanceOp) {
+
+    if(data.size() < 2){
+      fprintf(stderr, "mpl::distance::distanceAvg() error: at least 2 points are required\n");
+      abort();
+    }
 
     double distance = 0;
 
@@ -60,7 +66,8 @@ namespace mpl::distance {
     
     }
 
-    return distance / double(data.size());
+    // media sulle n(n-1)/2 coppie di punti
+    return distance / (double(data.size()) * double(data.size()-1) * 0.5);
 
   }
   
@@ -68,6 +75,7 @@ namespace mpl::distance {
   //  distance() - distanza minima tra un punto e un set di punti
   //*****************************************************************************/
   template <typename T, typename Op = decltype(defaultDistanceOp)>
+  // [USO] MPL: distance.hpp | LIBS: circle.hpp
   double distance(const T & point, const T & data, Op op = defaultDistanceOp) {
     
     double distance = DBL_MAX;
@@ -88,6 +96,7 @@ namespace mpl::distance {
   //  distance() - distanza minima tra i punti
   //*****************************************************************************/
   template <typename T, typename Op = decltype(defaultDistanceOp)>
+  // [USO] mai chiamata (MPL, COBBS, LIBS; CVL/OGL non usano MPL)
   double distanceMin(const T & data, Op op = defaultDistanceOp) {
 
     double min = DBL_MAX;
@@ -113,7 +122,13 @@ namespace mpl::distance {
   //  distance() - distanza dal baricentro tra i punti
   //*****************************************************************************/
   template <typename T, typename Op = decltype(defaultDistanceOp)>
+  // [USO] MPL: distance.hpp
   double distanceFromBarycenter(const T & data, Op op = defaultDistanceOp) {
+
+    if(data.size() == 0){
+      fprintf(stderr, "mpl::distance::distanceFromBarycenter() error: the set is empty\n");
+      abort();
+    }
 
     using P = typename T::value_type;   // tipo del punto (non del container)
 
@@ -138,6 +153,7 @@ namespace mpl::distance {
   //  medianFirstNNDistance() - Minima distanza mediana tra i punti
   //*****************************************************************************/
   template <typename T, typename Op = decltype(defaultDistanceOp)>
+  // [USO] MPL: geometry.hpp(2), clustering.hpp | COBBS: trajectoriesCleaner.cpp  [conteggio cumulativo degli overload]
   double medianFirstNNDistance(const T & data1, const T & data2, Op op = defaultDistanceOp) {
     
     // firstNN per ogni punto
@@ -165,6 +181,7 @@ namespace mpl::distance {
   //  medianFirstNNDistance() - Minima distanza mediana tra i punti
   //*****************************************************************************/
   template <typename T, typename Op = decltype(defaultDistanceOp)>
+  // [USO] MPL: geometry.hpp(2), clustering.hpp | COBBS: trajectoriesCleaner.cpp  [conteggio cumulativo degli overload]
   double medianFirstNNDistance(const T & data, Op op = defaultDistanceOp) {
     
     // firstNN per ogni punto
@@ -193,6 +210,7 @@ namespace mpl::distance {
   // minDist() - distanza minima tra due contorni (con la coppia di punti piu' vicini)
   //****************************************************************************/
   template <class T>
+  // [USO] MPL: distance.hpp(2) | COBBS: cells4x.cpp(3), cells4xLineage.cpp(3)
   double minDist(const std::vector<T> & contourA, const std::vector<T> & contourB, T & pA, T & pB) {
 
     if(contourA.empty() || contourB.empty()) return DBL_MAX;
@@ -224,6 +242,7 @@ namespace mpl::distance {
   //  fromLine | distanza tra un punto e una retta  ax + by + c = 0
   //****************************************************************************/
   template <typename TP, typename TL>
+  // [USO] MPL: cameraSystem.hpp | LIBS: handmatch.hpp(6), candidates.hpp(3)  [conteggio cumulativo degli overload]
   inline double fromLine(const TP & point, const cv::Vec<TL, 3> & line){
 
     // forma chiusa punto-retta: |a*x0 + b*y0 + c| / sqrt(a^2 + b^2)
@@ -241,6 +260,7 @@ namespace mpl::distance {
   //  fromLine | distanza tra un punto e una retta  y = m*x + q
   //****************************************************************************/
   template <typename TP, typename TL>
+  // [USO] MPL: cameraSystem.hpp | LIBS: handmatch.hpp(6), candidates.hpp(3)  [conteggio cumulativo degli overload]
   inline double fromLine(const TP & point, const cv::Vec<TL, 2> & line){
 
     return std::abs(point.y - ((line[0]*point.x) + line[1])) / std::sqrt(1+(line[0]*line[0]));
@@ -251,6 +271,7 @@ namespace mpl::distance {
   //  fromPlane | distanza tra un punto 4D e un piano
   //*****************************************************************************/
   template <typename TP, typename TL>
+  // [USO] mai chiamata (MPL, COBBS, LIBS; CVL/OGL non usano MPL)
   inline double fromPlane(const mpl::vision::point4d_t & _point, const TL * coeff) {
 
     if(_point.w == 0) return 0;

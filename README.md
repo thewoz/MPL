@@ -3,6 +3,16 @@
 
 MPL is a Multi-Purpose Standard Library based on header files written in C++
 
+## Requirements
+
+* C++17
+* OpenCV ≥ 4 (used by most headers)
+* POSIX system (macOS / Linux)
+* Optional backends: libcurl, libssh, cfitsio + Astrometry.net, IBM CPLEX
+
+On errors the library prints a message to `stderr` and calls `abort()`:
+invalid input terminates the program, by design.
+
 ## Usage
 
 Run `make install` once: it symlinks `include/` to `/usr/local/include/mpl`, so
@@ -20,72 +30,76 @@ Include a single module:
 #include <mpl/mpl.hpp>
 ```
 
-`<mpl/mpl.hpp>` includes everything; modules that need heavy/optional third-party
-backends can be excluded by defining a macro before the include
-(`MPL_NO_CPLEX`, `MPL_NO_FITS`, `MPL_NO_SSH`, `MPL_NO_CURL`).
-
-See [REFERENCE.md](REFERENCE.md) for a per-file list of the symbols each header provides.
+`<mpl/mpl.hpp>` includes everything except the modules that need heavy/optional
+third-party backends; those are **opt-in** and can be enabled by defining a
+macro before the include (`MPL_WITH_CPLEX`, `MPL_WITH_FITS`, `MPL_WITH_SSH`,
+`MPL_WITH_CURL`).
 
 ## Files structure
 
 Headers are grouped by theme under `include/`. Every header lives in the
 `mpl::` namespace (the `mpl/<group>/<file>.hpp` include path mirrors the folder
-layout). The two exceptions are `core/stdlib.hpp` and `core/bimap.hpp`,
-which deliberately extend `namespace std`.
+layout); most files use a short one-level namespace under `mpl`
+(e.g. `mpl::geometry`, `mpl::statistic`, `mpl::distance`).
 
 ```
 include/
 ├── core/         stdlib, log, opt, configure, profile, ssh, curl,
 │                 bimap, graph, range, neighbors, stdio, loader,
 │                 gnuplot, fits, params, algorithm
-├── math/         utils, math, matrix, stat, histogram, kalman, fit, angles,
-│                 rk4, cubicspline, lagrange, geometry, orientation,
-│                 quaternion, kabsch, alphaShape, hull, mvee,
-│                 multifit, clustering, cplex
+├── math/         math, matrix, stat, histogram, kalman, fit, angles,
+│                 rk4, cubicspline, lagrange, distance, geometry,
+│                 orientation, quaternion, kabsch, alphaShape, hull,
+│                 mvee, multifit, clustering, cplex
 └── vision/       camera, cameraSystem, convert, normalization, point4d,
                   reconstruction, reprojection, undistort, utils
 ```
 
 ###### core/
-* `core/stdlib.hpp` - extensions to `std` (set operations, ...)
+* `core/stdlib.hpp` - string/utility helpers (`mpl::parse`, `mpl::itoa`, set operations, ...)
 * `core/log.hpp` - logging (`mpl::log`)
-* `core/opt.hpp` - command-line option parsing
-* `core/configure.hpp` - configuration files
-* `core/profile.hpp` - resource/profiling helpers
-* `core/ssh.hpp` - SSH client wrapper (libssh)
-* `core/curl.hpp` - libcurl wrapper (`mpl::web::curl`)
-* `core/bimap.hpp` - bidirectional map (`std::bimap`)
+* `core/opt.hpp` - command-line option parsing (`mpl::opt`)
+* `core/configure.hpp` - configuration files (`mpl::configure`)
+* `core/profile.hpp` - time/memory profiling (`mpl::profile`)
+* `core/ssh.hpp` - SSH client wrapper (`mpl::ssh_t`, libssh)
+* `core/curl.hpp` - libcurl wrapper (`mpl::curl`)
+* `core/bimap.hpp` - bidirectional map (`mpl::bimap`)
 * `core/graph.hpp` - graph data structure (`mpl::graph`)
 * `core/range.hpp` - generic range (`mpl::range_t`)
-* `core/neighbors.hpp` - nearest neighbors
+* `core/neighbors.hpp` - nearest neighbors (`mpl::neighbors`)
 * `core/stdio.hpp` - filesystem/IO helpers (`mpl::io`)
-* `core/loader.hpp` - data loader
-* `core/gnuplot.hpp` - gnuplot driver (gnuplot binary)
-* `core/fits.hpp` - FITS support (cfitsio + Astrometry): `fits::solveField`, `cvFits`
-* `core/params.hpp` - typed parameters
+* `core/loader.hpp` - tabular data loader (`mpl::loader`)
+* `core/gnuplot.hpp` - gnuplot driver (`mpl::gnuplot`, gnuplot binary)
+* `core/fits.hpp` - FITS support (cfitsio + Astrometry): `mpl::fits::solveField`, `mpl::cvFits`
+* `core/params.hpp` - typed parameters (`mpl::params_t`)
 * `core/algorithm.hpp` - generic algorithm helper (`mpl::algorithm_t`)
 
 ###### math/
-* `math/utils.hpp` - generic helpers (distances, min/max over containers, ...)
-* `math/math.hpp` - `norm()`, `combinations()`, `polySolve()`, `solveCubic()`, `eigen()`, ...
-* `math/matrix.hpp` - `Mat`/`Vec`/`Mat3`/`Mat4` wrappers over OpenCV `cv::Mat` with direct element access
-* `math/stat.hpp` - running statistics (`mpl::stat_t`)
-* `math/histogram.hpp` - histograms (`mpl::histo_t`, `mpl::histoInt_t`)
+* `math/math.hpp` - `mpl::math`: `combinations()`, `polySolve()`, `solveCubic()`, `svd()`, `eigen()`
+  * ⚠ **known issue**: `eigen()` is SVD-based — it returns the **absolute values** of the
+    eigenvalues (sorted ascending) and checks only that the matrix is square. It is correct
+    **only for symmetric positive semi-definite matrices** (e.g. covariance, AᵀA); for symmetric
+    matrices with negative eigenvalues the sign is silently lost. Use `cv::eigen()` if you need
+    signed eigenvalues.
+* `math/matrix.hpp` - `mpl::Mat`/`Vec`/`Mat3`/`Mat4` wrappers over OpenCV `cv::Mat` with direct element access
+* `math/stat.hpp` - `mpl::statistic`: `avg()`, `median()`, running statistics (`stat_t`), Gaussian PDFs
+* `math/histogram.hpp` - histograms (`mpl::statistic::histoInt_t`, `histo_t`)
 * `math/kalman.hpp` - Kalman filter (`mpl::kalman_t`)
-* `math/fit.hpp` - curve fitting (`mpl::math::fit::parabola/linear/orear`)
-* `math/angles.hpp` - degree/radian conversions (`mpl::math::angles`)
-* `math/rk4.hpp` - Runge-Kutta integration (`mpl::numeric::integration`)
-* `math/cubicspline.hpp` - cubic spline interpolation (`mpl::numeric::interpolation::cubicspline`)
-* `math/lagrange.hpp` - Lagrange interpolation (`mpl::numeric::interpolation::lagrange`)
-* `math/geometry.hpp` - barycenter, rotations, RTS, point/line/plane distances, ...
-* `math/orientation.hpp`, `math/quaternion.hpp`
-* `math/kabsch.hpp` - Kabsch best rigid transform
-* `math/alphaShape.hpp` - 2D alpha shape
-* `math/hull.hpp` - Andrew's monotone chain 2D convex hull
-* `math/mvee.hpp` - minimum volume enclosing ellipsoid (`mpl::geometry::mvee`)
-* `math/multifit.hpp` - non-linear least squares (OpenCV backend)
-* `math/clustering.hpp` - `byDistance`, `NNDistance`, `kmeans`
-* `math/cplex.hpp` - CPLEX wrapper
+* `math/fit.hpp` - curve fitting (`mpl::fit::parabola/linear/orear`)
+* `math/angles.hpp` - degree/radian conversions (`mpl::angles`)
+* `math/rk4.hpp` - Runge-Kutta integration step (`mpl::integration::rk4`)
+* `math/cubicspline.hpp` - global cubic **polynomial fit** (`mpl::cubicspline`)
+* `math/lagrange.hpp` - Lagrange interpolation (`mpl::lagrange`)
+* `math/distance.hpp` - point/set/line/plane distances (`mpl::distance`)
+* `math/geometry.hpp` - barycenter, rotations, RTS, line intersections, ... (`mpl::geometry`)
+* `math/orientation.hpp`, `math/quaternion.hpp` - shape orientation, quaternions (`mpl::geometry`)
+* `math/kabsch.hpp` - Kabsch best rigid transform (`mpl::kabsch`)
+* `math/alphaShape.hpp` - 2D alpha shape (`mpl::geometry::alphaShape`)
+* `math/hull.hpp` - Andrew's monotone chain 2D convex hull (`mpl::geometry::hull`)
+* `math/mvee.hpp` - minimum volume enclosing ellipsoid (`mpl::mvee`)
+* `math/multifit.hpp` - non-linear least squares (`mpl::multifit`, OpenCV backend)
+* `math/clustering.hpp` - `connectedComponents`, `kmeans`, `gmm`, `dbscan`, ... (`mpl::clustering`)
+* `math/cplex.hpp` - CPLEX wrapper (`mpl::cplex`)
   * TODO: drop CPLEX in favor of GUROBI
 
 ###### vision/

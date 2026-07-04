@@ -39,8 +39,11 @@ namespace mpl::angles {
     
   }
   
+  // [USO] COBBS: acaso.cpp(5) | LIBS: rotary.hpp(3), vision.hpp  [conteggio cumulativo degli overload]
   inline double radians(double deg, double min, double sec) { return (deg + min/60.0 + sec/3600.0) * detail::deg2rad; }
+  // [USO] COBBS: acaso.cpp(5) | LIBS: rotary.hpp(3), vision.hpp  [conteggio cumulativo degli overload]
   inline double radians(double deg) { return deg * detail::deg2rad; }
+  // [USO] mai chiamata (MPL, COBBS, LIBS; CVL/OGL non usano MPL)
   inline double degrees(double rad) { return rad * detail::rad2deg; }
  
 } // namespace mpl::angles

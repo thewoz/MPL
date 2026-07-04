@@ -118,67 +118,10 @@ int main(int argc, char* const argv []){
   
   double runtime;
   
-#if(0)
   
   runtime = (double)cv::getTickCount();
   
-  mpl::mvee::fitV1(P, outC, outR, outA, EPS);
-	
-  runtime = ((double)cv::getTickCount() - runtime)/cv::getTickFrequency();
-    
-  printf("done!\n\n");
-  
-  printf("Check errors: \n\n");
-  
-  /*
-  printf("\tRotational ");
-  
-  if(cv::norm(cv::Mat::eye(3, 3, outR.type()), (outR.t() * outR)) > FLT_EPSILON){
-    
-    printf("inf inf inf\n");
-    
-  } else {
-    
-    printf("\n");
-    
-    std::cout << R << std::endl;
-    std::cout << outR << std::endl;
-
-    cv::Mat outAngle;
-    
-    cv::Rodrigues(outR, outAngle);
-    
-    std::cout << "angle " << angle.t() << " outAngle " << outAngle.t() << std::endl;
-    
-    for(size_t i=0; i<dims; ++i)
-      printf("%e ", fabs(angle.at<double>(i)-outAngle.at<double>(i)));
-    
-    printf("\n");
-    
-  }
-  */
-   
-  printf("\tBarycenter ");
-  
-  for(size_t i=0; i<dims; ++i)
-    printf("%e ", fabs(C.at<double>(i)-outC.at<double>(i)));
- 
-  printf("\n");
-
-  printf("\tAxes size  ");
-  
-  for(size_t i=0; i<dims; ++i)
-    printf("%e ", fabs(A.at<double>(i)-outA.at<double>(i)));
-  
-  printf("\n\n");
-  
-  printf("Result founded in %g sec\n\n", runtime);
-  
-#endif
-  
-  runtime = (double)cv::getTickCount();
-  
-  mpl::mvee::fitV2(P, outC, outR, outA, EPS);
+  mpl::mvee::fit(P, outC, outR, outA, EPS);
   
   runtime = ((double)cv::getTickCount() - runtime)/cv::getTickFrequency();
   

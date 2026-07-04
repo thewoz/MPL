@@ -25,6 +25,9 @@
 
 #include <vector>
 
+#include <cmath>
+#include <cfloat>
+
 #include <opencv2/opencv.hpp>
 
 //****************************************************************************/
@@ -37,6 +40,7 @@ namespace mpl::fit {
   // parabola() - ChatGPT
   //****************************************************************************/
   template <class T>
+  // [USO] COBBS: idra.cpp
   void parabola(const std::vector<T> & points, cv::Vec3d & coeffs, const cv::Point2d & offset = cv::Point2d(0,0)) {
 
       // Create matrices for the system of linear equations
@@ -66,7 +70,8 @@ namespace mpl::fit {
   //****************************************************************************/
   // linear()
   //****************************************************************************/
-  double linear(const std::vector<cv::Point2d> & points, cv::Vec2d & coeff) {
+  // [USO] MPL: fit.hpp(3) | COBBS: temi.cpp(3), syntZStat.cpp(3), zStat.cpp(2) | LIBS: trifocal.hpp  [conteggio cumulativo degli overload]
+  inline double linear(const std::vector<cv::Point2d> & points, cv::Vec2d & coeff) {
 
     double sumx  = 0.0;
     double sumx2 = 0.0;
@@ -80,9 +85,17 @@ namespace mpl::fit {
       sumxy += points[i].x * points[i].y;
     }
 
+    double den = points.size()*sumx2 - sumx*sumx;
+
+    // [USO] MPL: utils.hpp(5), distance.hpp(3), math.hpp(2), alphaShape.hpp(2), mvee.hpp, +2 file | COBBS: cells4x.cpp(7), cells4xLineage.cpp(7), temi.cpp(3), clustering.cpp(2), como.cpp(2), +2 file | LIBS: histo2D.hpp(2), ellipse.hpp, custom_math.hpp  [conteggio cumulativo degli overload]
+    if(std::abs(den) <= DBL_EPSILON * points.size() * sumx2 || points.size() < 2){
+      fprintf(stderr, "mpl::fit::linear() error: singular system (less than two distinct x values)\n");
+      abort();
+    }
+
     // f(x) = ax + b
-    coeff[0] = (points.size()*sumxy - sumx*sumy)  / (points.size()*sumx2 - sumx*sumx);
-    coeff[1] = (sumy*sumx2 - sumx*sumxy) / (points.size()*sumx2 - sumx*sumx);
+    coeff[0] = (points.size()*sumxy - sumx*sumy)  / den;
+    coeff[1] = (sumy*sumx2 - sumx*sumxy) / den;
 
     double error = 0;
 
@@ -101,7 +114,8 @@ namespace mpl::fit {
   //****************************************************************************/
   // linear()
   //****************************************************************************/
-  double linear(const std::vector<double> & x, const std::vector<double> & y, cv::Vec2d & coeff) {
+  // [USO] MPL: fit.hpp(3) | COBBS: temi.cpp(3), syntZStat.cpp(3), zStat.cpp(2) | LIBS: trifocal.hpp  [conteggio cumulativo degli overload]
+  inline double linear(const std::vector<double> & x, const std::vector<double> & y, cv::Vec2d & coeff) {
 
     double sumx  = 0.0;
     double sumx2 = 0.0;
@@ -122,9 +136,17 @@ namespace mpl::fit {
       sumxy += x[i] * y[i];
     }
 
+    double den = size*sumx2 - sumx*sumx;
+
+    // [USO] MPL: utils.hpp(5), distance.hpp(3), math.hpp(2), alphaShape.hpp(2), mvee.hpp, +2 file | COBBS: cells4x.cpp(7), cells4xLineage.cpp(7), temi.cpp(3), clustering.cpp(2), como.cpp(2), +2 file | LIBS: histo2D.hpp(2), ellipse.hpp, custom_math.hpp  [conteggio cumulativo degli overload]
+    if(std::abs(den) <= DBL_EPSILON * size * sumx2 || size < 2){
+      fprintf(stderr, "mpl::fit::linear() error: singular system (less than two distinct x values)\n");
+      abort();
+    }
+
     // f(x) = ax + b
-    coeff[0] = (size*sumxy - sumx*sumy)  / (size*sumx2 - sumx*sumx);
-    coeff[1] = (sumy*sumx2 - sumx*sumxy) / (size*sumx2 - sumx*sumx);
+    coeff[0] = (size*sumxy - sumx*sumy)  / den;
+    coeff[1] = (sumy*sumx2 - sumx*sumxy) / den;
 
     double error = 0;
 
@@ -143,7 +165,8 @@ namespace mpl::fit {
   //****************************************************************************/
   // orear()
   //****************************************************************************/
-  double orear(const std::vector<cv::Point2d> & points, const std::vector<cv::Point2d> & sigma, cv::Vec2d & coeff, double & energy, int maxIteration = 10) {
+  // [USO] COBBS: syntZStat.cpp(3), zStat.cpp(2)
+  inline double orear(const std::vector<cv::Point2d> & points, const std::vector<cv::Point2d> & sigma, cv::Vec2d & coeff, double & energy, int maxIteration = 10) {
 
     // Forse gli si puo dare una pulita
     double oldA = coeff[1];
@@ -171,12 +194,18 @@ namespace mpl::fit {
       bo = (t1 * t2 - t3 * t4) / (t1 * t5 - t3 * t3);
       ao = (t4 - (bo * t3))  / t1;
 
+      // aggiorno sempre i coefficienti (anche all'ultima iterazione utile)
+      coeff[1] = ao;
+      coeff[0] = bo;
+
+      // convergenza rispetto all'iterazione precedente
+      // [USO] MPL: utils.hpp(5), distance.hpp(3), math.hpp(2), alphaShape.hpp(2), mvee.hpp, +2 file | COBBS: cells4x.cpp(7), cells4xLineage.cpp(7), temi.cpp(3), clustering.cpp(2), como.cpp(2), +2 file | LIBS: histo2D.hpp(2), ellipse.hpp, custom_math.hpp  [conteggio cumulativo degli overload]
       if(std::abs(oldA - ao) <= 0.0000001 && std::abs(oldB - bo) <= 0.0000001 ) {
         break;
       }
 
-      coeff[1] = ao;
-      coeff[0] = bo;
+      oldA = ao;
+      oldB = bo;
 
     }
 

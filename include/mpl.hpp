@@ -22,7 +22,7 @@
  *   #include <mpl/mpl.hpp>
  *
  * Most of MPL depends on OpenCV. A few modules wrap heavy / optional
- * third-party backends and are therefore guarded by opt-out macros so this
+ * third-party backends and are NOT included by default (opt-in), so this
  * umbrella stays usable even when those libraries are not installed:
  *
  *   MPL_WITH_CPLEX   - include math/cplex.hpp     (needs IBM CPLEX)
@@ -30,7 +30,7 @@
  *   MPL_WITH_SSH     - include core/ssh.hpp       (needs libssh)
  *   MPL_WITH_CURL    - include core/curl.hpp      (needs libcurl)
  *
- * Define the corresponding macro before including this header to skip a module.
+ * Define the corresponding macro before including this header to ENABLE a module.
  */
 
 #ifndef _H_MPL_H_

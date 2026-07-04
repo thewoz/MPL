@@ -41,9 +41,10 @@ namespace mpl::clustering {
   constexpr auto defaultOp = [](auto const & a, auto const & b){ return cv::norm(a - b); };
 
   //*****************************************************************************/
-  //  connectedComponents() - clasterizzo in base alla distanza
+  //  connectedComponents() - clusterizzo in base alla distanza
   //*****************************************************************************/
   template <typename T, typename Op = decltype(defaultOp)>
+  // [USO] MPL: clustering.hpp | COBBS: clustering.cpp(2), cells4x.cpp, cells4xLineage.cpp
   void connectedComponents(const T & data, double maxDist, std::vector<std::vector<std::size_t>> & clusters, int minClusterSize = 0, Op op = defaultOp) {
     
     clusters.clear();
@@ -101,9 +102,10 @@ namespace mpl::clustering {
   }
   
   //*****************************************************************************/
-  //  connectedComponentsMedianFirstNN() - clasterizzo in base alla distanza mediana del primo vicino
+  //  connectedComponentsMedianFirstNN() - clusterizzo in base alla distanza mediana del primo vicino
   //*****************************************************************************/
   template <typename T, typename Op = decltype(defaultOp)>
+  // [USO] mai chiamata (MPL, COBBS, LIBS; CVL/OGL non usano MPL)
   void connectedComponentsMedianFirstNN(const T & data, std::vector<std::vector<std::size_t>> & clusters, double factor = 1.0, int minClusterSize = 0, Op op = defaultOp) {
     
     double NNDistance = mpl::distance::medianFirstNNDistance(data, op);
@@ -117,14 +119,15 @@ namespace mpl::clustering {
   //*****************************************************************************/
   //  kmeans
   //*****************************************************************************/
-  void kmeans(const cv::Mat & points, int howMany, std::vector<std::vector<std::size_t>> & clusters, cv::KmeansFlags flags = cv::KMEANS_RANDOM_CENTERS, int attempts = 100) {
+  // [USO] MPL: clustering.hpp(2)
+  inline void kmeans(const cv::Mat & points, int howMany, std::vector<std::vector<std::size_t>> & clusters, cv::KmeansFlags flags = cv::KMEANS_RANDOM_CENTERS, int attempts = 100) {
     
     clusters.clear();
 
     cv::Mat labels; cv::Mat centers;
     
     if(points.rows < howMany) {
-      throw std::invalid_argument("mpl::clustering::kmeans(): points.rows must be >= howMany");
+      { fprintf(stderr, "mpl::clustering::kmeans() error: points.rows must be >= howMany\n"); abort(); }
     }
     
     cv::kmeans(points, howMany, labels, cv::TermCriteria(cv::TermCriteria::COUNT | cv::TermCriteria::EPS, 100, 0.1), attempts, flags);
@@ -145,7 +148,8 @@ namespace mpl::clustering {
   // ciascun punto al cluster con probabilità a posteriori massima.
   //
   //*****************************************************************************/
-  void gmm(const cv::Mat & points, int howMany, std::vector<std::vector<std::size_t>> & clusters) {
+  // [USO] MPL: clustering.hpp
+  inline void gmm(const cv::Mat & points, int howMany, std::vector<std::vector<std::size_t>> & clusters) {
              
     clusters.clear();
 
@@ -183,7 +187,8 @@ namespace mpl::clustering {
   // di Mahalanobis dal centro del dataset.
   //
   //*****************************************************************************/
-  void mahalanobis(const cv::Mat & points, float threshold, std::vector<std::size_t> & cluster) {
+  // [USO] MPL: mvee.hpp
+  inline void mahalanobis(const cv::Mat & points, float threshold, std::vector<std::size_t> & cluster) {
       
     cluster.clear();
     if(points.rows < 2) return;
@@ -217,7 +222,8 @@ namespace mpl::clustering {
   //   threshold = mean(nearest_neighbor_distance) * scale
   //
   //*****************************************************************************/
-  void nearestNeighbor(const cv::Mat & points, float scale, std::vector<std::size_t> & cluster) {
+  // [USO] mai chiamata (MPL, COBBS, LIBS; CVL/OGL non usano MPL)
+  inline void nearestNeighbor(const cv::Mat & points, float scale, std::vector<std::size_t> & cluster) {
 
     cluster.clear();
 
@@ -263,6 +269,7 @@ namespace mpl::clustering {
   //
   //*****************************************************************************/
   template <typename T, typename Op = decltype(defaultOp)>
+  // [USO] COBBS: trajectoriesCleaner.cpp(2), clustering.cpp(2)
   std::vector<std::size_t> dbscan(const T & data, double maxDistance, int minClusterSize, std::vector<std::vector<std::size_t>> & clusters, Op op = defaultOp) {
         
     const int n = (int)(data.size());
@@ -277,6 +284,7 @@ namespace mpl::clustering {
     auto neighborhoodSize = [&](int idx) {
       int count = 0;
       for(int j=0; j<n; ++j) {
+        // [USO] MPL: distance.hpp(6), clustering.hpp  [conteggio cumulativo degli overload]
         if(op(data[idx], data[j]) <= maxDistance) {
           ++count;
           if(count >= minClusterSize)
@@ -314,9 +322,11 @@ namespace mpl::clustering {
           if(state[j] == VISITED) continue;
           
           // mi calcolo la distanza
+          // [USO] MPL: distance.hpp(6), clustering.hpp  [conteggio cumulativo degli overload]
           if(op(data[seeds[k]], data[j]) <= maxDistance) {
             
             // se è un punto core lo aggiungo all'espanzione
+            // [USO] MPL: clustering.hpp
             if(neighborhoodSize(j) >= minClusterSize) {
               seeds.push_back(j);
             } else {

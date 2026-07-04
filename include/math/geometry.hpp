@@ -23,6 +23,9 @@
 #include <cstdlib>
 #include <cstdio>
 
+#include <cmath>
+#include <cfloat>
+
 #include <opencv2/opencv.hpp>
 
 #include <mpl/core/stdio.hpp>
@@ -42,6 +45,7 @@ namespace mpl::geometry {
   //  barycenter
   //****************************************************************************/
   template <class T>
+  // [USO] MPL: normalization.hpp(4) | COBBS: cells4x.cpp, cells4xLineage.cpp | LIBS: cells.hpp(2)
   inline T barycenter(const std::vector<T> & points) {
     
     T barycenter;
@@ -61,6 +65,7 @@ namespace mpl::geometry {
   //*****************************************************************************/
   //  dotAngle
   //*****************************************************************************/
+  // [USO] mai chiamata (MPL, COBBS, LIBS; CVL/OGL non usano MPL)  [conteggio cumulativo degli overload]
   inline float dotAngle(const cv::Point3f & vec1, const cv::Point3f & vec2){
     
     float vec1vec2 = (vec1.x*vec2.x)+(vec1.y*vec2.y)+(vec1.z*vec2.z);
@@ -81,6 +86,7 @@ namespace mpl::geometry {
   //*****************************************************************************/
   //  dotAngle
   //*****************************************************************************/
+  // [USO] mai chiamata (MPL, COBBS, LIBS; CVL/OGL non usano MPL)  [conteggio cumulativo degli overload]
   inline float dotAngle(const cv::Point2f & vec1, const cv::Point2f & vec2){
     
     float vec1vec2 = (vec1.x*vec2.x)+(vec1.y*vec2.y);
@@ -102,13 +108,14 @@ namespace mpl::geometry {
   // computeRotationalMatrix
   //****************************************************************************/
   template<typename T>
+  // [USO] MPL: geometry.hpp(6)
   inline cv::Mat computeRotationalMatrix(T roll, T pitch, T yaw) {
     
     cv::Mat RX = (cv::Mat_<T>(3,3) << 1, 0, 0,
                   0, cos(roll), -sin(roll),
                   0, sin(roll),  cos(roll));
     
-    cv::Mat RY = (cv::Mat_<T>(3,3) << cos(pitch),  0, -sin(pitch),
+    cv::Mat RY = (cv::Mat_<T>(3,3) << cos(pitch),  0,  sin(pitch),
                   0,  1,           0,
                   -sin(pitch), 0,  cos(pitch));
     
@@ -123,13 +130,13 @@ namespace mpl::geometry {
   template<typename T> inline cv::Mat computeRotationalMatrix(const cv::Point3_<T> & pt) { return computeRotationalMatrix(pt.x, pt.y, pt.z); }
   template<typename T> inline cv::Mat computeRotationalMatrix(const cv::Vec<T,3> & vec)  { return computeRotationalMatrix(vec[0], vec[1], vec[2]); }
   template<typename T> inline cv::Mat computeRotationalMatrix(const T * vec)             { return computeRotationalMatrix(vec[0], vec[1], vec[2]); }
-  template<typename T> inline cv::Mat computeRotationalMatrix(const T & vec)             { return computeRotationalMatrix(vec[0], vec[1], vec[2]); }
 
   //****************************************************************************/
   // rotationX
   //****************************************************************************/
   // this function returns the rotation matrix related to a rotation of an angle "angle" about x-axis
-  cv::Mat computeRotationalMatrixInX(double angle) {
+  // [USO] MPL: utils.hpp(2) | COBBS: tofu.cpp | LIBS: exparams.hpp
+  inline cv::Mat computeRotationalMatrixInX(double angle) {
 
     cv::Mat R(3, 3, CV_64F);
 
@@ -145,7 +152,8 @@ namespace mpl::geometry {
   // rotationY
   //****************************************************************************/
   // this function returns the rotation matrix related to a rotation of an angle "angle" about y-axis
-  cv::Mat computeRotationalMatrixInY(double angle){
+  // [USO] MPL: utils.hpp(5) | COBBS: tofu.cpp | LIBS: vision.hpp(3), exparams.hpp
+  inline cv::Mat computeRotationalMatrixInY(double angle){
 
     cv::Mat R(3, 3, CV_64F);
 
@@ -161,7 +169,8 @@ namespace mpl::geometry {
   // rotationZ
   //****************************************************************************/
   // this function returns the rotation matrix related to a rotation of an angle "angle" about z-axis
-  cv::Mat computeRotationalMatrixInZ(double angle){
+  // [USO] MPL: utils.hpp(2) | COBBS: tofu.cpp | LIBS: exparams.hpp
+  inline cv::Mat computeRotationalMatrixInZ(double angle){
 
     cv::Mat R(3, 3, CV_64F);
 
@@ -179,6 +188,7 @@ namespace mpl::geometry {
   namespace detail {
 
     template <typename TT>
+    // [USO] MPL: geometry.hpp(6)  [conteggio cumulativo degli overload]
     void _applyRTS(std::vector<TT> & P, const cv::Point3d & p0, const double * R, const double * T, double S) {
       
       cv::Point3d tmpPoint;
@@ -198,6 +208,7 @@ namespace mpl::geometry {
     }
 
     template <typename TT>
+    // [USO] MPL: geometry.hpp(6)  [conteggio cumulativo degli overload]
     void _applyRTS(TT & P, const cv::Point3d & p0, const double * R, const double * T, double S) {
       
       cv::Point3d tmpPoint;
@@ -213,6 +224,7 @@ namespace mpl::geometry {
     }
 
     template <typename TT>
+    // [USO] MPL: geometry.hpp(6)  [conteggio cumulativo degli overload]
     void _applyRTS(std::vector<TT> & P, const cv::Point2d & p0, const double * R, const double * T, double S) {
       
       cv::Point2d tmpPoint;
@@ -230,6 +242,7 @@ namespace mpl::geometry {
     }
 
     template <typename TT>
+    // [USO] MPL: geometry.hpp(6)  [conteggio cumulativo degli overload]
     void _applyRTS(TT & P, const cv::Point2d & p0, const double * R, const double * T, double S) {
       
       cv::Point2d tmpPoint;
@@ -248,6 +261,7 @@ namespace mpl::geometry {
   // applyRTS
   //*****************************************************************************/
   template <typename TT>
+  // [USO] MPL: geometry.hpp, tests.cpp  [conteggio cumulativo degli overload]
   inline void applyRTS3D(std::vector<TT> & P, const cv::Point3d & p0, const cv::Mat & R, const cv::Mat & T, double S = 1.0) {
     
     detail::_applyRTS(P, p0, (double*) R.data, (double*) T.data, S);
@@ -255,6 +269,7 @@ namespace mpl::geometry {
   }
 
   template <typename TT>
+  // [USO] MPL: geometry.hpp, tests.cpp  [conteggio cumulativo degli overload]
   inline void applyRTS3D(TT & P, const cv::Point3d & p0, const cv::Mat & R, const cv::Mat & T, double S = 1.0) {
     
     detail::_applyRTS(P, p0, (double*) R.data, (double*) T.data, S);
@@ -265,6 +280,7 @@ namespace mpl::geometry {
   // applyRTS
   //*****************************************************************************/
   template <typename TT>
+  // [USO] MPL: geometry.hpp, tests.cpp  [conteggio cumulativo degli overload]
   inline void applyRTS3D(std::vector<TT> & P, const cv::Mat & R, const cv::Mat & T, double S = 1.0) {
     
     cv::Point3d p0 = cv::Point3d(0.0, 0.0, 0.0);
@@ -282,6 +298,7 @@ namespace mpl::geometry {
   // applyRTS
   //*****************************************************************************/
   template <typename TT>
+  // [USO] MPL: geometry.hpp | COBBS: main.cpp(3), kali.cpp(2)  [conteggio cumulativo degli overload]
   inline void applyRTS2D(std::vector<TT> & P, const cv::Point2d & p0, const cv::Mat & R, const cv::Mat & T, double S = 1.0) {
     
     detail::_applyRTS(P, p0, (double*) R.data, (double*) T.data, S);
@@ -292,6 +309,7 @@ namespace mpl::geometry {
   // applyRTS
   //*****************************************************************************/
   template <typename TT>
+  // [USO] MPL: geometry.hpp | COBBS: main.cpp(3), kali.cpp(2)  [conteggio cumulativo degli overload]
   inline void applyRTS2D(TT & P, const cv::Point2d & p0, const cv::Mat & R, const cv::Mat & T, double S = 1.0) {
     
     detail::_applyRTS(P, p0, (double*) R.data, (double*) T.data, S);
@@ -302,6 +320,7 @@ namespace mpl::geometry {
   // applyRTS
   //*****************************************************************************/
   template <typename TT>
+  // [USO] MPL: geometry.hpp | COBBS: main.cpp(3), kali.cpp(2)  [conteggio cumulativo degli overload]
   inline void applyRTS2D(std::vector<TT> & P, const cv::Mat & R, const cv::Mat & T, double S = 1.0) {
     
     cv::Point2d p0 = cv::Point2d(0.0, 0.0);
@@ -319,6 +338,7 @@ namespace mpl::geometry {
   // rotate2D
   //*****************************************************************************/
   template <typename T>
+  // [USO] MPL: geometry.hpp(3)  [conteggio cumulativo degli overload]
   void rotate2D(T & P, double angleRad) {
     
     T tmp;
@@ -334,6 +354,7 @@ namespace mpl::geometry {
   // rotate2D
   //*****************************************************************************/
   template <typename T>
+  // [USO] MPL: geometry.hpp(3)  [conteggio cumulativo degli overload]
   void rotate2D(std::vector<T> & P, double angleRad) {
     
     T tmp;
@@ -350,6 +371,7 @@ namespace mpl::geometry {
   // rotate2D
   //*****************************************************************************/
   template <typename T>
+  // [USO] MPL: geometry.hpp(3)  [conteggio cumulativo degli overload]
   void rotate2D(std::vector<T> & P, const std::vector<double> & angleRad) {
     
     T tmp;
@@ -366,6 +388,7 @@ namespace mpl::geometry {
   // rotate
   //*****************************************************************************/
   template <typename T, typename TT>
+  // [USO] MPL: geometry.hpp(3)  [conteggio cumulativo degli overload]
   inline void rotate2D(std::vector<T> & P, const TT & center, const std::vector<double> & angleRad) {
     
     for(size_t i=0; i<P.size(); ++i)
@@ -382,6 +405,7 @@ namespace mpl::geometry {
   // rotate
   //*****************************************************************************/
   template <typename T, typename TT>
+  // [USO] MPL: geometry.hpp(3)  [conteggio cumulativo degli overload]
   inline void rotate2D(T & P, const TT & center, double angleRad) {
     
     P -= center;
@@ -396,6 +420,7 @@ namespace mpl::geometry {
   // rotate
   //*****************************************************************************/
   template <typename T, typename TT>
+  // [USO] MPL: geometry.hpp(3)  [conteggio cumulativo degli overload]
   inline void rotate2D(std::vector<T> & P, const TT & center, double angleRad) {
     
     for(size_t i=0; i<P.size(); ++i)
@@ -413,6 +438,7 @@ namespace mpl::geometry {
   //*****************************************************************************/
   // Retta ax + by + c = 0
   template <class T>
+  // [USO] MPL: stdlib.hpp | COBBS: clustering.cpp(4), CheckDynamicLinks.cpp, CheckStaticLinks.cpp, tofu.cpp | LIBS: pijk.hpp(2), handmatch.hpp
   inline bool intersection(const cv::Vec3d & lineA, const cv::Vec3d & lineB, cv::Point_<T> & point) {
     
     double det = (lineA[0]*lineB[1]) - (lineA[1]*lineB[0]);
@@ -432,6 +458,7 @@ namespace mpl::geometry {
   //  isInside
   //****************************************************************************/
   template <class T>
+  // [USO] LIBS: custom_math.hpp, histo2D.hpp
   bool isInside(const cv::Rect & rect, const T & point) {
     return (point.x >= rect.x) &&
             (point.x < rect.x + rect.width) &&
@@ -444,6 +471,7 @@ namespace mpl::geometry {
   // findBestRTS
   //*****************************************************************************/
   template <int dim, typename ptT, typename pt0T>
+  // [USO] COBBS: main.cpp(3), kali.cpp(2)
   void findBestRTS(const std::vector<ptT> & pointsA, const std::vector<ptT> & pointsB, pt0T & p0, cv::Mat & R, cv::Mat & T, double & S, double distanceNNFactor, size_t maxIter = 100){
 
     // mi calcolo la distanza NN tra i punti in A e quelli in B
@@ -463,7 +491,9 @@ namespace mpl::geometry {
     
     //printf("Monogami %u\n", size);
     
+    // [USO] MPL: geometry.hpp(4), loader.hpp | LIBS: param.hpp(2), line.hpp  [conteggio cumulativo degli overload]
     if constexpr (dim==3) { if(size == 0) { T = cv::Mat::zeros(3,1,CV_64F);  R = cv::Mat::eye(3,3,CV_64F); S = 1; return; } }
+    // [USO] MPL: geometry.hpp(4), loader.hpp | LIBS: param.hpp(2), line.hpp  [conteggio cumulativo degli overload]
     if constexpr (dim==2) { if(size == 0) { T = cv::Mat::zeros(2,1,CV_64F);  R = cv::Mat::eye(2,2,CV_64F); S = 1; return; } }
     
     size_t iter = 1;
@@ -484,6 +514,7 @@ namespace mpl::geometry {
           
           size_t j = match[i][0];
           
+          // [USO] MPL: geometry.hpp(4), loader.hpp | LIBS: param.hpp(2), line.hpp  [conteggio cumulativo degli overload]
           if constexpr (dim==3) {
             P.at<double>(0,index) = pointsA[i].x;
             P.at<double>(1,index) = pointsA[i].y;
@@ -494,6 +525,7 @@ namespace mpl::geometry {
             Q.at<double>(2,index) = pointsB[j].z;
           }
           
+          // [USO] MPL: geometry.hpp(4), loader.hpp | LIBS: param.hpp(2), line.hpp  [conteggio cumulativo degli overload]
           if constexpr (dim==2) {
             P.at<double>(0,index) = pointsA[i].x;
             P.at<double>(1,index) = pointsA[i].y;
@@ -558,16 +590,42 @@ namespace mpl::geometry {
   // Convert from the Anders Eikenes 2012 Matlab code
   //******************************************************************************/
   template <class T>
+  // [USO] MPL: geometry.hpp(4)  [conteggio cumulativo degli overload]
   void minDistLines(const std::vector<T> & vettA, const std::vector<T> & vettB, T & point) {
-    
+
+    if(vettA.size() != vettB.size()){
+      fprintf(stderr, "mpl::geometry::minDistLines() error: vettA and vettB must have the same size\n");
+      abort();
+    }
+
+    if(vettA.size() < 2){
+      fprintf(stderr, "mpl::geometry::minDistLines() error: at least 2 lines are required\n");
+      abort();
+    }
+
     std::vector<double> nx(vettB.size());
     std::vector<double> ny(vettB.size());
     std::vector<double> nz(vettB.size());
-    
+
+    // la formula richiede i versori direzione delle rette:
+    // n_i = (B_i - A_i) / |B_i - A_i|
     for(size_t i=0; i<vettB.size(); ++i){
-      nx[i] = vettB[i].x;
-      ny[i] = vettB[i].y;
-      nz[i] = vettB[i].z;
+
+      double dx = vettB[i].x - vettA[i].x;
+      double dy = vettB[i].y - vettA[i].y;
+      double dz = vettB[i].z - vettA[i].z;
+
+      double norm = std::sqrt(dx*dx + dy*dy + dz*dz);
+
+      if(norm <= DBL_EPSILON){
+        fprintf(stderr, "mpl::geometry::minDistLines() error: degenerate line (start and end points coincide)\n");
+        abort();
+      }
+
+      nx[i] = dx / norm;
+      ny[i] = dy / norm;
+      nz[i] = dz / norm;
+
     }
     
     double SXX = 0; for(size_t i=0; i<nx.size(); ++i){ SXX += nx[i]*nx[i]-1; }
@@ -614,14 +672,16 @@ namespace mpl::geometry {
     
     cv::Mat R;
     cv::solve(S, C, R, cv::DECOMP_NORMAL);
-    
-    point.x = R.at<double>(0,0);
-    point.y = R.at<double>(0,1);
-    point.z = R.at<double>(0,2);
-    
+
+    // R e' un vettore colonna 3x1
+    point.x = R.at<double>(0);
+    point.y = R.at<double>(1);
+    point.z = R.at<double>(2);
+
   }
 
   template <class T>
+  // [USO] MPL: geometry.hpp(4)  [conteggio cumulativo degli overload]
   T minDistLines(const std::vector<T> & vettA, const std::vector<T> & vettB) {
     
     T point;
@@ -635,7 +695,8 @@ namespace mpl::geometry {
   //****************************************************************************/
   // getTranslationFromSphericalAngle
   //****************************************************************************/
-  cv::Mat getTranslationFromSphericalAngle(double d, double delta, double epsilon){
+  // [USO] COBBS: FromParameters2Prjmat.cpp(3) | LIBS: exparams.hpp
+  inline cv::Mat getTranslationFromSphericalAngle(double d, double delta, double epsilon){
     
     cv::Mat T(3, 1, CV_64F);
     
@@ -650,7 +711,8 @@ namespace mpl::geometry {
   //****************************************************************************/
   // getAxes
   //****************************************************************************/
-  void getAxes(const cv::Mat & R, cv::Mat & axes) {
+  // [USO] mai chiamata (MPL, COBBS, LIBS; CVL/OGL non usano MPL)
+  inline void getAxes(const cv::Mat & R, cv::Mat & axes) {
     
     CV_Assert(R.rows == 3 && R.cols == 3);
     CV_Assert(R.type() == CV_32F || R.type() == CV_64F);
@@ -659,6 +721,7 @@ namespace mpl::geometry {
     R.convertTo(A, CV_64F);
 
     // Caso identità o quasi-identità: asse non univoco
+    // [USO] MPL: utils.hpp(8), reconstruction.hpp(5), multifit.hpp(4), neighbors.hpp(3), distance.hpp(2), +4 file | COBBS: tofu.cpp(12), cells4xLineage.cpp(9), cells4x.cpp(7), clustering.cpp(5), kali.cpp(3), +8 file | LIBS: ellipse.hpp(7), trifocal.hpp(5), handmatch.hpp(4), cells.hpp(2), candidates.hpp, +2 file
     if(cv::norm(A - cv::Mat::eye(3,3,CV_64F), cv::NORM_INF) < 1e-12) {
       axes = (cv::Mat_<double>(3,1) << 1.0, 0.0, 0.0);
       return;

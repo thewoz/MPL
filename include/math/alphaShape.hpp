@@ -77,27 +77,9 @@ struct intPairHash_t {
   }
 };
 
-// Questo alias viene usato per verificare a compile-time che PointT
-// abbia davvero i campi pubblici x e y.
-//  template <typename PointT>
-//  using HasXY = std::void_t<decltype(std::declval<PointT>().x),decltype(std::declval<PointT>().y)>;
-//
-//  // Funzione che converte un punto generico PointT in cv::Point2f
-//  // Funziona per qualsiasi tipo con membri pubblici x e y.
-//  template <typename PointT, typename = HasXY<PointT>>
-//  inline cv::Point2f toCvPoint(const PointT& p) {
-//    return cv::Point2f((float)(p.x), (float)(p.y));
-//  }
-
-//// Distanza quadratica tra due punti con tolleranza
-//inline bool almostEqual(const cv::Point2f & a, const cv::Point2f & b, const float eps = kPointEpsilon) {
-//  const float dx = a.x - b.x;
-//  const float dy = a.y - b.y;
-//  return dx * dx + dy * dy < eps * eps;
-//}
-
 // Distanza quadratica tra due punti
 template <class T>
+// [USO] MPL: alphaShape.hpp
 inline float squaredDistance(const T & a, const cv::Point2f & b) {
   const float dx = a.x - b.x;
   const float dy = a.y - b.y;
@@ -105,6 +87,7 @@ inline float squaredDistance(const T & a, const cv::Point2f & b) {
 }
 
 // Distanza euclidea standard.
+// [USO] MPL: alphaShape.hpp(3)
 inline double distance2D(const cv::Point2f & a, const cv::Point2f & b) {
   const double dx = (double)(a.x) - (double)(b.x);
   const double dy = (double)(a.y) - (double)(b.y);
@@ -113,6 +96,7 @@ inline double distance2D(const cv::Point2f & a, const cv::Point2f & b) {
 
 // Area del triangolo definito da tre punti
 // Se i punti sono allineati o quasi allineati, l'area è quasi zero.
+// [USO] MPL: alphaShape.hpp
 inline double triangleArea(const cv::Point2f & a, const cv::Point2f & b, const cv::Point2f & c) {
   return 0.5 * std::abs(a.x * (b.y - c.y) + b.x * (c.y - a.y) + c.x * (a.y - b.y));
 }
@@ -120,6 +104,7 @@ inline double triangleArea(const cv::Point2f & a, const cv::Point2f & b, const c
 // Calcola il raggio della circonferenza circoscritta al triangolo.
 // Questo è il criterio centrale dell'alpha shape:
 // teniamo il triangolo solo se il suo circumradius è < alpha.
+// [USO] MPL: alphaShape.hpp
 inline double circumradius(const cv::Point2f & a, const cv::Point2f & b, const cv::Point2f & c) {
   
   const double sideA = distance2D(b, c);
@@ -137,37 +122,27 @@ inline double circumradius(const cv::Point2f & a, const cv::Point2f & b, const c
 
 // Verifica che un punto sia interno al rettangolo.
 // Serve a scartare triangoli spurii vicino al bordo del Subdiv2D.
+// [USO] MPL: alphaShape.hpp(3)
 inline bool isInsideRect(const cv::Rect2f & rect, const cv::Point2f & point) {
   return point.x >= rect.x && point.x <= rect.x + rect.width && point.y >= rect.y && point.y <= rect.y + rect.height;
 }
 
 // Normalizza un edge non orientato. (a,b) e (b,a) devono essere lo stesso edge.
+// [USO] MPL: alphaShape.hpp(6)
 inline std::pair<int, int> makeEdgeKey(int a, int b) {
   return (a < b) ? std::make_pair(a, b) : std::make_pair(b, a);
 }
 
 // Trasforma un punto 2D nella chiave della cella di griglia in cui cade.
+// [USO] MPL: alphaShape.hpp(2)
 inline gridKey_t makeGridKey(const cv::Point2f & point, float cellSize) {
   return { (int)(std::floor(point.x / cellSize)), (int)(std::floor(point.y / cellSize)) };
 }
 
-// Converte tutto il dataset in cv::Point2f. Internamente usiamo questi punti per OpenCV
-//  template <typename PointT, typename = HasXY<PointT>>
-//  inline std::vector<cv::Point2f> convertToCvPoints(const std::vector<PointT> & points) {
-//
-//    std::vector<cv::Point2f> cvPoints;
-//    cvPoints.reserve(points.size());
-//
-//    for(const auto & p : points)
-//      cvPoints.push_back(toCvPoint(p));
-//
-//    return cvPoints;
-//
-//  }
-
 // Costruisce una griglia spaziale:
 // ogni cella contiene gli indici dei punti originali che vi ricadono
 template <class T>
+// [USO] MPL: alphaShape.hpp
 inline std::unordered_map<gridKey_t, std::vector<int>, gridKeyHash_t> buildPointGrid(const std::vector<T> & points, float cellSize) {
   
   std::unordered_map<gridKey_t, std::vector<int>, gridKeyHash_t> grid; grid.reserve(points.size() * 2);
@@ -184,6 +159,7 @@ inline std::unordered_map<gridKey_t, std::vector<int>, gridKeyHash_t> buildPoint
 // Invece di prendere il primo match compatibile, questa versione prende
 // il candidato più vicino entro eps. È più robusta se ci sono punti vicini.
 template <class T>
+// [USO] MPL: alphaShape.hpp(3)
 inline int findOriginalPointIndex(const cv::Point2f & q, const std::vector<T> & points,
                                   const std::unordered_map<gridKey_t, std::vector<int>, gridKeyHash_t> & grid,
                                   float cellSize, float eps = kPointEpsilon) {
@@ -228,6 +204,7 @@ inline int findOriginalPointIndex(const cv::Point2f & q, const std::vector<T> & 
 // 4. edge presenti una sola volta = bordo
 template <class T>
 inline std::vector<std::pair<int, int>>
+// [USO] MPL: alphaShape.hpp
 computeBoundaryEdgesByIndex(const std::vector<T> & points, double alpha, float pointMatchEps = kPointEpsilon, float gridCellSize = 1.0f) {
   
   std::vector<std::pair<int, int>> boundaryEdges;
@@ -309,6 +286,7 @@ computeBoundaryEdgesByIndex(const std::vector<T> & points, double alpha, float p
 
 // Calcola l'area assoluta di un contorno definito come lista di indici
 template <class T>
+// [USO] MPL: alphaShape.hpp(2)
 inline double contourAreaByIndex(const std::vector<int> & contour, const std::vector<T> & points) {
   
   if(contour.size() < 4)
@@ -329,6 +307,7 @@ inline double contourAreaByIndex(const std::vector<int> & contour, const std::ve
 // Ricostruisce tutti i contorni chiusi a partire dagli edge di bordo.
 // Ogni contorno restituito è una sequenza ordinata di indici.
 // L'ultimo indice coincide col primo, così il contorno è già "chiuso".
+// [USO] MPL: alphaShape.hpp
 inline std::vector<std::vector<int>> extractClosedContoursByIndex(const std::vector<std::pair<int, int>> & boundaryEdges) {
   
   std::vector<std::vector<int>> contours;
@@ -462,6 +441,7 @@ inline std::vector<std::vector<int>> extractClosedContoursByIndex(const std::vec
 //
 //*****************************************************************************/
 template <class T>
+// [USO] MPL: alphaShape.hpp(4) | COBBS: main.cpp
 std::vector<cv::Point2f> alphaShape(const std::vector<T> & points, double alpha, float pointMatchEps = detail::kPointEpsilon, float gridCellSize = 1.0f) {
   
   if(points.size() < 4) {

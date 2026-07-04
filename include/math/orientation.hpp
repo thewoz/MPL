@@ -44,6 +44,7 @@ namespace mpl::geometry {
     double majorLength    = 0.0;
     double minorLength    = 0.0;
 
+    // [USO] mai chiamata (MPL, COBBS, LIBS; CVL/OGL non usano MPL)
     bool valid() const {
       return majorLength > 0.0 || minorLength > 0.0;
     }
@@ -68,6 +69,7 @@ namespace mpl::geometry {
       //*****************************************************************************/
       // extractNonZeroPixels()
       //*****************************************************************************/
+      // [USO] MPL: orientation.hpp
       inline std::vector<cv::Point> extractNonZeroPixels(const cv::Mat & binaryMask) {
 
         CV_Assert(!binaryMask.empty());
@@ -93,6 +95,7 @@ namespace mpl::geometry {
       // createContourMask()
       //*****************************************************************************/
       template <class T>
+      // [USO] MPL: orientation.hpp | COBBS: main.cpp
       cv::Mat createContourMask(const std::vector<cv::Point> & contour, T * offset = nullptr, int thickness = 1, int padding = -1) {
         
         if(contour.empty()) return cv::Mat();
@@ -132,6 +135,7 @@ namespace mpl::geometry {
       // normalizeAngle180()
       // returns angle in [0,180)
       //*****************************************************************************/
+      // [USO] MPL: orientation.hpp(4)
       inline double normalizeAngle180(double angleDeg) {
         while(angleDeg < 0.0)   angleDeg += 180.0;
         while(angleDeg >= 180.0) angleDeg -= 180.0;
@@ -141,6 +145,7 @@ namespace mpl::geometry {
       //*****************************************************************************/
       // computeProjectedLengthsFromMask()
       //*****************************************************************************/
+      // [USO] MPL: orientation.hpp(2)
       inline void computeProjectedLengthsFromMask(const cv::Mat & image, const cv::Point2d & center, const cv::Point2d & majorDir, const cv::Point2d & minorDir, double & majorLength, double & minorLength) {
         
         CV_Assert(!image.empty());
@@ -191,6 +196,7 @@ namespace mpl::geometry {
       //*****************************************************************************/
       // computeProjectedLengthsFromPoints()
       //*****************************************************************************/
+      // [USO] MPL: orientation.hpp(2)
       inline void computeProjectedLengthsFromPoints(const std::vector<cv::Point> & pts, const cv::Point2d & center, const cv::Point2d & majorDir, const cv::Point2d & minorDir, double & majorLength, double & minorLength) {
         
         if(pts.empty()) {
@@ -226,6 +232,7 @@ namespace mpl::geometry {
       //*****************************************************************************/
       // setAxesFromAngle()
       //*****************************************************************************/
+      // [USO] MPL: orientation.hpp(2)
       inline void setAxesFromAngle( double angleRad, cv::Point2d & majorDir, cv::Point2d & minorDir) {
         majorDir = cv::Point2d(std::cos(angleRad),  std::sin(angleRad));
         minorDir = cv::Point2d(-std::sin(angleRad), std::cos(angleRad));
@@ -236,6 +243,7 @@ namespace mpl::geometry {
     //*****************************************************************************/
     // get
     //*****************************************************************************/
+    // [USO] MPL: cameraSystem.hpp(12), opt.hpp(10), curl.hpp(8), params.hpp(7), opt.cpp(3), +6 file | COBBS: dynamicDebug.cpp(39), cells.cpp(36), undistort.cpp(33), main.cpp(29), cells4xLineage.cpp(24), +29 file | LIBS: points2d.hpp(38), points3d.hpp(20), track.hpp(14), handmatch.hpp(13), param.hpp(12), +10 file  [nome comune: possibili falsi positivi; conteggio cumulativo degli overload]
     inline orientation_t get(const cv::Mat & image, computationMethod method) {
 
       orientation_t r;
@@ -300,6 +308,7 @@ namespace mpl::geometry {
     //*****************************************************************************/
     // get
     //*****************************************************************************/
+    // [USO] MPL: cameraSystem.hpp(12), opt.hpp(10), curl.hpp(8), params.hpp(7), opt.cpp(3), +6 file | COBBS: dynamicDebug.cpp(39), cells.cpp(36), undistort.cpp(33), main.cpp(29), cells4xLineage.cpp(24), +29 file | LIBS: points2d.hpp(38), points3d.hpp(20), track.hpp(14), handmatch.hpp(13), param.hpp(12), +10 file  [nome comune: possibili falsi positivi; conteggio cumulativo degli overload]
     inline orientation_t get(const std::vector<cv::Point> & contour, computationMethod method) {
 
       orientation_t r;

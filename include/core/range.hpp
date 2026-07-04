@@ -36,6 +36,7 @@ namespace mpl {
   //  isInside | check whether a scalar value lies within a cv::Range
   //****************************************************************************/
   template <class T>
+  // [USO] LIBS: custom_math.hpp, histo2D.hpp
   bool isInside(const cv::Range & range, const T & value) {
     return ((value >= range.start) && (value <= range.end));
   }
@@ -59,19 +60,15 @@ namespace mpl {
     
     range_t(T _start, T _end = std::numeric_limits<T>::max()) : start(_start), end(_end) { }
     
+    // [USO] MPL: stdio.hpp(4), opt.hpp(3), configure.hpp(2), fits.hpp | COBBS: trajectoriesDebug.cpp(12), trajectoriesCleaner.cpp(7), main.cpp | LIBS: trajectories2d.hpp(2), trajectory2d.hpp(2), param.hpp(2), track.hpp, gap.hpp, +2 file
     T length() const { return (end - start + 1); }
     
     template <class V>
+    // [USO] mai chiamata (MPL, COBBS, LIBS; CVL/OGL non usano MPL)  [nome comune: possibili falsi positivi]
     bool in(V value) const { return (value<=end && value>=start); }
     
+    // [USO] mai chiamata (MPL, COBBS, LIBS; CVL/OGL non usano MPL)
     static T inf() { return std::numeric_limits<T>::max(); }
-
-//    //****************************************************************************
-//    // operator <
-//    //****************************************************************************
-//    bool operator < (const range_t & arg) const { return (start<arg.start); }
-//    
-//    bool operator == (const range_t & arg) const { return ((range_t == match.father) && (child == match.child)); }
 
   };
   

@@ -44,7 +44,8 @@ namespace mpl::vision {
   //*****************************************************************************/
   // initProjectionMatrix
   //*****************************************************************************/
-  void initProjectionMatrix(const std::string & string, cv::Mat & projectionMatrix){
+  // [USO] MPL: utils.hpp(3), cameraSystem.hpp, camera.hpp
+  inline void initProjectionMatrix(const std::string & string, cv::Mat & projectionMatrix){
 
     std::stringstream iss(string);
     
@@ -83,13 +84,15 @@ namespace mpl::vision {
   //*****************************************************************************/
   // loadProjectionMatrix
   //*****************************************************************************/
-  void loadProjectionMatrix(FILE * file, cv::Mat & projectionMatrix, std::size_t line = 0){
+  // [USO] MPL: utils.hpp(3), camera.hpp(2)  [conteggio cumulativo degli overload]
+  inline void loadProjectionMatrix(FILE * file, cv::Mat & projectionMatrix, std::size_t line = 0){
     
     std::size_t lineRead = 0;
     
     char str[PATH_MAX];
     
     // ciclo su tutte le linee del file
+    // [USO] COBBS: cells4xLineage.cpp(3), FromDynamicLinksLabelToDynamicLinksId.cpp, FromPijkLabelToPijkId.cpp, FromPijkToTrajectories.cpp, zero.cpp, +2 file | LIBS: cells.hpp(4), exparams.hpp, points2d.hpp  [conteggio cumulativo degli overload]
     while(fgets(str, PATH_MAX, file)){
       
       if(lineRead == line) initProjectionMatrix(str, projectionMatrix);
@@ -98,12 +101,12 @@ namespace mpl::vision {
       
     }
     
-    if(lineRead < line){
+    if(lineRead <= line){
       fprintf(stderr, "mpl::vision::loadProjectionMatrix() error: too few lines\n");
       abort();
     }
 
-    if(lineRead > line){
+    if(lineRead > line+1){
       fprintf(stderr, "mpl::vision::loadProjectionMatrix() warning: too many lines\n");
     }
     
@@ -112,7 +115,8 @@ namespace mpl::vision {
   //*****************************************************************************/
   // loadProjectionMatrix
   //*****************************************************************************/
-  void loadProjectionMatrix(const std::string & filename, cv::Mat & projectionMatrix, std::size_t line = 0){
+  // [USO] MPL: utils.hpp(3), camera.hpp(2)  [conteggio cumulativo degli overload]
+  inline void loadProjectionMatrix(const std::string & filename, cv::Mat & projectionMatrix, std::size_t line = 0){
     
     FILE * input = mpl::io::open(filename, "r");
     
@@ -126,7 +130,8 @@ namespace mpl::vision {
   //*****************************************************************************/
   // initCameraMatrix
   //*****************************************************************************/
-  void initCameraMatrix(const std::string & string, cv::Mat & cameraMatrix){
+  // [USO] MPL: utils.hpp(3), camera.hpp
+  inline void initCameraMatrix(const std::string & string, cv::Mat & cameraMatrix){
 
     std::stringstream iss(string);
     
@@ -171,13 +176,15 @@ namespace mpl::vision {
   //*****************************************************************************/
   // loadCameraMatrix
   //*****************************************************************************/
-  void loadCameraMatrix(FILE * file, cv::Mat & cameraMatrix, std::size_t line = 0){
+  // [USO] MPL: utils.hpp(3), camera.hpp(2)  [conteggio cumulativo degli overload]
+  inline void loadCameraMatrix(FILE * file, cv::Mat & cameraMatrix, std::size_t line = 0){
     
     std::size_t lineRead = 0;
     
     char str[PATH_MAX];
     
     // ciclo su tutte le linee del file
+    // [USO] COBBS: cells4xLineage.cpp(3), FromDynamicLinksLabelToDynamicLinksId.cpp, FromPijkLabelToPijkId.cpp, FromPijkToTrajectories.cpp, zero.cpp, +2 file | LIBS: cells.hpp(4), exparams.hpp, points2d.hpp  [conteggio cumulativo degli overload]
     while(fgets(str, PATH_MAX, file)){
       
       if(lineRead == line)
@@ -187,12 +194,12 @@ namespace mpl::vision {
       
     }
     
-    if(lineRead < line){
+    if(lineRead <= line){
       fprintf(stderr, "mpl::vision::loadCameraMatrix() error: too few lines in camera matrix\n");
       abort();
     }
 
-    if(lineRead > line){
+    if(lineRead > line+1){
       fprintf(stderr, "mpl::vision::loadCameraMatrix() warning: too many lines in camera matrix\n");
     }
     
@@ -201,7 +208,8 @@ namespace mpl::vision {
   //*****************************************************************************/
   // loadCameraMatrix
   //*****************************************************************************/
-  void loadCameraMatrix(const std::string & file, cv::Mat & cameraMatrix, std::size_t line = 0){
+  // [USO] MPL: utils.hpp(3), camera.hpp(2)  [conteggio cumulativo degli overload]
+  inline void loadCameraMatrix(const std::string & file, cv::Mat & cameraMatrix, std::size_t line = 0){
 
     FILE * input = mpl::io::open(file, "r");
     
@@ -214,7 +222,8 @@ namespace mpl::vision {
   //*****************************************************************************/
   // getCameraCenter() - Multiple View Geometry p. 156-159
   //*****************************************************************************/
-  void getCameraCenter(const cv::Mat & P, cv::Point3d & center) {
+  // [USO] mai chiamata (MPL, COBBS, LIBS; CVL/OGL non usano MPL)
+  inline void getCameraCenter(const cv::Mat & P, cv::Point3d & center) {
     
     cv::Mat M  = cv::Mat(3, 3, CV_64F);
     cv::Mat MC = cv::Mat(3, 1, CV_64F);
@@ -241,6 +250,7 @@ namespace mpl::vision {
   // findPlanePassingBy
   //*****************************************************************************/
   template<class T>
+  // [USO] mai chiamata (MPL, COBBS, LIBS; CVL/OGL non usano MPL)
   void findPlanePassingBy(const cv::Point3_<T> & c0, const cv::Point3_<T> & c1, const cv::Point3_<T> & c2, double * coef) {
 
     cv::Mat a = cv::Mat(2, 2, CV_64FC1);
@@ -268,7 +278,8 @@ namespace mpl::vision {
   //****************************************************************************/
   // Calculates the camera RT matrix from the SVD of the essential matrix.
   // See pp. 258 H&Z
-  cv::Mat RTMatrixFromEssentialMatrixDecomposition(cv::Mat U, cv::Mat W, cv::Mat V, double sign_u3) {
+  // [USO] MPL: utils.hpp(4)
+  inline cv::Mat RTMatrixFromEssentialMatrixDecomposition(cv::Mat U, cv::Mat W, cv::Mat V, double sign_u3) {
     
     cv::Mat RT(3, 4, CV_64FC1);
     
@@ -295,10 +306,11 @@ namespace mpl::vision {
   // Calculates the camera RT matrix of the P from the SVD of the essential matrix
   // It return only the left RT Matrix since the right one is equalt to [I]
   // See pp. 258 H&Z
-  cv::Mat RTFromEssential(cv::Mat E, cv::Mat Kright, cv::Mat Kleft, cv::Point2d pointRight, cv::Point2d pointLeft, double camDist) {
+  // [USO] COBBS: tofu.cpp
+  inline cv::Mat RTFromEssential(cv::Mat E, cv::Mat Kright, cv::Mat Kleft, cv::Point2d pointRight, cv::Point2d pointLeft, double camDist) {
     
     cv::Mat W,U; mpl::Mat V;
-    mpl::svd(E, W, U, V, cv::SVD::MODIFY_A | cv::SVD::FULL_UV);
+    mpl::math::svd(E, W, U, V, cv::SVD::MODIFY_A | cv::SVD::FULL_UV);
     
     // based on H&Z pp. 258
     cv::Mat Worth = (cv::Mat_<double>(3,3) << 0, -1, 0, 1, 0, 0, 0, 0, 1);
@@ -386,6 +398,7 @@ namespace mpl::vision {
   // Note _right denotes the camera on the right when behind both cameras, looking at the target.
   // Moreover the _right camera will have P = [I | 0]
   template <class T>
+  // [USO] MPL: utils.hpp | COBBS: tofu.cpp
   cv::Mat essentialMatrixLinear(cv::Mat Kright, cv::Mat Kleft, const std::vector<T> & pointsRight, const std::vector<T> & pointsLeft) {
     
     if(pointsRight.size() != pointsLeft.size()){
@@ -435,7 +448,7 @@ namespace mpl::vision {
     
     cv::Mat W,U; mpl::Mat V;
     
-    mpl::svd(Elin, W, U, V, cv::SVD::MODIFY_A | cv::SVD::FULL_UV);
+    mpl::math::svd(Elin, W, U, V, cv::SVD::MODIFY_A | cv::SVD::FULL_UV);
     
     cv::Mat Evec = V.row(8);
     
@@ -451,7 +464,7 @@ namespace mpl::vision {
     Einit.at<double>(2,1) = Evec.at<double>(7);
     Einit.at<double>(2,2) = Evec.at<double>(8);
     
-    mpl::svd(Einit, W, U, V, cv::SVD::MODIFY_A | cv::SVD::FULL_UV);
+    mpl::math::svd(Einit, W, U, V, cv::SVD::MODIFY_A | cv::SVD::FULL_UV);
     
     cv::Mat diagFix = cv::Mat::zeros(3, 3, CV_64FC1);
     
@@ -466,7 +479,8 @@ namespace mpl::vision {
   //****************************************************************************/
   // anglesFromRTMatrix()
   //****************************************************************************/
-  void anglesFromRTMatrix(cv::Mat R, double distance, std::vector<double> & angles) {
+  // [USO] MPL: utils.hpp | COBBS: tofu.cpp
+  inline void anglesFromRTMatrix(cv::Mat R, double distance, std::vector<double> & angles) {
     
     double alpha, beta, gamma, delta, epsilon;
     double c_beta;
@@ -519,13 +533,15 @@ namespace mpl::vision {
   //***************************************************************************************/
   namespace detail {
 
-    double cost(double a, double b, double c, double d, double f, double s, double t) {
+    // [USO] MPL: utils.hpp
+    inline double cost(double a, double b, double c, double d, double f, double s, double t) {
       
       return (t*t/(1+f*f*t*t))+((c*t+d)*(c*t+d)/((a*t+b)*(a*t+b)+s*s*(c*t+d)*(c*t+d)));
       
     }
 
-    cv::Vec3d closestPoint(double lambda, double mu, double nu) {
+    // [USO] MPL: utils.hpp(2)
+    inline cv::Vec3d closestPoint(double lambda, double mu, double nu) {
       
       cv::Vec3d point;
       
@@ -545,6 +561,7 @@ namespace mpl::vision {
   // Multiple View Geometry in Computer Vision
   // Pag 318 Alg 12.1
   template<typename P2D, typename P3D>
+  // [USO] COBBS: como.cpp
   void optimalTriangulation(const P2D & point1, const P2D & point2, cv::Mat & fundamentalMatrix, P3D & point3D = NULL) {
     
     mpl::Mat3 T1; mpl::Mat3 T2;
@@ -558,7 +575,7 @@ namespace mpl::vision {
     cv::Mat F = T2.inv().t() * fundamentalMatrix * T1.inv();
     
     cv::Mat W,U; mpl::Mat V;
-    mpl::svd(F, W, U, V, cv::SVD::FULL_UV);
+    mpl::math::svd(F, W, U, V, cv::SVD::FULL_UV);
     
     //std::cout << "W: \n"  << W << "\n\n";
     //std::cout << "U: \n"  << U << "\n\n";
@@ -628,7 +645,7 @@ namespace mpl::vision {
       
       std::vector<double> sol;
       
-      mpl::polySolveAll(coeff, sol);
+      mpl::math::polySolveAll(coeff, sol);
       
       sol.push_back((1.0/f*f)+(c*c/(a*a+s*s*c*c)));
       
@@ -686,6 +703,7 @@ namespace mpl::vision {
   // Multiple View Geometry in Computer Vision
   // Pag 282 Alg 11.1
   template<typename P2D>
+  // [USO] MPL: utils.hpp | COBBS: como.cpp
   void fundamentalMatrixFromEightPoints(const std::vector<P2D> & points1, const std::vector<P2D> & points2, cv::Mat & fundamentalMatrix) {
     
     if(points1.size() != points2.size()) {
@@ -721,7 +739,7 @@ namespace mpl::vision {
     mpl::Vec eigenvalues;
     mpl::Mat eigenvectors;
     
-    mpl::eigen(A, eigenvalues, eigenvectors);
+    mpl::math::eigen(A, eigenvalues, eigenvectors);
     
     mpl::Mat3 F;
     
@@ -737,7 +755,7 @@ namespace mpl::vision {
     
     cv::Mat W,U; mpl::Mat V;
     
-    mpl::svd(F, W, U, V, cv::SVD::MODIFY_A | cv::SVD::FULL_UV);
+    mpl::math::svd(F, W, U, V, cv::SVD::MODIFY_A | cv::SVD::FULL_UV);
     
     mpl::Mat3 D;
     
@@ -756,6 +774,7 @@ namespace mpl::vision {
   // alignment
   //*****************************************************************************/
   template <class T>
+  // [USO] MPL: utils.hpp(5)  [conteggio cumulativo degli overload]
   double alignment(const cv::Point_<T> & p1, const cv::Point_<T> & p2, const cv::Point_<T> & p3) {
     
     cv::Point_<T> p12 = p1 - p2;
@@ -776,6 +795,7 @@ namespace mpl::vision {
   // alignment
   //*****************************************************************************/
   template <class T>
+  // [USO] MPL: utils.hpp(5)  [conteggio cumulativo degli overload]
   double alignment(const std::vector<cv::Point_<T>> & points) {
     
     if(points.size() != 6) {
@@ -798,6 +818,7 @@ namespace mpl::vision {
   // isOnConic
   //*****************************************************************************/
   template <class T>
+  // [USO] MPL: utils.hpp
   double isOnConic(const std::vector<cv::Point_<T>> & points) {
     
     if(points.size() != 6) {
@@ -820,13 +841,14 @@ namespace mpl::vision {
     
     cv::Mat W, U, V;
     
-    mpl::svd(AA, W, U, V, cv::SVD::MODIFY_A);
+    mpl::math::svd(AA, W, U, V, cv::SVD::MODIFY_A);
     
     return W.at<double>(5);
     
   }
 
   template <class T>
+  // [USO] COBBS: gui.hpp, main.cpp  [conteggio cumulativo degli overload]
   inline void normalize(cv::Point3_<T> & point) {
     
     point.x /= point.z;
@@ -836,6 +858,7 @@ namespace mpl::vision {
   }
 
   template <class T>
+  // [USO] COBBS: gui.hpp, main.cpp  [conteggio cumulativo degli overload]
   inline void normalize(const cv::Point3_<T> & point, cv::Point3_<T> & pointNorm) {
     
     pointNorm.x = point.x / point.z;
@@ -845,6 +868,7 @@ namespace mpl::vision {
   }
 
   template <class T>
+  // [USO] COBBS: gui.hpp, main.cpp  [conteggio cumulativo degli overload]
   inline void normalize(const cv::Point3_<T> & point, cv::Point_<T> & pointNorm) {
     
     pointNorm.x = point.x / point.z;
@@ -856,7 +880,8 @@ namespace mpl::vision {
   // pseudoInverse
   //*****************************************************************************/
   // https://it.wikipedia.org/wiki/Pseudo-inversa
-  cv::Mat pseudoInverse(const cv::Mat & M) {
+  // [USO] mai chiamata (MPL, COBBS, LIBS; CVL/OGL non usano MPL)
+  inline cv::Mat pseudoInverse(const cv::Mat & M) {
     // TODO: devo controllare che A è di dimensioni n×m con n <= m
     return M.t() * (M*M.t()).inv();
   }
@@ -865,7 +890,8 @@ namespace mpl::vision {
   // getTransformationToCanonicalForm
   //*****************************************************************************/
   // Questa è presa da max ma mai usata messa qua per test 
-  cv::Mat getTransformationToCanonicalForm(const cv::Mat & P) {
+  // [USO] mai chiamata (MPL, COBBS, LIBS; CVL/OGL non usano MPL)
+  inline cv::Mat getTransformationToCanonicalForm(const cv::Mat & P) {
     
     cv::Mat p[3];
     
@@ -918,7 +944,8 @@ namespace mpl::vision {
   // Canonical cameras P=[I|0] P'=[M|m]
   // F = [e′]×M = M^(−T)[e]×, where e′ = m and e = M^(−1)m
   // NOTE: we canonnize P before computing H in such a way that PH = [I|0] (see p. 254)
-  void fundamentalFromProjections(const cv::Mat & Pl, const cv::Mat & Pr, cv::Mat & F, bool normalize = fundamental::NORMALIZE) {
+  // [USO] MPL: cameraSystem.hpp | LIBS: handmatch.hpp(6), candidates.hpp(3)
+  inline void fundamentalFromProjections(const cv::Mat & Pl, const cv::Mat & Pr, cv::Mat & F, bool normalize = fundamental::NORMALIZE) {
 
     cv::Mat H = cv::Mat::zeros(cv::Size(4,4), CV_64FC1);
     H.at<double>(3,0) = 1;
@@ -990,7 +1017,8 @@ namespace mpl::vision {
   // epipolarLines
   //*****************************************************************************/
   // Retta ax + by + c = 0
-  cv::Vec3d epipolarLine(const cv::Point2d & point, const cv::Mat & F) {
+  // [USO] MPL: cameraSystem.hpp(2) | LIBS: handmatch.hpp(6), candidates.hpp(3)
+  inline cv::Vec3d epipolarLine(const cv::Point2d & point, const cv::Mat & F) {
     
     cv::Vec3d lineParameters;
     
@@ -1005,7 +1033,8 @@ namespace mpl::vision {
   //****************************************************************************/
   // getRT
   //****************************************************************************/
-  cv::Mat getRT(double alpha, double beta, double gamma, double cams_distance, const cv::Point3f & cam_offset, double alphaTime = 0) {
+  // [USO] COBBS: temi.cpp(7), tofu.cpp(2), dynamicCicero.cpp(2) | LIBS: vision.hpp
+  inline cv::Mat getRT(double alpha, double beta, double gamma, double cams_distance, const cv::Point3f & cam_offset, double alphaTime = 0) {
     // define the rotation matrix R as the product of 3 rotations:
     // angle gamma about the z axis
     // angle beta about the x axis
@@ -1064,6 +1093,7 @@ namespace mpl::vision {
   inline const std::vector<cv::Point2f> _coords = { cv::Point2f(-0.5,+0.5), cv::Point2f(+0.5,+0.5), cv::Point2f(+0.5,-0.5), cv::Point2f(-0.5,-0.5) };
 
 
+// [USO] mai chiamata (MPL, COBBS, LIBS; CVL/OGL non usano MPL)
 inline double pixel2point(const cv::Point2f & pt1, const cv::Point2f & pt2) {
   
   if(pt1 == pt2) return 0;
@@ -1086,6 +1116,7 @@ inline double pixel2point(const cv::Point2f & pt1, const cv::Point2f & pt2) {
 
 
 
+// [USO] MPL: utils.hpp
 inline double pixel2pixel(const cv::Point2f & pt1, const cv::Point2f & pt2) {
   
   if(pt1 == pt2) return 0;
@@ -1116,6 +1147,7 @@ inline double pixel2pixel(const cv::Point2f & pt1, const cv::Point2f & pt2) {
 }
 
 template <typename T>
+// [USO] COBBS: main.cpp
 double pixels2pixels(const T & A, const T & B) {
   
   double minDist = DBL_MAX;
@@ -1138,4 +1170,4 @@ double pixels2pixels(const T & A, const T & B) {
 
 } // namespace mpl::vision
 
-#endif // vision_h
+#endif // _H_MPL_VISION_UTILS_H_

@@ -83,6 +83,7 @@ namespace mpl {
     //  - apre una shell persistente con PTY
     //  - avvia keepalive automatico
     //****************************************************************************/
+    // [USO] MPL: ssh.hpp(14) | COBBS: cells4x.cpp(3), cells4xLineage.cpp(3)
     bool connect(const std::string & host, int port, const std::string & user, const std::string & password = "") {
 
       // chiudo eventuale connessione precedente
@@ -101,6 +102,7 @@ namespace mpl {
       // SSH_LOG_PACKET    // log dei pacchetti SSH
       // SSH_LOG_FUNCTIONS // trace delle funzioni (molto verboso)
       int verb = SSH_LOG_NOLOG;
+      // [USO] MPL: ssh.hpp(5)  [conteggio cumulativo degli overload]
       if(ssh_options_set(session_, SSH_OPTIONS_LOG_VERBOSITY, &verb) != SSH_OK) {
         log_err("[ssh_t] connect(): ssh_options_set(VERBOSE='%s') failed: %s\n", host.c_str(), ssh_get_error(session_));
         close();
@@ -108,6 +110,7 @@ namespace mpl {
       }
 
       // imposto l'host
+      // [USO] MPL: ssh.hpp(5)  [conteggio cumulativo degli overload]
       if(ssh_options_set(session_, SSH_OPTIONS_HOST, host.c_str()) != SSH_OK) {
         log_err("[ssh_t] connect(): ssh_options_set(HOST='%s') failed: %s\n", host.c_str(), ssh_get_error(session_));
         close();
@@ -115,6 +118,7 @@ namespace mpl {
       }
 
       // imposto la porta
+      // [USO] MPL: ssh.hpp(5)  [conteggio cumulativo degli overload]
       if(ssh_options_set(session_, SSH_OPTIONS_PORT, &port) != SSH_OK) {
         log_err("[ssh_t] connect(): ssh_options_set(PORT=%d) failed: %s\n", port, ssh_get_error(session_));
         close();
@@ -122,6 +126,7 @@ namespace mpl {
       }
 
       // imposto l'user
+      // [USO] MPL: ssh.hpp(5)  [conteggio cumulativo degli overload]
       if(ssh_options_set(session_, SSH_OPTIONS_USER, user.c_str()) != SSH_OK) {
         log_err("[ssh_t] connect(): ssh_options_set(USER='%s') failed: %s\n", user.c_str(), ssh_get_error(session_));
         close();
@@ -130,6 +135,7 @@ namespace mpl {
 
       // timeout di rete (secondi)
       int timeout_sec = 10;
+      // [USO] MPL: ssh.hpp(5)  [conteggio cumulativo degli overload]
       if(ssh_options_set(session_, SSH_OPTIONS_TIMEOUT, &timeout_sec) != SSH_OK) {
         log_err("[ssh_t] connect(): ssh_options_set(TIMEOUT=%d) failed: %s\n", timeout_sec, ssh_get_error(session_));
         close();
@@ -137,6 +143,7 @@ namespace mpl {
       }
 
       // handshake TCP + SSH
+      // [USO] MPL: ssh.hpp
       if(ssh_connect(session_) != SSH_OK) {
         int ecode = ssh_get_error_code(session_);
         log_err("[ssh_t] connect(): ssh_connect() failed (ecode=%d): %s\n", ecode, ssh_get_error(session_));
@@ -178,6 +185,7 @@ namespace mpl {
       }
 
       // apro sessione sul canale
+      // [USO] MPL: ssh.hpp
       if(ssh_channel_open_session(channel_) != SSH_OK) {
         log_err("[ssh_t] connect(): ssh_channel_open_session() failed: %s\n", ssh_get_error(session_));
         close();
@@ -185,6 +193,7 @@ namespace mpl {
       }
 
       // richiedo un PTY (necessario per shell interattiva / conda)
+      // [USO] MPL: ssh.hpp
       if(ssh_channel_request_pty(channel_) != SSH_OK) {
         log_err("[ssh_t] connect(): ssh_channel_request_pty() failed: %s\n", ssh_get_error(session_));
         close();
@@ -192,6 +201,7 @@ namespace mpl {
       }
 
       // apro shell persistente
+      // [USO] MPL: ssh.hpp
       if(ssh_channel_request_shell(channel_) != SSH_OK) {
         log_err("[ssh_t] connect(): ssh_channel_request_shell() failed: %s\n", ssh_get_error(session_));
         close();
@@ -251,6 +261,7 @@ namespace mpl {
     //  - ferma keepalive
     //  - chiude canale e sessione SSH
     //****************************************************************************/
+    // [USO] MPL: ssh.hpp(16), loader.hpp(3), utils.hpp(2), configure.hpp, gnuplot.hpp, +6 file | COBBS: clustering.cpp(13), main.cpp(9), cells4xLineage.cpp(8), temi.cpp(8), tofu.cpp(7), +23 file | LIBS: cells.hpp(9), points2d.hpp(8), trajectories2d.hpp(3), trajectory2d.hpp(3), trajectories3d.hpp(2), +6 file  [nome comune: possibili falsi positivi]
     void close() {
 
       // fermo thread keepalive
@@ -290,6 +301,7 @@ namespace mpl {
     //  - attende il marker "__DONE__:id:$?"
     //  - ritorna true se exit code == 0
     //****************************************************************************/
+    // [USO] MPL: ssh.hpp(3) | COBBS: cells4xLineage.cpp(8), cells4x.cpp(7)
     bool command(const std::string & cmd, std::string * out = nullptr) {
 
       if(!connected_) {
@@ -335,6 +347,7 @@ namespace mpl {
     //  - ritorna true se la connessione SSH è attiva
     //  - viene messa a false sia da close() che dal keepalive quando rileva che la sessione è caduta
     //****************************************************************************/
+    // [USO] COBBS: cells4xLineage.cpp(9), cells4x.cpp(7)
     bool isConnected() const {
       return connected_.load();
     }
@@ -347,6 +360,7 @@ namespace mpl {
     //  - helper per scrivere su stderr in modo uniforme
     //  - evita ripetizioni di fprintf(stderr, ...) in ogni punto
     //****************************************************************************/
+    // [USO] MPL: ssh.hpp(23)
     static void log_err(const char* fmt, ...) {
       va_list ap;
       va_start(ap, fmt);
@@ -361,6 +375,7 @@ namespace mpl {
     //  - scrive una riga sulla shell
     //  - garantisce invio completo
     //****************************************************************************/
+    // [USO] MPL: ssh.hpp(10)
     bool write_line(std::string line) {
 
       if(!connected_ || !channel_) {
@@ -395,6 +410,7 @@ namespace mpl {
     //
     //  - legge stdout finché trova il marker del comando
     //****************************************************************************/
+    // [USO] MPL: ssh.hpp(4)
     bool read_until_done(int id, int & exit_code, std::string * out) {
 
       exit_code = -1;
@@ -491,6 +507,7 @@ namespace mpl {
     //  - thread interno
     //  - invia keepalive SSH ogni ~20 secondi
     //****************************************************************************/
+    // [USO] MPL: ssh.hpp
     void keepalive_loop() {
 
       while (ka_running_) {
@@ -537,6 +554,7 @@ namespace mpl {
     //****************************************************************************/
     // invalidate_connection()
     //****************************************************************************/
+    // [USO] MPL: ssh.hpp
     void invalidate_connection() {
 
       std::lock_guard<std::mutex> lk(io_mtx_);

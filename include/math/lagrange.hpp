@@ -41,6 +41,7 @@ namespace mpl::lagrange {
   // polynomial for the given points
   //*****************************************************************************/
   template <typename T>
+  // [USO] MPL: lagrange.hpp(2), lagrange.cpp, tests.cpp
   std::vector<double> findCoefficients(const std::vector<T> & x, const std::vector<T> & y) {
     
     if(x.size() != y.size()){
@@ -55,7 +56,7 @@ namespace mpl::lagrange {
     // ciclo su tutti i punti
     for(std::size_t i=0; i<size; ++i) {
       
-      // coefficenti temporanei
+      // coefficienti temporanei
       std::vector<double> tmpcoeffs(size, 0);
       
       // Start with a constant polynomial
@@ -68,6 +69,11 @@ namespace mpl::lagrange {
 
         if(i == j) continue;
         
+        if(x[i] == x[j]){
+          fprintf(stderr, "mpl::lagrange::findCoefficients() error: duplicate x values\n");
+          abort();
+        }
+
         prod *= x[i] - x[j];
         
         double precedent = 0;
@@ -82,6 +88,7 @@ namespace mpl::lagrange {
         
       }
       
+      // [USO] COBBS: main.cpp
       std::transform(coeff.begin(), coeff.end(), tmpcoeffs.begin(), coeff.begin(), [=] (double oldcoeff, double add) { return oldcoeff+add/prod; } );
       
     }
@@ -95,7 +102,8 @@ namespace mpl::lagrange {
   //*****************************************************************************/
   // interpolate
   //*****************************************************************************/
-  double interpolate(double x, const std::vector<double> & coefficients) {
+  // [USO] mai chiamata (MPL, COBBS, LIBS; CVL/OGL non usano MPL)
+  inline double interpolate(double x, const std::vector<double> & coefficients) {
     
     double y = 0;
     

@@ -58,8 +58,10 @@ namespace mpl::multifit {
 
     public:
 
+      // [USO] COBBS: talpa.cpp, acaso.cpp | LIBS: graph.hpp, rotary.hpp  [conteggio cumulativo degli overload]
       params_t(size_t size) : isInited(true) { params.resize(size); }
 
+      // [USO] COBBS: talpa.cpp, acaso.cpp | LIBS: graph.hpp, rotary.hpp  [conteggio cumulativo degli overload]
       params_t() : isInited(false) { }
 
       double & operator [] (size_t index) {
@@ -81,7 +83,8 @@ namespace mpl::multifit {
     //****************************************************************************/
     // callback
     //****************************************************************************/
-    void callback(const size_t iter, const cv::Mat & params) {
+    // [USO] MPL: multifit.hpp  [nome comune: possibili falsi positivi]
+    inline void callback(const size_t iter, const cv::Mat & params) {
       printf("%lu) ", iter);
       for(int i=0; i<params.rows; ++i)
         printf("%f ", params.at<double>(i, 0));
@@ -91,12 +94,14 @@ namespace mpl::multifit {
   //****************************************************************************/
   // solve() - OpenCV backend (default)
   //****************************************************************************/
-  void solve(multifit::data_t & data, multifit::params_t & params, int (* func_f) (const cv::Mat & x, void * params, cv::Mat & f), int (* func_df) (const cv::Mat & x, void * params, cv::Mat & df), size_t max_iter = 200, double xtol = 1.0e-8, double gtol = 1.0e-8, double ftol = 1.0e-8, bool logMode = false, bool debugMode = false) {
+  // [USO] MPL: multifit.hpp(6), mvee.hpp(3), kabsch.hpp(2), cplex.hpp(2), kabsch.cpp(2), +2 file | COBBS: kali.cpp(3), acaso.cpp | LIBS: trifocal.hpp  [nome comune: possibili falsi positivi]
+  inline void solve(multifit::data_t & data, multifit::params_t & params, int (* func_f) (const cv::Mat & x, void * params, cv::Mat & f), int (* func_df) (const cv::Mat & x, void * params, cv::Mat & df), size_t max_iter = 200, double xtol = 1.0e-8, double gtol = 1.0e-8, double ftol = 1.0e-8, bool logMode = false, bool debugMode = false) {
 
     cv::Mat x((int)(params.size()), 1, CV_64F);
     for(size_t i=0; i<params.size(); ++i) x.at<double>((int)(i), 0) = params[i];
 
     cv::Mat f;
+    // [USO] COBBS: acaso.cpp(2)  [conteggio cumulativo degli overload]
     if(func_f(x, &data, f) != 0) {
       fprintf(stderr, "mpl::multifit::solve() error: func_f failed\n");
       abort();
@@ -112,6 +117,7 @@ namespace mpl::multifit {
     for(size_t iter = 0; iter < max_iter; ++iter) {
       iter_count = iter + 1;
       cv::Mat J;
+      // [USO] COBBS: acaso.cpp
       if(func_df(x, &data, J) != 0) {
         fprintf(stderr, "mpl::multifit::solve() error: func_df failed\n");
         abort();
@@ -136,12 +142,14 @@ namespace mpl::multifit {
 
       cv::Mat x_candidate = x + delta;
       cv::Mat f_candidate;
+      // [USO] COBBS: acaso.cpp(2)  [conteggio cumulativo degli overload]
       if(func_f(x_candidate, &data, f_candidate) != 0) {
         fprintf(stderr, "mpl::multifit::solve() error: func_f failed\n");
         abort();
       }
 
       double chisq_candidate = cv::norm(f_candidate, cv::NORM_L2SQR);
+      // [USO] MPL: utils.hpp(5), distance.hpp(3), math.hpp(2), alphaShape.hpp(2), mvee.hpp, +2 file | COBBS: cells4x.cpp(7), cells4xLineage.cpp(7), temi.cpp(3), clustering.cpp(2), como.cpp(2), +2 file | LIBS: histo2D.hpp(2), ellipse.hpp, custom_math.hpp
       if(std::abs(chisq - chisq_candidate) < ftol) { info = 3; x = x_candidate; f = f_candidate; chisq = chisq_candidate; status = 0; break; }
 
       if(chisq_candidate < chisq) {

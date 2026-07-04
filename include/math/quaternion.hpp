@@ -69,15 +69,19 @@ namespace mpl::geometry {
       double   operator [] (size_t index) const { return data[index]; }
       double & operator [] (size_t index)       { return data[index]; }
       
+      // [USO] MPL: tests.cpp | LIBS: trajectory2d.hpp(3), handmatch.hpp(3), points2d.hpp(2), point3d.hpp, point2d.hpp, +2 file  [nome comune: possibili falsi positivi]
       void println(FILE * output = stdout) const { fprintf(output, "%f %f %f %f\n", q4, q1, q2, q3); }
+      // [USO] MPL: tests.cpp(3), matrix.hpp(2), testVision.cpp(2), loader.cpp(2), histogram.hpp | COBBS: histo.cpp(2), trajectoriesCleaner.cpp, main.cpp | LIBS: trajectories2d.hpp(4), trajectories3d.hpp(3), trajectory2d.hpp(3), inparams.hpp(2), handmatch.hpp(2), +7 file  [nome comune: possibili falsi positivi]
       void print  (FILE * output = stdout) const { fprintf(output, "%f %f %f %f",   q4, q1, q2, q3); }
       
+      // [USO] MPL: opt.hpp(2), params.hpp, tests.cpp  [nome comune: possibili falsi positivi]
       bool check() const { return fabs((q4*q4)+(q1*q1)+(q2*q2)+(q3*q3)-1) > 1.0e-08; }
       
       //*****************************************************************************/
       // Rotation
       //*****************************************************************************/
       // In homogeneous expression - order XYZ
+      // [USO] mai chiamata (MPL, COBBS, LIBS; CVL/OGL non usano MPL)
       void getRotationMatrix(double matrix[3][3]) const {
         
         double sqx = x*x;
@@ -116,6 +120,7 @@ namespace mpl::geometry {
       // getAngles
       //*****************************************************************************/
       template <typename T>
+      // [USO] COBBS: tofu.cpp
       void getAngles(T & pitch, T & yaw, T & roll) const {
         
         // pitch (x-axis rotation)

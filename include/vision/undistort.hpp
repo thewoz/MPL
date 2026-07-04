@@ -38,6 +38,7 @@ namespace mpl::vision {
   //                 i.e. the intrinsic matrix K is NOT reapplied.
   //****************************************************************************/
   template <class T>
+  // [USO] MPL: undistort.hpp(4)  [conteggio cumulativo degli overload]
   inline void undistortNorm(const std::vector<T> & src, std::vector<T> & dst, const cv::Mat & cameraMatrix, const std::vector<double> & distortionCoefficients) {
 
     dst.resize(src.size());
@@ -47,6 +48,7 @@ namespace mpl::vision {
   }
 
   template <class T>
+  // [USO] MPL: undistort.hpp(4)  [conteggio cumulativo degli overload]
   inline void undistortNorm(const T & src, T & dst, const cv::Mat & cameraMatrix, const std::vector<double> & distortionCoefficients) {
 
     std::vector<T> in{src}; std::vector<T> out;
@@ -58,11 +60,13 @@ namespace mpl::vision {
   }
 
   template <class T>
+  // [USO] MPL: undistort.hpp(4)  [conteggio cumulativo degli overload]
   inline void undistortNorm(std::vector<T> & src, const cv::Mat & cameraMatrix, const std::vector<double> & distortionCoefficients) {
     undistortNorm(src, src, cameraMatrix, distortionCoefficients);
   }
 
   template <class T>
+  // [USO] MPL: undistort.hpp(4)  [conteggio cumulativo degli overload]
   inline void undistortNorm(T & src, const cv::Mat & cameraMatrix, const std::vector<double> & distortionCoefficients) {
     undistortNorm(src, src, cameraMatrix, distortionCoefficients);
   }
@@ -73,6 +77,7 @@ namespace mpl::vision {
   //             (normalized result reprojected through the intrinsic matrix K).
   //****************************************************************************/
   template <class T>
+  // [USO] MPL: undistort.hpp(4), cameraSystem.hpp(4) | COBBS: undistort.cpp(6), tofu.cpp(2), temi.cpp(2)  [conteggio cumulativo degli overload]
   inline void undistort(const std::vector<T> & src, std::vector<T> & dst, const cv::Mat & cameraMatrix, const std::vector<double> & distortionCoefficients) {
 
     undistortNorm(src, dst, cameraMatrix, distortionCoefficients);
@@ -90,6 +95,7 @@ namespace mpl::vision {
   }
 
   template <class T>
+  // [USO] MPL: undistort.hpp(4), cameraSystem.hpp(4) | COBBS: undistort.cpp(6), tofu.cpp(2), temi.cpp(2)  [conteggio cumulativo degli overload]
   inline void undistort(const T & src, T & dst, const cv::Mat & cameraMatrix, const std::vector<double> & distortionCoefficients) {
 
     undistortNorm(src, dst, cameraMatrix, distortionCoefficients);
@@ -100,11 +106,13 @@ namespace mpl::vision {
   }
 
   template <class T>
+  // [USO] MPL: undistort.hpp(4), cameraSystem.hpp(4) | COBBS: undistort.cpp(6), tofu.cpp(2), temi.cpp(2)  [conteggio cumulativo degli overload]
   inline void undistort(std::vector<T> & src, const cv::Mat & cameraMatrix, const std::vector<double> & distortionCoefficients) {
     undistort(src, src, cameraMatrix, distortionCoefficients);
   }
 
   template <class T>
+  // [USO] MPL: undistort.hpp(4), cameraSystem.hpp(4) | COBBS: undistort.cpp(6), tofu.cpp(2), temi.cpp(2)  [conteggio cumulativo degli overload]
   inline void undistort(T & src, const cv::Mat & cameraMatrix, const std::vector<double> & distortionCoefficients) {
     undistort(src, src, cameraMatrix, distortionCoefficients);
   }
@@ -113,10 +121,12 @@ namespace mpl::vision {
   //****************************************************************************/
   // undistort - image undistortion
   //****************************************************************************/
+  // [USO] MPL: undistort.hpp(4), cameraSystem.hpp(4) | COBBS: undistort.cpp(6), tofu.cpp(2), temi.cpp(2)  [conteggio cumulativo degli overload]
   inline void undistort(const cv::Mat & src, cv::Mat & dst, const cv::Mat & cameraMatrix, const std::vector<double> & distortionCoefficients) {
     cv::undistort(src, dst, cameraMatrix, distortionCoefficients);
   }
 
+  // [USO] MPL: undistort.hpp(4), cameraSystem.hpp(4) | COBBS: undistort.cpp(6), tofu.cpp(2), temi.cpp(2)  [conteggio cumulativo degli overload]
   inline void undistort(cv::Mat & src, const cv::Mat & cameraMatrix, const std::vector<double> & distortionCoefficients) {
     cv::Mat dst; cv::undistort(src, dst, cameraMatrix, distortionCoefficients); src = dst;
   }

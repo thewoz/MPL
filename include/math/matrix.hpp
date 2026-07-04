@@ -20,6 +20,10 @@
 #ifndef _H_MPL_MATH_MATRIX_H_
 #define _H_MPL_MATH_MATRIX_H_
 
+#include <cstdio>
+
+#include <string>
+
 #include <opencv2/opencv.hpp>
 
 //*****************************************************************************/
@@ -42,6 +46,7 @@ class Mat : public cv::Mat {
 
     Mat(int row, int col) : cv::Mat(row, col, CV_64FC1, cv::Scalar(0)) { }
 
+    // [USO] MPL: matrix.hpp(4), math.hpp(4), profile.hpp(3), clustering.hpp(3), histogram.hpp(3), +12 file | COBBS: dynamicDebug.cpp(20), tofu.cpp(14), clustering.cpp(7), acaso.cpp(6), undistort.cpp(4), +14 file | LIBS: points2d.hpp(8), handmatch.hpp(6), rotary.hpp(6), trajectories2d.hpp(5), candidates.hpp(4), +7 file  [nome comune: possibili falsi positivi; conteggio cumulativo degli overload]
     void resize(int row, int col) {
       if(empty()) create(cv::Size(col, row), CV_64FC1);
       else cv::resize(*this, *this, cv::Size(col, row));
@@ -51,6 +56,40 @@ class Mat : public cv::Mat {
 
     double   operator () (int i, int j) const { return this->at<double>(i,j); }
     double & operator () (int i, int j)       { return this->at<double>(i,j); }
+
+    //*****************************************************************************/
+    // print / println - stampa di matrici double (CV_64F)
+    //*****************************************************************************/
+    // [USO] MPL: tests.cpp(3), matrix.hpp(2), testVision.cpp(2), loader.cpp(2), histogram.hpp | COBBS: histo.cpp(2), trajectoriesCleaner.cpp, main.cpp | LIBS: trajectories2d.hpp(4), trajectories3d.hpp(3), trajectory2d.hpp(3), inparams.hpp(2), handmatch.hpp(2), +7 file  [nome comune: possibili falsi positivi]
+    static void print(const cv::Mat & A) {
+
+      for(int i=0; i<A.rows; ++i) {
+        for(int j=0; j<A.cols; ++j)
+          printf("%g ", A.at<double>(i,j));
+        printf("\n");
+      }
+
+    }
+
+    // [USO] MPL: tests.cpp | LIBS: trajectory2d.hpp(3), handmatch.hpp(3), points2d.hpp(2), point3d.hpp, point2d.hpp, +2 file  [nome comune: possibili falsi positivi; conteggio cumulativo degli overload]
+    static void println(const cv::Mat & A) {
+
+      print(A);
+
+      printf("\n");
+
+    }
+
+    // [USO] MPL: tests.cpp | LIBS: trajectory2d.hpp(3), handmatch.hpp(3), points2d.hpp(2), point3d.hpp, point2d.hpp, +2 file  [nome comune: possibili falsi positivi; conteggio cumulativo degli overload]
+    static void println(const std::string & str, const cv::Mat & A) {
+
+      printf("%s", str.c_str());
+
+      print(A);
+
+      printf("\n");
+
+    }
 
 };
 
@@ -63,15 +102,18 @@ class Vec : public cv::Mat {
   
     Vec() { }
   
+    // [USO] MPL: matrix.hpp(9), utils.hpp(6), orientation.hpp(5), geometry.hpp(4), kabsch.cpp(3), +6 file | COBBS: main.cpp(5), acaso.cpp(4), cells.cpp(3), cells4x.cpp(2), cells4xLineage.cpp(2), +2 file | LIBS: trifocal.hpp(14), ellipse.hpp(3), param.hpp, modules.hpp  [conteggio cumulativo degli overload]
     Vec(const Vec & vec) : cv::Mat(vec) { }
   
     Vec(const cv::Mat & mat) { *this = mat; }
 
+    // [USO] MPL: matrix.hpp(9), utils.hpp(6), orientation.hpp(5), geometry.hpp(4), kabsch.cpp(3), +6 file | COBBS: main.cpp(5), acaso.cpp(4), cells.cpp(3), cells4x.cpp(2), cells4xLineage.cpp(2), +2 file | LIBS: trifocal.hpp(14), ellipse.hpp(3), param.hpp, modules.hpp  [conteggio cumulativo degli overload]
     Vec(int size) : cv::Mat(size, 1, CV_64FC1, cv::Scalar(0)) { }
 
     //*****************************************************************************/
     // resize() -
     //*****************************************************************************/
+    // [USO] MPL: matrix.hpp(4), math.hpp(4), profile.hpp(3), clustering.hpp(3), histogram.hpp(3), +12 file | COBBS: dynamicDebug.cpp(20), tofu.cpp(14), clustering.cpp(7), acaso.cpp(6), undistort.cpp(4), +14 file | LIBS: points2d.hpp(8), handmatch.hpp(6), rotary.hpp(6), trajectories2d.hpp(5), candidates.hpp(4), +7 file  [nome comune: possibili falsi positivi; conteggio cumulativo degli overload]
     void resize(int size) {
       if(empty()) create(cv::Size(1, size), CV_64FC1);
       else cv::resize(*this, *this, cv::Size(1, size));
@@ -137,10 +179,13 @@ class Vec : public cv::Mat {
     
     public:
     
+      // [USO] MPL: matrix.hpp(9), utils.hpp(6), orientation.hpp(5), geometry.hpp(4), kabsch.cpp(3), +6 file | COBBS: main.cpp(5), acaso.cpp(4), cells.cpp(3), cells4x.cpp(2), cells4xLineage.cpp(2), +2 file | LIBS: trifocal.hpp(14), ellipse.hpp(3), param.hpp, modules.hpp  [conteggio cumulativo degli overload]
       Mat3() : cv::Mat(3, 3, CV_64FC1, cv::Scalar(0)) { }
     
+      // [USO] MPL: matrix.hpp(9), utils.hpp(6), orientation.hpp(5), geometry.hpp(4), kabsch.cpp(3), +6 file | COBBS: main.cpp(5), acaso.cpp(4), cells.cpp(3), cells4x.cpp(2), cells4xLineage.cpp(2), +2 file | LIBS: trifocal.hpp(14), ellipse.hpp(3), param.hpp, modules.hpp  [conteggio cumulativo degli overload]
       Mat3(const cv::MatExpr & mat) : cv::Mat(mat) { }
     
+      // [USO] MPL: matrix.hpp(9), utils.hpp(6), orientation.hpp(5), geometry.hpp(4), kabsch.cpp(3), +6 file | COBBS: main.cpp(5), acaso.cpp(4), cells.cpp(3), cells4x.cpp(2), cells4xLineage.cpp(2), +2 file | LIBS: trifocal.hpp(14), ellipse.hpp(3), param.hpp, modules.hpp  [conteggio cumulativo degli overload]
       Mat3(const cv::Mat & mat) : cv::Mat(mat) { }
 
       double   operator () (int i, int j) const { return this->at<double>(i,j); }
@@ -155,10 +200,13 @@ class Vec : public cv::Mat {
 
     public:
 
+      // [USO] MPL: matrix.hpp(9), utils.hpp(6), orientation.hpp(5), geometry.hpp(4), kabsch.cpp(3), +6 file | COBBS: main.cpp(5), acaso.cpp(4), cells.cpp(3), cells4x.cpp(2), cells4xLineage.cpp(2), +2 file | LIBS: trifocal.hpp(14), ellipse.hpp(3), param.hpp, modules.hpp  [conteggio cumulativo degli overload]
       Mat4() : cv::Mat(4, 4, CV_64FC1, cv::Scalar(0)) { }
 
+      // [USO] MPL: matrix.hpp(9), utils.hpp(6), orientation.hpp(5), geometry.hpp(4), kabsch.cpp(3), +6 file | COBBS: main.cpp(5), acaso.cpp(4), cells.cpp(3), cells4x.cpp(2), cells4xLineage.cpp(2), +2 file | LIBS: trifocal.hpp(14), ellipse.hpp(3), param.hpp, modules.hpp  [conteggio cumulativo degli overload]
       Mat4(const cv::MatExpr & mat) : cv::Mat(mat) { }
 
+      // [USO] MPL: matrix.hpp(9), utils.hpp(6), orientation.hpp(5), geometry.hpp(4), kabsch.cpp(3), +6 file | COBBS: main.cpp(5), acaso.cpp(4), cells.cpp(3), cells4x.cpp(2), cells4xLineage.cpp(2), +2 file | LIBS: trifocal.hpp(14), ellipse.hpp(3), param.hpp, modules.hpp  [conteggio cumulativo degli overload]
       Mat4(const cv::Mat & mat) : cv::Mat(mat) { }
 
     double   operator () (int i, int j) const { return this->at<double>(i,j); }
@@ -166,9 +214,6 @@ class Vec : public cv::Mat {
     
   };
   
-} // namespace mpl
-
-
   //*****************************************************************************/
   // operator *
   //*****************************************************************************/
@@ -176,51 +221,9 @@ class Vec : public cv::Mat {
   cv::Point3_<T> operator * (const cv::Mat & M, const cv::Point3_<T> & p) {
 
     return cv::Mat(M * cv::Vec<T,3>(p.x, p.y, p.z)).at<cv::Point3_<T>>(0);
-            
+
   }
 
-  //*****************************************************************************/
-  // namespace cv::mat
-  //*****************************************************************************/
-  namespace cv::mat {
-
-    //*****************************************************************************/
-    // printMat()
-    //*****************************************************************************/
-    void printMat(const cv::Mat & A) {
-      
-      for(int i=0; i<A.rows; ++i) {
-        for(int j=0; j<A.cols; ++j)
-          printf("%g ", A.at<double>(i,j));
-        printf("\n");
-      }
-      
-    }
-  
-    //*****************************************************************************/
-    // println()
-    //*****************************************************************************/
-    void println(const cv::Mat & A) {
-      
-      printMat(A);
-      
-      printf("\n");
-      
-    }
-
-    //*****************************************************************************/
-    // println()
-    //*****************************************************************************/
-    void println(const std::string & str, const cv::Mat & A) {
-      
-      printf("%s", str.c_str());
-      
-      printMat(A);
-      
-      printf("\n");
-      
-    }
-
-  } // namespace cv::mat
+} // namespace mpl
 
 #endif // _H_MPL_MATH_MATRIX_H_

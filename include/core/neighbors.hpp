@@ -39,6 +39,7 @@ namespace mpl::neighbors {
   //  findNeighbors()
   //***************************************************************************/
   template <typename T1, typename T2>
+  // [USO] MPL: geometry.hpp(2)
   std::vector<std::vector<size_t> > byDistance(const T1 & setA, const T2 & setB, double maxDist, std::size_t maxNeighborSize = std::numeric_limits<std::size_t>::max()){
 
     std::vector<std::vector<size_t> > neighbor(setA.size());
@@ -81,6 +82,7 @@ namespace mpl::neighbors {
   //  metric()
   //****************************************************************************/
   template <class T>
+  // [USO] mai chiamata (MPL, COBBS, LIBS; CVL/OGL non usano MPL)
   std::vector<T> metric(const T & point, const std::vector<T> & points, double maxDist) {
     
     std::vector<T> neighbors;
@@ -104,6 +106,7 @@ namespace mpl::neighbors {
   //  topological()
   //****************************************************************************/
   template <class T>
+  // [USO] mai chiamata (MPL, COBBS, LIBS; CVL/OGL non usano MPL)
   std::vector<T> topological(const T & point, const std::vector<T> & points, size_t neighborsSize) {
     
     struct dist_t {

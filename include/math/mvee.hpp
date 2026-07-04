@@ -29,7 +29,6 @@
 #include <algorithm>
 #include <cmath>
 #include <cfloat>
-#include <stdexcept>
 #include <vector>
 
 #include <opencv2/opencv.hpp>
@@ -47,19 +46,20 @@ namespace mpl::mvee {
     //****************************************************************************/
     // prepareInputPoints()
     //****************************************************************************/
+    // [USO] MPL: mvee.hpp
     inline cv::Mat prepareInputPoints(const cv::Mat & points) {
       
       if(points.empty())
-        throw std::invalid_argument("mvee::fit: input matrix is empty");
+        { fprintf(stderr, "mpl::mvee::fit() error: input matrix is empty\n"); abort(); }
       
       if(points.channels() != 1)
-        throw std::invalid_argument("mvee::fit: input matrix must be single-channel");
+        { fprintf(stderr, "mpl::mvee::fit() error: input matrix must be single-channel\n"); abort(); }
       
       if(points.rows <= 0 || points.cols <= 0)
-        throw std::invalid_argument("mvee::fit: invalid input matrix size");
+        { fprintf(stderr, "mpl::mvee::fit() error: invalid input matrix size\n"); abort(); }
 
       if(points.cols <= points.rows)
-        throw std::invalid_argument("mvee::fit: the number of points must be greater than the dimensionality");
+        { fprintf(stderr, "mpl::mvee::fit() error: the number of points must be greater than the dimensionality\n"); abort(); }
 
       cv::Mat prepared;
 
@@ -70,7 +70,7 @@ namespace mpl::mvee {
       } else { prepared = points; }
 
       if(!cv::checkRange(prepared, true, nullptr))
-        throw std::invalid_argument("mvee::fit: input matrix contains NaN or Inf");
+        { fprintf(stderr, "mpl::mvee::fit() error: input matrix contains NaN or Inf\n"); abort(); }
 
       return prepared;
       
@@ -79,6 +79,7 @@ namespace mpl::mvee {
     //****************************************************************************/
     // invertSymmetricMatrix()
     //****************************************************************************/
+    // [USO] MPL: mvee.hpp
     inline cv::Mat invertSymmetricMatrix(const cv::Mat & matrix) {
       
       cv::Mat inverse;
@@ -92,7 +93,7 @@ namespace mpl::mvee {
         ok = cv::invert(matrix, inverse, cv::DECOMP_SVD);
       
       if(!ok)
-        throw std::runtime_error("mvee::fit: failed to invert covariance matrix");
+        { fprintf(stderr, "mpl::mvee::fit() error: failed to invert covariance matrix\n"); abort(); }
 
       return inverse;
       
@@ -101,13 +102,14 @@ namespace mpl::mvee {
     //****************************************************************************/
     // computeMVEE()
     //****************************************************************************/
+    // [USO] MPL: mvee.hpp
     inline double computeMVEE(const cv::Mat & inputPoints, cv::Mat & A, cv::Mat & center, double eps, int maxIterations) {
       
       if(eps <= 0.0)
-        throw std::invalid_argument("mvee::fit: eps must be positive");
+        { fprintf(stderr, "mpl::mvee::fit() error: eps must be positive\n"); abort(); }
 
       if(maxIterations <= 0)
-        throw std::invalid_argument("mvee::fit: maxIterations must be positive");
+        { fprintf(stderr, "mpl::mvee::fit() error: maxIterations must be positive\n"); abort(); }
 
       const cv::Mat P = prepareInputPoints(inputPoints);
 
@@ -175,7 +177,7 @@ namespace mpl::mvee {
           solvedOk = cv::solve(X, Q, solved, cv::DECOMP_SVD);
         
         if(!solvedOk)
-          throw std::runtime_error("mvee::fit: failed to solve the Khachiyan linear system");
+          { fprintf(stderr, "mpl::mvee::fit() error: failed to solve the Khachiyan linear system\n"); abort(); }
 
         std::fill(mahalanobis.begin(), mahalanobis.end(), 0.0);
 
@@ -200,7 +202,7 @@ namespace mpl::mvee {
         }
 
         if(!std::isfinite(maximum))
-          throw std::runtime_error("mvee::fit: invalid maximum Mahalanobis value");
+          { fprintf(stderr, "mpl::mvee::fit() error: invalid maximum Mahalanobis value\n"); abort(); }
 
         const double denominator = (dims + 1.0) * (maximum - 1.0);
         if(std::abs(denominator) <= DBL_EPSILON)
@@ -257,6 +259,7 @@ namespace mpl::mvee {
   //****************************************************************************/
   // fit()
   //****************************************************************************/
+  // [USO] MPL: mvee.hpp(12), cubicspline.hpp(3), mvee.cpp  [nome comune: possibili falsi positivi]
   inline double fit(const cv::Mat & points, cv::Mat & center, cv::Mat & rotation, cv::Mat & radius, double eps = 1.0e-3, int maxIterations = 1000) {
     
     cv::Mat A;
@@ -267,7 +270,7 @@ namespace mpl::mvee {
 
     const bool ok = cv::eigen(A, eigenValues, eigenVectors);
    
-    if(!ok) throw std::runtime_error("mvee::fit: failed to compute ellipsoid eigen decomposition");
+    if(!ok) { fprintf(stderr, "mpl::mvee::fit() error: failed to compute ellipsoid eigen decomposition\n"); abort(); }
 
     // cv::eigen returns eigenvectors as rows.
     // Transpose them so that rotation columns are the ellipsoid axes.
@@ -278,7 +281,7 @@ namespace mpl::mvee {
       
       const double lambda = eigenValues.at<double>(i, 0);
 
-      if(lambda <= 0.0) throw std::runtime_error("mvee::fit: non-positive eigenvalue found");
+      if(lambda <= 0.0) { fprintf(stderr, "mpl::mvee::fit() error: non-positive eigenvalue found\n"); abort(); }
 
       radius.at<double>(i, 0) = 1.0 / std::sqrt(lambda);
       

@@ -56,6 +56,7 @@ namespace mpl::io {
     //*****************************************************************************/
     // resolveBasicPath
     //*****************************************************************************/
+    // [USO] MPL: stdio.hpp
     inline void resolveBasicPath(const char * srcPath, char * dst) {
 
       // Caso 1: path assoluto
@@ -92,6 +93,7 @@ namespace mpl::io {
     //*****************************************************************************/
     // removeJunk
     //*****************************************************************************/
+    // [USO] MPL: stdio.hpp(3)
     inline void removeJunk(char * begin, char * end) {
       while(*end!=0) { *begin++ = *end++; }
       *begin = 0;
@@ -100,6 +102,7 @@ namespace mpl::io {
     //*****************************************************************************/
     // manualPathFold
     //*****************************************************************************/
+    // [USO] MPL: stdio.hpp
     inline char * manualPathFold(char * path) {
        
       char *s, *priorSlash;
@@ -124,6 +127,7 @@ namespace mpl::io {
     //****************************************************************************/
     // skipWhite
     //****************************************************************************/
+    // [USO] MPL: stdio.hpp
     inline const char * skipWhite(const std::string & line){
       
       for(size_t i=0; i<line.length(); ++i)
@@ -139,6 +143,7 @@ namespace mpl::io {
   //****************************************************************************/
   // remove()
   //****************************************************************************/
+  // [USO] MPL: stdio.hpp(3) | COBBS: cells4xLineage.cpp(27), cells4x.cpp(12), cells.cpp(4) | LIBS: cells.hpp(9), handmatch.hpp(2), trajectories2d.hpp  [nome comune: possibili falsi positivi]
   inline bool remove(const std::string & path) {
   
     namespace fs = std::filesystem;
@@ -150,6 +155,7 @@ namespace mpl::io {
       return false;
     }
 
+    // [USO] MPL: stdio.hpp(3) | COBBS: maat.cpp
     if(fs::is_directory(path, ec)) {
       // Rimuove la directory e tutto il suo contenuto
       fs::remove_all(path, ec);
@@ -170,6 +176,7 @@ namespace mpl::io {
   //****************************************************************************/
   // isToSkip
   //****************************************************************************/
+  // [USO] MPL: loader.hpp(3) | COBBS: cells4xLineage.cpp(4), cells.cpp(3), zero.cpp, zStat.cpp, main.cpp | LIBS: cells.hpp(10), points2d.hpp  [conteggio cumulativo degli overload]
   inline bool isToSkip(const std::string & line){
 
     const std::string & ptr = util::skipWhite(line);
@@ -187,6 +194,7 @@ namespace mpl::io {
   //****************************************************************************/
   // isToSkip (overload su C-string, senza allocazioni)
   //****************************************************************************/
+  // [USO] MPL: loader.hpp(3) | COBBS: cells4xLineage.cpp(4), cells.cpp(3), zero.cpp, zStat.cpp, main.cpp | LIBS: cells.hpp(10), points2d.hpp  [conteggio cumulativo degli overload]
   inline bool isToSkip(const char * line){
 
     // salto gli spazi iniziali
@@ -205,6 +213,7 @@ namespace mpl::io {
   //*****************************************************************************/
   // expandPath
   //*****************************************************************************/
+  // [USO] MPL: stdio.hpp(12), configure.hpp, gnuplot.hpp, histogram.hpp | COBBS: cells4x.cpp(2), cells4xLineage.cpp(2), cayley.cpp, maat.cpp, cells.cpp | LIBS: trajectories2d.hpp(3), trajectory2d.hpp(3), io.hpp(2), inparams.hpp, points2d.hpp, +2 file  [conteggio cumulativo degli overload]
   inline void expandPath(const char * srcPath, char * destPath) {
     
     char buff[PATH_MAX+1];
@@ -221,6 +230,7 @@ namespace mpl::io {
   //*****************************************************************************/
   // expandPath
   //*****************************************************************************/
+  // [USO] MPL: stdio.hpp(12), configure.hpp, gnuplot.hpp, histogram.hpp | COBBS: cells4x.cpp(2), cells4xLineage.cpp(2), cayley.cpp, maat.cpp, cells.cpp | LIBS: trajectories2d.hpp(3), trajectory2d.hpp(3), io.hpp(2), inparams.hpp, points2d.hpp, +2 file  [conteggio cumulativo degli overload]
   inline void expandPath(char * path) {
 
     char buff[PATH_MAX+1];
@@ -234,6 +244,7 @@ namespace mpl::io {
   //*****************************************************************************/
   // expandPath
   //*****************************************************************************/
+  // [USO] MPL: stdio.hpp(12), configure.hpp, gnuplot.hpp, histogram.hpp | COBBS: cells4x.cpp(2), cells4xLineage.cpp(2), cayley.cpp, maat.cpp, cells.cpp | LIBS: trajectories2d.hpp(3), trajectory2d.hpp(3), io.hpp(2), inparams.hpp, points2d.hpp, +2 file  [conteggio cumulativo degli overload]
   inline void expandPath(std::string & path) {
 
     char buff[PATH_MAX+1];
@@ -247,6 +258,7 @@ namespace mpl::io {
   //*****************************************************************************/
   // expandPath
   //*****************************************************************************/
+  // [USO] MPL: stdio.hpp(12), configure.hpp, gnuplot.hpp, histogram.hpp | COBBS: cells4x.cpp(2), cells4xLineage.cpp(2), cayley.cpp, maat.cpp, cells.cpp | LIBS: trajectories2d.hpp(3), trajectory2d.hpp(3), io.hpp(2), inparams.hpp, points2d.hpp, +2 file  [conteggio cumulativo degli overload]
   inline std::string expandPath(const std::string & path) {
 
     char buff[PATH_MAX+1];
@@ -260,6 +272,7 @@ namespace mpl::io {
   //*****************************************************************************/
   // expandPath
   //*****************************************************************************/
+  // [USO] MPL: stdio.hpp(12), configure.hpp, gnuplot.hpp, histogram.hpp | COBBS: cells4x.cpp(2), cells4xLineage.cpp(2), cayley.cpp, maat.cpp, cells.cpp | LIBS: trajectories2d.hpp(3), trajectory2d.hpp(3), io.hpp(2), inparams.hpp, points2d.hpp, +2 file  [conteggio cumulativo degli overload]
   inline void expandPath(const std::string & srcPath, std::string & destPath) {
 
     char buff[PATH_MAX+1];
@@ -273,6 +286,7 @@ namespace mpl::io {
   //*****************************************************************************/
   // expandPath
   //*****************************************************************************/
+  // [USO] MPL: stdio.hpp(12), configure.hpp, gnuplot.hpp, histogram.hpp | COBBS: cells4x.cpp(2), cells4xLineage.cpp(2), cayley.cpp, maat.cpp, cells.cpp | LIBS: trajectories2d.hpp(3), trajectory2d.hpp(3), io.hpp(2), inparams.hpp, points2d.hpp, +2 file  [conteggio cumulativo degli overload]
   inline void expandPath(const std::string & srcPath, char * destPath) {
 
     expandPath(srcPath.c_str(), destPath);
@@ -282,6 +296,7 @@ namespace mpl::io {
   //*****************************************************************************/
   // getParts
   //*****************************************************************************/
+  // [USO] COBBS: cells.cpp
   inline std::vector<std::string> getParts(const std::filesystem::path& path) {
     
     std::vector<std::string> parts;
@@ -298,6 +313,7 @@ namespace mpl::io {
   //*****************************************************************************/
   // basename
   //*****************************************************************************/
+  // [USO] MPL: stdio.hpp(2) | COBBS: idra.cpp(11), talpa.cpp(6), corners.cpp(4), maat.cpp(4), cells4x.cpp(4), +2 file
   inline std::string basename(const std::string & filename) {
 
     return std::filesystem::path(filename).filename().string();
@@ -307,6 +323,7 @@ namespace mpl::io {
   //*****************************************************************************/
   // cp
   //*****************************************************************************/
+  // [USO] MPL: stdio.hpp(2)
   inline void _cp(std::string srcPath, std::string dstPath) {
 
     // http://stackoverflow.com/questions/10195343/copy-a-file-in-a-sane-safe-and-efficient-way
@@ -335,6 +352,7 @@ namespace mpl::io {
   //*****************************************************************************/
   // openTempFile
   //*****************************************************************************/
+  // [USO] MPL: stdio.hpp(3) | COBBS: cayley.cpp  [conteggio cumulativo degli overload]
   inline FILE * openTempFile(std::string & outPath, const char * mode) {
     
     char path[] = "/tmp/tmpfileXXXXXX";
@@ -363,6 +381,7 @@ namespace mpl::io {
   //*****************************************************************************/
   // openTempFile
   //*****************************************************************************/
+  // [USO] MPL: stdio.hpp(3) | COBBS: cayley.cpp  [conteggio cumulativo degli overload]
   inline FILE * openTempFile(const char * mode) {
     
     std::string outPath;
@@ -375,6 +394,7 @@ namespace mpl::io {
   //*****************************************************************************/
   // isDirectory
   //*****************************************************************************/
+  // [USO] MPL: stdio.hpp | LIBS: io.hpp
   inline bool isDirectory(const std::string & path) {
 
     std::error_code ec;
@@ -393,6 +413,7 @@ namespace mpl::io {
   //*****************************************************************************/
   // exists
   //*****************************************************************************/
+  // [USO] MPL: stdio.hpp(2) | COBBS: cells4xLineage.cpp(2), cells.cpp(2), gui.hpp(2), maat.cpp, cells4x.cpp, +1 file  [conteggio cumulativo degli overload]
   inline bool exists(std::string path) {
     
     expandPath(path);
@@ -404,6 +425,7 @@ namespace mpl::io {
   //*****************************************************************************/
   // isFile
   //*****************************************************************************/
+  // [USO] MPL: stdio.hpp
   inline bool isFile(const std::string & path){
 
     std::error_code ec;
@@ -422,6 +444,7 @@ namespace mpl::io {
   //****************************************************************************/
   // cp
   //****************************************************************************/
+  // [USO] MPL: stdio.hpp(2) | COBBS: cells.cpp(7), temi.cpp(6), tofu.cpp(4), dynamicCicero.cpp(4), cells4x.cpp(3), +7 file  [nome comune: possibili falsi positivi; conteggio cumulativo degli overload]
   inline void cp(const std::string & inputFile, const std::string & outputFolder, const std::string & outputFileName) {
 
     // Mi creo la la path
@@ -435,6 +458,7 @@ namespace mpl::io {
   //****************************************************************************/
   // cp
   //****************************************************************************/
+  // [USO] MPL: stdio.hpp(2) | COBBS: cells.cpp(7), temi.cpp(6), tofu.cpp(4), dynamicCicero.cpp(4), cells4x.cpp(3), +7 file  [nome comune: possibili falsi positivi; conteggio cumulativo degli overload]
   inline void cp(const std::string & inputFile, const std::string & outputFolder) {
 
     std::string ouputFile = outputFolder + "/" + basename(inputFile);
@@ -447,6 +471,7 @@ namespace mpl::io {
   //*****************************************************************************/
   // openf
   //*****************************************************************************/
+  // [USO] MPL: loader.hpp(3), stdio.hpp(2), utils.hpp(2), configure.hpp, gnuplot.hpp, +4 file | COBBS: clustering.cpp(13), main.cpp(13), cells4xLineage.cpp(9), tofu.cpp(8), idra.cpp(8), +25 file | LIBS: cells.hpp(9), points2d.hpp(8), trajectories2d.hpp(3), trajectory2d.hpp(3), trajectories3d.hpp(2), +7 file  [nome comune: possibili falsi positivi; conteggio cumulativo degli overload]
   inline FILE * open(const char * filepath, const char * mode) {
     
     char absolutePath[PATH_MAX];
@@ -469,6 +494,7 @@ namespace mpl::io {
   //*****************************************************************************/
   // open
   //*****************************************************************************/
+  // [USO] MPL: loader.hpp(3), stdio.hpp(2), utils.hpp(2), configure.hpp, gnuplot.hpp, +4 file | COBBS: clustering.cpp(13), main.cpp(13), cells4xLineage.cpp(9), tofu.cpp(8), idra.cpp(8), +25 file | LIBS: cells.hpp(9), points2d.hpp(8), trajectories2d.hpp(3), trajectory2d.hpp(3), trajectories3d.hpp(2), +7 file  [nome comune: possibili falsi positivi; conteggio cumulativo degli overload]
   inline FILE * open(const std::string & filepath, const std::string & mode) {
     
     return open(filepath.c_str(), mode.c_str());
@@ -478,6 +504,7 @@ namespace mpl::io {
   //*****************************************************************************/
   // close
   //*****************************************************************************/
+  // [USO] MPL: ssh.hpp(16), loader.hpp(3), utils.hpp(2), configure.hpp, gnuplot.hpp, +6 file | COBBS: clustering.cpp(13), main.cpp(9), cells4xLineage.cpp(8), temi.cpp(8), tofu.cpp(7), +23 file | LIBS: cells.hpp(9), points2d.hpp(8), trajectories2d.hpp(3), trajectory2d.hpp(3), trajectories3d.hpp(2), +6 file  [nome comune: possibili falsi positivi]
   inline void close(FILE * file) {
     
     if(file != NULL) {
@@ -489,6 +516,7 @@ namespace mpl::io {
   //*****************************************************************************/
   // dirname
   //*****************************************************************************/
+  // [USO] MPL: fits.hpp | COBBS: undistort.cpp, cayley.cpp, cells4x.cpp, cells4xLineage.cpp, icaro.cpp
   inline std::string dirname(const std::string & filename) {
 
     std::string parent = std::filesystem::path(filename).parent_path().string();
@@ -501,6 +529,7 @@ namespace mpl::io {
   //*****************************************************************************/
   // extension
   //*****************************************************************************/
+  // [USO] MPL: stdio.hpp(2) | COBBS: maat.cpp(2), corners.cpp, talpa.cpp, idra.cpp | LIBS: io.hpp
   inline std::string extension(const std::string & filename){
 
     // std::filesystem returns the extension including the leading dot
@@ -516,6 +545,7 @@ namespace mpl::io {
   //*****************************************************************************/
   // name
   //*****************************************************************************/
+  // [USO] MPL: fits.hpp | COBBS: tofu.cpp(4), maat.cpp(4), cayley.cpp(3), trajectoriesCleaner.cpp(3), talpa.cpp(2), +8 file  [nome comune: possibili falsi positivi]
   inline const std::string name(const std::string & filename) {
     
     std::string str = basename(filename);
@@ -529,6 +559,7 @@ namespace mpl::io {
   //*****************************************************************************/
   // subdirName
   //*****************************************************************************/
+  // [USO] COBBS: talpa.cpp(7), corners.cpp(5)
   inline const std::string subdirName(const std::string & filePath) {
     
     if(filePath.empty() == false) {
@@ -554,6 +585,7 @@ namespace mpl::io {
   //*****************************************************************************/
   // subdir
   //*****************************************************************************/
+  // [USO] MPL: stdio.hpp | LIBS: io.hpp
   inline void subdir(const std::string & path, std::vector<std::string> & dirList){
 
     namespace fs = std::filesystem;
@@ -589,6 +621,7 @@ namespace mpl::io {
   //*****************************************************************************/
   // getFilePath
   //*****************************************************************************/
+  // [USO] mai chiamata (MPL, COBBS, LIBS; CVL/OGL non usano MPL)
   inline std::string getFilePath(FILE * file) {
 
       if(!file) return "";
@@ -620,6 +653,7 @@ namespace mpl::io {
   //*****************************************************************************/
   // ls
   //*****************************************************************************/
+  // [USO] MPL: stdio.hpp | COBBS: idra.cpp | LIBS: io.hpp(2)  [nome comune: possibili falsi positivi]
   inline void ls(const std::string & path, std::vector<std::string> & filesList, const std::string & fileExtension){
 
     namespace fs = std::filesystem;
@@ -661,6 +695,7 @@ namespace mpl::io {
   //*****************************************************************************/
   // mkdir
   //*****************************************************************************/
+  // [USO] MPL: stdio.hpp(5) | COBBS: idra.cpp(9), cells.cpp(5), cells4xLineage.cpp(3), icaro.cpp(3), talpa.cpp(2), +17 file
   inline int dirmk(const char * format, ...){
 
     namespace fs = std::filesystem;
@@ -680,6 +715,7 @@ namespace mpl::io {
     std::error_code ec;
 
     // If the path already exists it must be a directory.
+    // [USO] MPL: stdio.hpp(2) | COBBS: cells4xLineage.cpp(2), cells.cpp(2), gui.hpp(2), maat.cpp, cells4x.cpp, +1 file  [conteggio cumulativo degli overload]
     if(fs::exists(path, ec)) {
 
       if(!fs::is_directory(path, ec)) {
@@ -720,6 +756,7 @@ namespace mpl::io {
 //*****************************************************************************/
 // areFilesEqual
 //*****************************************************************************/
+// [USO] mai chiamata (MPL, COBBS, LIBS; CVL/OGL non usano MPL)
 inline bool areFilesEqual(const std::string & file1, const std::string & file2) {
 
   std::ifstream f1(file1, std::ios::binary | std::ios::ate);

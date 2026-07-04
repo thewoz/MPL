@@ -57,14 +57,17 @@ namespace mpl {
 
   public:
 
+    // [USO] COBBS: main.cpp(9), maat.cpp
     void tick() {
       _end = timep_t{};
       _start = ClockT::now();
     }
 
+    // [USO] COBBS: main.cpp(8), maat.cpp
     void tock() { _end = ClockT::now(); }
 
     template <class T = DT>
+    // [USO] COBBS: main.cpp(2), maat.cpp | LIBS: circle.hpp
     auto duration() const {
       return std::chrono::duration_cast<T>(_end - _start);
     }
@@ -116,6 +119,7 @@ namespace mpl {
     //***************************************************************************************************/
     // close
     //***************************************************************************************************/
+    // [USO] MPL: ssh.hpp(16), loader.hpp(3), utils.hpp(2), configure.hpp, gnuplot.hpp, +6 file | COBBS: clustering.cpp(13), main.cpp(9), cells4xLineage.cpp(8), temi.cpp(8), tofu.cpp(7), +23 file | LIBS: cells.hpp(9), points2d.hpp(8), trajectories2d.hpp(3), trajectory2d.hpp(3), trajectories3d.hpp(2), +6 file  [nome comune: possibili falsi positivi]
     static void close() {
       
 #ifdef _OPENMP
@@ -157,6 +161,7 @@ namespace mpl {
   //***************************************************************************************************/
   // setOutputOnScreen
   //***************************************************************************************************/
+  // [USO] mai chiamata (MPL, COBBS, LIBS; CVL/OGL non usano MPL)
   static inline void setOutputOnScreen(bool mode) {
     
 #ifdef _OPENMP
@@ -183,6 +188,7 @@ namespace mpl {
   //***************************************************************************************************/
   // initTime
   //***************************************************************************************************/
+  // [USO] MPL: profile.hpp(2)
   static void initTime(const char * format = NULL, ...) {
     
     char str[PATH_MAX];
@@ -230,6 +236,7 @@ namespace mpl {
   //***************************************************************************************************/
   // initMemory
   //***************************************************************************************************/
+  // [USO] MPL: profile.hpp(2)
   static void initMemory(const char * format = NULL, ... ) {
     
     char str[PATH_MAX];
@@ -277,6 +284,7 @@ namespace mpl {
   //***************************************************************************************************/
   // start
   //***************************************************************************************************/
+  // [USO] MPL: configure.hpp, range.hpp | COBBS: cells4xLineage.cpp(6), cells4x.cpp(4), idra.cpp(3), main.cpp(2) | LIBS: worker.hpp
   static void start(const char * format, ... ) {
     
     data_t tmpProfileTime;
@@ -312,9 +320,10 @@ namespace mpl {
   
   
   //***************************************************************************************************/
-  // enlapse
+  // elapsed
   //***************************************************************************************************/
-  static double enlapse() {
+  // [USO] mai chiamata (MPL, COBBS, LIBS; CVL/OGL non usano MPL)
+  static double elapsed() {
     
     timeval tv2;
     
@@ -345,6 +354,7 @@ namespace mpl {
   //***************************************************************************************************/
   // done
   //***************************************************************************************************/
+  // [USO] COBBS: idra.cpp(3)
   static double done() {
     
     timeval tv2;
@@ -419,6 +429,7 @@ namespace mpl {
   //***************************************************************************************************/
   // memoryPeakGB
   //***************************************************************************************************/
+  // [USO] MPL: profile.hpp
   static double memoryPeakGB() {
     
 #if defined(__APPLE__)
@@ -438,6 +449,7 @@ namespace mpl {
     
     size_t memoryKB;
     
+    // [USO] COBBS: cells4xLineage.cpp(3), FromDynamicLinksLabelToDynamicLinksId.cpp, FromPijkLabelToPijkId.cpp, FromPijkToTrajectories.cpp, zero.cpp, +2 file | LIBS: cells.hpp(4), exparams.hpp, points2d.hpp  [conteggio cumulativo degli overload]
     while(fgets(line, 128, file) != NULL){
       
       char * pch = strstr(line, "VmHWM");
@@ -476,6 +488,7 @@ namespace mpl {
   //***************************************************************************************************/
   // logMemory
   //***************************************************************************************************/
+  // [USO] mai chiamata (MPL, COBBS, LIBS; CVL/OGL non usano MPL)
   static void logMemory(const char * format, ... ) {
     
     char str[PATH_MAX];
@@ -548,6 +561,7 @@ private:
   //***************************************************************************************************/
   // memUsage
   //***************************************************************************************************/
+  // [USO] MPL: profile.hpp(2)
   static void getMemUsage(size_t & currentUsage, size_t & peakUsage) {
     
     FILE* file = fopen("/proc/self/status", "r");
@@ -559,6 +573,7 @@ private:
     
     char line[PATH_MAX];
     
+    // [USO] COBBS: cells4xLineage.cpp(3), FromDynamicLinksLabelToDynamicLinksId.cpp, FromPijkLabelToPijkId.cpp, FromPijkToTrajectories.cpp, zero.cpp, +2 file | LIBS: cells.hpp(4), exparams.hpp, points2d.hpp  [conteggio cumulativo degli overload]
     while(fgets(line, 128, file) != NULL){
       
       if(strncmp(line, "VmHWM:", 7) == 0)
@@ -577,6 +592,7 @@ private:
   //***************************************************************************************************/
   // parseLine
   //***************************************************************************************************/
+  // [USO] MPL: configure.hpp(2), profile.hpp(2)
   static inline size_t parseLine(char* line) {
     
     size_t i = strlen(line);
@@ -595,16 +611,16 @@ private:
 
 #ifdef _OPENMP
 
-std::vector<FILE *> profile::logTimeFile = std::vector<FILE *>(1, NULL);
-std::vector<FILE *>  profile::logMemoryFile = std::vector<FILE *>(1, NULL);
-std::vector<std::vector<profile::data_t>> profile::timer =  std::vector<std::vector<profile::data_t>>();
-std::vector<bool> profile::onScreenTime = std::vector<bool>(1,true);
+inline std::vector<FILE *> profile::logTimeFile = std::vector<FILE *>(1, NULL);
+inline std::vector<FILE *>  profile::logMemoryFile = std::vector<FILE *>(1, NULL);
+inline std::vector<std::vector<profile::data_t>> profile::timer =  std::vector<std::vector<profile::data_t>>();
+inline std::vector<bool> profile::onScreenTime = std::vector<bool>(1,true);
 #else
 
-FILE * profile::logTimeFile = NULL;
-FILE * profile::logMemoryFile = NULL;
-std::vector<profile::data_t> profile::timer = std::vector<profile::data_t>();
-bool profile::onScreenTime = true;
+inline FILE * profile::logTimeFile = NULL;
+inline FILE * profile::logMemoryFile = NULL;
+inline std::vector<profile::data_t> profile::timer = std::vector<profile::data_t>();
+inline bool profile::onScreenTime = true;
 #endif
 } // namespace
 
@@ -643,6 +659,7 @@ bool profile::onScreenTime = true;
 //
 // On failure, returns 0.0, 0.0
 /*
+ // [USO] mai chiamata (MPL, COBBS, LIBS; CVL/OGL non usano MPL)
  void process_mem_usage(double& vm_usage, double& resident_set){
  using std::ios_base;
  using std::ifstream;

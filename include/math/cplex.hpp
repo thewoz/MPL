@@ -76,21 +76,28 @@ namespace mpl::cplex {
       
       ~data_t() { environment.end(); }
       
+      // [USO] MPL: cplex.hpp
       inline IloNumVarArray & getVariables()    { return variables;    }
+      // [USO] MPL: cplex.hpp(3)
       inline IloEnv         & getEnvironment()  { return environment;  }
      // inline IloNumArray    & getCoefficients() { return coefficients; }
      // inline IloRangeArray  & getConstrains()   { return constrains;   }
      // inline IloObjective   & getObjective()    { return objective;    }
+      // [USO] MPL: cplex.hpp
       inline IloModel       & getModel()        { return model;        }
 
       inline std::ostream & getNullStream() { return environment.getNullStream(); }
       
+      // [USO] MPL: cplex.hpp(2), opt.hpp | COBBS: corners.cpp(3), zero.cpp(2), calibration.cpp
       inline std::size_t getSize() { return size; }
       
+      // [USO] MPL: cplex.hpp(2)
       inline void addConstrain(IloExpr & expression, double value){ constrains.add(IloRange(environment, value, expression)); }
       
+      // [USO] MPL: cplex.hpp(2)
       inline void setCoefficient(std::size_t index, double value) { coefficients[index] = value; }
       
+      // [USO] mai chiamata (MPL, COBBS, LIBS; CVL/OGL non usano MPL)
       inline void setCoefficients(double value, std::size_t from = 0, std::size_t to = std::numeric_limits<std::size_t>::max()) {
         
         if(to == std::numeric_limits<std::size_t>::max()) to = size;
@@ -99,6 +106,7 @@ namespace mpl::cplex {
         
       }
       
+      // [USO] MPL: cplex.hpp(3)
       inline IloNumVar getVariable(std::size_t index) { return variables[index]; }
       
 //      inline void setLinearCoefs() {
@@ -110,6 +118,7 @@ namespace mpl::cplex {
 //        
 //      }
       
+      // [USO] MPL: cplex.hpp
       void setupModel() {
         
         // create objective
@@ -145,7 +154,8 @@ namespace mpl::cplex {
     //          Absolute optimality tolerance guarantees that a solution lies within a certain absolute range of the optimal solution
     //
     //*******************************************************************************************************************************************/
-    bool minimize(data_t & data, std::vector<bool> & solution, const char * output_file_name = NULL, double time_limit = 1.0e+75, double relative_optimality_tolerance = 1.0e-04, double absolute_optimality_tolerance = 1.0e-06) {
+    // [USO] MPL: cplex.hpp(4)
+    inline bool minimize(data_t & data, std::vector<bool> & solution, const char * output_file_name = NULL, double time_limit = 1.0e+75, double relative_optimality_tolerance = 1.0e-04, double absolute_optimality_tolerance = 1.0e-06) {
       
       
       if(0) {
@@ -188,26 +198,6 @@ namespace mpl::cplex {
       //cplex.setParam(IloCplex::EpGap,   relative_optimality_tolerance); // tolto da me ora
       //cplex.setParam(IloCplex::EpAGap,  absolute_optimality_tolerance); // tolto da me ora
       
-#if(0)
-      
-      cplex.setParam(IloCplex::PopulateLim, 3);
-      cplex.setParam(IloCplex::SolnPoolAGap, 0);
-      //cplex.setParam(IloCplex::SolnPoolGap, 1);
-      //cplex.setParam(IloCplex::SolnPoolCapacity, 3);
-      cplex.setParam(IloCplex::SolnPoolIntensity, 1);
-      
-      printf("IloCplex::TiLim             %e\n",   cplex.getParam(IloCplex::TiLim));
-      printf("IloCplex::NodeLim           %lld\n", cplex.getParam(IloCplex::NodeLim));
-      printf("IloCplex::Threads           %d\n",   cplex.getParam(IloCplex::Threads));
-      printf("IloCplex::EpGap             %e\n",   cplex.getParam(IloCplex::EpGap));
-      printf("IloCplex::EpAGap            %e\n",   cplex.getParam(IloCplex::EpAGap));
-      printf("IloCplex::PopulateLim       %d\n",   cplex.getParam(IloCplex::PopulateLim));
-      printf("IloCplex::SolnPoolAGap      %e\n",   cplex.getParam(IloCplex::SolnPoolAGap));
-      printf("IloCplex::SolnPoolGap       %e\n",   cplex.getParam(IloCplex::SolnPoolGap));
-      printf("IloCplex::SolnPoolCapacity  %d\n",   cplex.getParam(IloCplex::SolnPoolCapacity));
-      printf("IloCplex::SolnPoolIntensity %d\n",   cplex.getParam(IloCplex::SolnPoolIntensity));
-      
-#endif
       
       std::ofstream logFile;
       
@@ -283,41 +273,6 @@ namespace mpl::cplex {
       
       if(output_file_name!=NULL) logFile.close();
       
-#if(0)
-      
-      if(cplex.populate()) {
-        
-        double pop_time = ((double)(clock() - start)/(double)CLK_TCK) - sol_time;
-        
-        long solutionsNum = cplex.getSolnPoolNsolns();
-        
-        printf("\nNumber of solutions found %ld in %f %f \n\n", solutionsNum, sol_time, pop_time);
-        
-        for(int k=0; k<solutionsNum; k++){
-          printf("Solution %d energy %f\n\n", k+1, cplex.getObjValue(k));
-          
-#if(0)
-          IloNumArray values(data.getEnvironment());
-          
-          cplex.getValues(values, data.getVariables(), k);
-          
-          printf("%d %d %d\n", (int)fabs(values[0]), (int)fabs(values[1]), (int)fabs(values[2]));
-          printf("%d %d %d\n", (int)fabs(values[3]), (int)fabs(values[4]), (int)fabs(values[5]));
-          printf("%d %d %d\n", (int)fabs(values[6]), (int)fabs(values[7]), (int)fabs(values[8]));
-          
-          printf("\n");
-          
-          printf("%d %d %d\n", (int)fabs(values[ 9]), (int)fabs(values[10]), (int)fabs(values[11]));
-          printf("%d %d %d\n", (int)fabs(values[12]), (int)fabs(values[13]), (int)fabs(values[14]));
-          
-          printf("\n");printf("\n");printf("\n");
-#endif
-          
-        }
-        
-      }
-      
-#endif
       
       
       IloNumArray values(data.getEnvironment());
@@ -342,7 +297,8 @@ namespace mpl::cplex {
   //*****************************************************************************/
   // minimizeSoft
   //*****************************************************************************/
-  bool minimizeSoft(std::vector<double> & coefficient, std::vector< std::vector<std::size_t> > & constrains, std::vector<bool> & solution, const char * output_file_name = NULL, double time_limit = 1.0e+75, double relative_optimality_tolerance = 1.0e-04, double absolute_optimality_tolerance = 1.0e-06) {
+  // [USO] MPL: cplex.hpp
+  inline bool minimizeSoft(std::vector<double> & coefficient, std::vector< std::vector<std::size_t> > & constrains, std::vector<bool> & solution, const char * output_file_name = NULL, double time_limit = 1.0e+75, double relative_optimality_tolerance = 1.0e-04, double absolute_optimality_tolerance = 1.0e-06) {
     
     cplex::detail::data_t data(coefficient.size());
     
@@ -377,7 +333,8 @@ namespace mpl::cplex {
   //*****************************************************************************/
   // minimizeHard
   //*****************************************************************************/
-  bool minimizeHard(std::vector<double> & coefficient, std::vector< std::vector<std::size_t> > & constrains, std::vector<bool> & solution, const char * output_file_name = NULL, double time_limit = 1.0e+75, double relative_optimality_tolerance = 1.0e-04, double absolute_optimality_tolerance = 1.0e-06) {
+  // [USO] COBBS: kali.cpp(2) | LIBS: candidates.hpp(2)
+  inline bool minimizeHard(std::vector<double> & coefficient, std::vector< std::vector<std::size_t> > & constrains, std::vector<bool> & solution, const char * output_file_name = NULL, double time_limit = 1.0e+75, double relative_optimality_tolerance = 1.0e-04, double absolute_optimality_tolerance = 1.0e-06) {
         
     cplex::detail::data_t data(coefficient.size());
     
