@@ -10,7 +10,9 @@
       "Bash(bash /tmp/check_functions.sh)",
       "Bash(pkg-config --modversion opencv4)",
       "Read(//opt/homebrew/include/**)",
-      "Bash(clang++ --version)"
+      "Bash(clang++ --version)",
+      "Bash(awk -F', *' '{print $3}')",
+      "Bash(grep -n \"NO_MANDATORY\\\\|IS_MANDATORY\\\\|NONE_ARGUMENT\\\\|HAVE_ARGUMENT\\\\|NOT_ARGUMENT\" include/core/opt.hpp | head -5; echo \"=== chi usa i nomi inesistenti ===\"; grep -rln \"NOT_ARGUMENT\\\\|NOT_HAVE_ARGUMENT\" ~/Dropbox/Research/COBBS/src ~/Dropbox/Research/LIBS/include 2>/dev/null | grep -v \"/old/\")"
     ]
   }
 }
