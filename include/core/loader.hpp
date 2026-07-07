@@ -156,17 +156,23 @@ namespace mpl {
     void getColsToRead(const std::string & colsFormat, std::vector<size_t> & columns){
       
       std::stringstream iss(colsFormat);
-      
+
       std::size_t value;
 
-      while(iss.good()){
-
-        iss >> value;
+      // "iss >> value" come condizione del ciclo: spazi in coda o token non
+      // numerici non generano piu' una colonna fantasma SIZE_MAX
+      // (prima: while(iss.good()) leggeva un valore stantio dopo l'ultimo)
+      while(iss >> value){
 
         columns.push_back(value-1);
-        
+
       }
-      
+
+      if(columns.empty()){
+        fprintf(stderr, "mpl::loader::getColsToRead() error: no valid column in \"%s\"\n", colsFormat.c_str());
+        abort();
+      }
+
     }
  
   public:

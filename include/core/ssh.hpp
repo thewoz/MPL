@@ -265,14 +265,11 @@ namespace mpl {
     void close() {
 
       // fermo thread keepalive
-      if(ka_running_) {
-        ka_running_ = false;
-        if(ka_thread_.joinable()) {
-          ka_thread_.join();
-        } else {
-          log_err("[ssh_t] close(): ka_running_ true but ka_thread_ not joinable\n");
-        }
-      }
+      // il join deve dipendere SOLO da joinable(): se il keepalive si e'
+      // gia' autofermato (ka_running_ = false) dopo una caduta di rete il
+      // thread resta joinable e va comunque unito, altrimenti std::terminate
+      ka_running_ = false;
+      if(ka_thread_.joinable()) ka_thread_.join();
 
       // Mutex: garantisce che nessun altro thread stia usando session_ o channel_ mentre li chiudiamo
       std::lock_guard<std::mutex> lk(io_mtx_);

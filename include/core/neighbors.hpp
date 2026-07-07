@@ -89,8 +89,8 @@ namespace mpl::neighbors {
     
     for(size_t i=0; i<points.size(); ++i) {
       
-      double dist = cv::norm(point, points[i]);
-      
+      double dist = cv::norm(point - points[i]);
+
       // Se il punto e' abbastanza vicino e i punti sono uguali
       if(dist <= maxDist && point != points[i])
         neighbors.push_back(points[i]);
@@ -125,8 +125,8 @@ namespace mpl::neighbors {
     // Mi calcolo le distanze tra il punto e gli altri punti
     for(size_t i=0; i<points.size(); ++i) {
       
-      double dist = cv::norm(point, points[i]);
-      
+      double dist = cv::norm(point - points[i]);
+
       distances[i].index = i;
       distances[i].dist  = dist;
       

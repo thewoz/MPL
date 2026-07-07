@@ -529,172 +529,53 @@ namespace mpl::vision {
   }
 
   //***************************************************************************************/
-  // detail (optimal triangulation helpers)
-  //***************************************************************************************/
-  namespace detail {
-
-    // [USO] MPL: utils.hpp
-    inline double cost(double a, double b, double c, double d, double f, double s, double t) {
-      
-      return (t*t/(1+f*f*t*t))+((c*t+d)*(c*t+d)/((a*t+b)*(a*t+b)+s*s*(c*t+d)*(c*t+d)));
-      
-    }
-
-    // [USO] MPL: utils.hpp(2)
-    inline cv::Vec3d closestPoint(double lambda, double mu, double nu) {
-      
-      cv::Vec3d point;
-      
-      point[0] = -lambda * nu;
-      point[1] = -mu * nu;
-      point[2] = lambda*lambda + mu*mu;
-      
-      return point;
-      
-    }
-
-  }
-
-  //***************************************************************************************/
   // optimalTriangulation
   //***************************************************************************************/
   // Multiple View Geometry in Computer Vision
   // Pag 318 Alg 12.1
   template<typename P2D, typename P3D>
   // [USO] COBBS: como.cpp
-  void optimalTriangulation(const P2D & point1, const P2D & point2, cv::Mat & fundamentalMatrix, P3D & point3D = NULL) {
-    
-    mpl::Mat3 T1; mpl::Mat3 T2;
-    
-    T1(0,0) = 1; T1(1,1) = 1; T1(2,2) = 1;
-    T2(0,0) = 1; T2(1,1) = 1; T2(2,2) = 1;
-    
-    T1(0,2) = -point1.x; T1(1,2) = -point1.y;
-    T2(0,2) = -point2.x; T2(1,2) = -point2.y;
-    
-    cv::Mat F = T2.inv().t() * fundamentalMatrix * T1.inv();
-    
-    cv::Mat W,U; mpl::Mat V;
-    mpl::math::svd(F, W, U, V, cv::SVD::FULL_UV);
-    
-    //std::cout << "W: \n"  << W << "\n\n";
-    //std::cout << "U: \n"  << U << "\n\n";
-    //std::cout << "V: \n"  << V << "\n\n";
-    
-    cv::Mat E1; cv::Mat E2;
-    E1 = V.row(2);
-    E2 = U.col(2).t();
-    
-    double normE1 = sqrt(E1.at<double>(0) * E1.at<double>(0) + E1.at<double>(1) * E1.at<double>(1));
-    double normE2 = sqrt(E2.at<double>(0) * E2.at<double>(0) + E2.at<double>(1) * E2.at<double>(1));
-    
-    E1.at<double>(0) /= normE1; E1.at<double>(1) /= normE1; E1.at<double>(2) /= normE1;
-    E2.at<double>(0) /= normE2; E2.at<double>(1) /= normE2; E2.at<double>(2) /= normE2;
-    
-    mpl::Mat3 R1; mpl::Mat3 R2;
-    
-    R1(0,0) =  E1.at<double>(0); R1(0,1) = E1.at<double>(1);
-    R1(1,0) = -E1.at<double>(1); R1(1,1) = E1.at<double>(0);
-    R1(2,2) = 1;
-    
-    R2(0,0) =  E2.at<double>(0); R2(0,1) = E2.at<double>(1);
-    R2(1,0) = -E2.at<double>(1); R2(1,1) = E2.at<double>(0);
-    R2(2,2) = 1;
-    
-    F = R2 * F * R1.t();
-    
-    {
-      double a = F.at<double>(1,1);
-      double b = F.at<double>(1,2);
-      double c = F.at<double>(2,1);
-      double d = F.at<double>(2,2);
-      double f = E1.at<double>(2);
-      double s = E2.at<double>(2);
-      
-      double A = a*a+s*s*c*c;
-      double B = 2*(a*b+s*s*c*d);
-      double C = b*b+s*s*d*d;
-      double D = a*d+b*c;
-      double E = b*d;
-      double F = a*c;
-      double G = a*d-b*c;
-      
-      double Ap = A*A;
-      double Bp = 2*A*B;
-      double Cp = B*B+2*A*C;
-      double Dp = 2*B*C;
-      double Ep = C*C;
-      
-      double As = f*f*f*f*G*F;
-      double Bs = f*f*f*f*G*D;
-      double Cs = G*(f*f*f*f*E+2*f*f*F);
-      double Ds = 2*f*f*G*D;
-      double Es = G*(2*f*f*E+F);
-      double Fs = D*G;
-      double Gs = G*E;
-      
-      std::vector<double> coeff(7);
-      
-      coeff[0] = As;
-      coeff[1] = Ap+Bs;
-      coeff[2] = Bp+Cs;
-      coeff[3] = Cp+Ds;
-      coeff[4] = Dp+Es;
-      coeff[5] = Ep+Fs;
-      coeff[6] = Gs;
-      
-      std::vector<double> sol;
-      
-      mpl::math::polySolveAll(coeff, sol);
-      
-      sol.push_back((1.0/f*f)+(c*c/(a*a+s*s*c*c)));
-      
-      double minCost = DBL_MAX;
-      int index = -1;
-      
-      for(int i=0; i<sol.size(); ++i) {
-        double value = detail::cost(a, b, c, d, f, s, sol[i]);
-        if(value<minCost) { minCost = value; index = i; }
-      }
-      
-      cv::Vec3d point1 = detail::closestPoint(sol[index]*f, 1, -sol[index]);
-      cv::Vec3d point2 = detail::closestPoint(-s*(c*sol[index]+d), a*sol[index]+b, c*sol[index]+d);
-      
-      cv::Mat pt1 = T1.inv() * R1.t() * point1;
-      cv::Mat pt2 = T2.inv() * R2.t() * point2;
-      
-      mpl::Mat3 tmpE;
-      
-      tmpE(0,1) = -E2.at<double>(2);
-      tmpE(0,2) =  E2.at<double>(1);
-      tmpE(1,0) =  E2.at<double>(2);
-      tmpE(1,2) = -E2.at<double>(0);
-      tmpE(2,0) = -E2.at<double>(1);
-      tmpE(2,1) =  E2.at<double>(0);
-      
-      cv::Mat R = tmpE * fundamentalMatrix;
-      
-      cv::Mat P1 = cv::Mat::zeros(3, 4, CV_64FC1);
-      
-      P1.at<double>(0,0) = 1; P1.at<double>(1,1) = 1; P1.at<double>(2,2) = 1;
-      
-      cv::Mat P2 = cv::Mat::zeros(3, 4, CV_64FC1);
-      
-      P2.at<double>(0,3) = E2.at<double>(0);
-      P2.at<double>(1,3) = E2.at<double>(1);
-      P2.at<double>(2,3) = E2.at<double>(2);
-      
-      P2.at<double>(0,0) = R.at<double>(0,0); P2.at<double>(0,1) = R.at<double>(0,1); P2.at<double>(0,2) = R.at<double>(0,2);
-      P2.at<double>(1,0) = R.at<double>(1,0); P2.at<double>(1,1) = R.at<double>(1,1); P2.at<double>(1,2) = R.at<double>(1,2);
-      P2.at<double>(2,0) = R.at<double>(2,0); P2.at<double>(2,1) = R.at<double>(2,1); P2.at<double>(2,2) = R.at<double>(2,2);
-      
-      cv::Point2d p1; p1.x = pt1.at<double>(0) / pt1.at<double>(2); p1.y = pt1.at<double>(1) / pt1.at<double>(2);
-      cv::Point2d p2; p2.x = pt2.at<double>(0) / pt2.at<double>(2); p2.y = pt2.at<double>(1) / pt2.at<double>(2);
-      
-      mpl::vision::reconstruct(p1, P1, p2, P2, point3D);
-      
-    }
-    
+  void optimalTriangulation(const P2D & point1, const P2D & point2, cv::Mat & fundamentalMatrix, P3D & point3D) {
+
+    // CORREZIONE (2026-07-07): riscritta.
+    // La versione analitica precedente ricostruiva il polinomio di grado 6 di
+    // Hartley-Sturm con piu' errori (segni dei coefficienti, ordine atteso da
+    // cv::solvePoly, e il valore asintotico del costo usato come radice t):
+    // sbagliava la triangolazione anche su dati privi di rumore.
+    // Ora la correzione ottimale delle corrispondenze e' delegata a
+    // cv::correctMatches, che implementa esattamente l'Algoritmo 12.1 di
+    // Hartley-Zisserman, seguita da triangolazione lineare sulle camere
+    // canoniche P1 = [I|0], P2 = [[e']x F | e'] (H&Z 9.14).
+
+    std::vector<cv::Point2d> p1{ cv::Point2d(point1.x, point1.y) };
+    std::vector<cv::Point2d> p2{ cv::Point2d(point2.x, point2.y) };
+
+    // correzione ottimale: c1, c2 soddisfano esattamente c2^T F c1 = 0
+    // minimizzando la distanza geometrica da (point1, point2)
+    std::vector<cv::Point2d> c1, c2;
+    cv::correctMatches(fundamentalMatrix, p1, p2, c1, c2);
+
+    // epipolo destro e' (immagine 2): F^T e' = 0
+    cv::Mat W, U, Vt;
+    cv::SVD::compute(fundamentalMatrix.t(), W, U, Vt, cv::SVD::FULL_UV);
+    cv::Mat e2 = Vt.row(2).t();
+
+    // camere canoniche coerenti con F: P1 = [I|0], P2 = [ [e']x F | e' ]
+    cv::Mat ex = (cv::Mat_<double>(3,3) <<
+                    0.0,              -e2.at<double>(2),  e2.at<double>(1),
+                    e2.at<double>(2),  0.0,              -e2.at<double>(0),
+                   -e2.at<double>(1),  e2.at<double>(0),  0.0);
+
+    cv::Mat M = ex * fundamentalMatrix;
+
+    cv::Mat P1 = cv::Mat::eye(3, 4, CV_64F);
+
+    cv::Mat P2 = cv::Mat::zeros(3, 4, CV_64F);
+    M.copyTo(P2(cv::Rect(0, 0, 3, 3)));
+    e2.copyTo(P2(cv::Rect(3, 0, 1, 3)));
+
+    mpl::vision::reconstruct(c1[0], P1, c2[0], P2, point3D);
+
   }
 
   //****************************************************************************/
@@ -763,11 +644,18 @@ namespace mpl::vision {
     D(1,1) = W.at<double>(1);
     
     F = U * D * V;
-    
-    F = H2Inv.t() * F * H1Inv;
-    
+
+    // CORREZIONE (2026-07-07): denormalizzazione.
+    // isotropic() restituisce l'INVERSA della trasformazione di
+    // normalizzazione (x_norm = T * x  =>  ritorna T^-1, qui H*Inv).
+    // La relazione corretta (Hartley-Zisserman) e' F = T2^T * F_norm * T1,
+    // quindi con T = H*Inv^-1:  F = H2Inv^-T * F_norm * H1Inv^-1.
+    // Prima era erroneamente  F = H2Inv^T * F_norm * H1Inv  (le inverse),
+    // che dava una F sbagliata (residuo epipolare ~1e4 su dati esatti).
+    F = H2Inv.inv().t() * F * H1Inv.inv();
+
     fundamentalMatrix = F.clone();
-    
+
   }
 
   //*****************************************************************************/

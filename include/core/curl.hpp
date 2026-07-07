@@ -119,8 +119,9 @@ namespace mpl::curl {
 
     if(curl) {
 
-      // apro il file di output
-      FILE * input = fopen(outputFile.c_str(), "wb");
+      // scarico su un file temporaneo: NON su outputFile (prima veniva aperto,
+      // riempito, poi RIAPERTO in "wb" troncandolo -> file finale vuoto)
+      FILE * input = std::tmpfile();
 
       // controllo se ci sono errori
       if(input == NULL) {
@@ -145,6 +146,7 @@ namespace mpl::curl {
       if(res != CURLE_OK) {
 
         if(verbose) fprintf(stderr, "mpl::curl::get() %s: cannot get the file '%s': %s\n", (pedantic) ? "error" : "warning", url.c_str(), curl_easy_strerror(res));
+        fclose(input);
         if(pedantic) abort(); else return 1;
 
       } else {
@@ -152,29 +154,30 @@ namespace mpl::curl {
         std::rewind(input);
 
         FILE * output = fopen(outputFile.c_str(), "wb");
-        
+
         // controllo se ci sono errori
         if(output == NULL) {
           fprintf(stderr, "mpl::curl::get() error: cannot copy the file\n");
+          fclose(input);
           abort();
         }
-        
+
         char buf[BUFSIZ];
-        
+
         size_t size;
-        
+
         while((size = fread(buf, 1, BUFSIZ, input))) {
           fwrite(buf, 1, size, output);
         }
-        
+
         fclose(output);
-        
+
       }
-      
+
       fclose(input);
-      
+
       return 0;
-      
+
     } else {
       if(verbose) fprintf(stderr, "mpl::curl::get() %s: cannot initialize curl\n", (pedantic) ? "error" : "warning");
       if(pedantic) abort(); else return 1;

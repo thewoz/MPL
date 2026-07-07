@@ -335,7 +335,12 @@ namespace mpl::geometry {
         detail::setAxesFromAngle(angleRad, r.majorDir, r.minorDir);
         r.angleDeg = detail::normalizeAngle180(angleRad * 180.0 / CV_PI);
 
-        detail::computeProjectedLengthsFromMask(mask, r.center, r.majorDir, r.minorDir, r.majorLength, r.minorLength);
+        // la maschera e' in coordinate locali (traslata di offset): il centro
+        // va riportato in coordinate locali sottraendo offset, altrimenti le
+        // proiezioni min/max sono calcolate rispetto al punto sbagliato
+        cv::Point2d localCenter(r.center.x - offset.x, r.center.y - offset.y);
+
+        detail::computeProjectedLengthsFromMask(mask, localCenter, r.majorDir, r.minorDir, r.majorLength, r.minorLength);
 
       } else if(method == computationMethod::PCA) {
 

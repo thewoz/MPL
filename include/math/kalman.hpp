@@ -137,36 +137,39 @@ namespace mpl {
       
       double norm1 = 1.0 / (2.0 * M_PI * std::sqrt(det));
       
+      // x indicizza le colonne (clamp su cols), y le righe (clamp su rows):
+      // prima erano scambiati e il disegno risultava trasposto su immagini
+      // non quadrate
       int fromX = predicted.x - size;
       if(fromX < 0) fromX = 0;
-   
+
       int toX = predicted.x + size;
-      if(toX > image.rows) toX = image.rows;
-      
+      if(toX > image.cols) toX = image.cols;
+
       int fromY = predicted.y - size;
       if(fromY < 0) fromY = 0;
-   
+
       int toY = predicted.y + size;
-      if(toY > image.cols) toY = image.cols;
+      if(toY > image.rows) toY = image.rows;
 
       if(image.type() == CV_8UC3) {
-        for(int i=fromX; i<toX; ++i) {
-          for(int j=fromY; j<toY; ++j) {
-            cv::Mat centered = cv::Mat_<float>(cv::Point2d(i,j) - predicted);
+        for(int y=fromY; y<toY; ++y) {
+          for(int x=fromX; x<toX; ++x) {
+            cv::Mat centered = cv::Mat_<float>(cv::Point2d(x,y) - predicted);
             double exponent = cv::Mat(-0.5 * centered.t() * cova.inv() * centered).at<float>(0);
             double value = norm1 * std::exp(exponent);
-            image.at<cv::Vec3b>(i,j) = cv::Vec3b(255 * (value / norm), 255 * (value / norm), 255 * (value / norm));
+            image.at<cv::Vec3b>(y,x) = cv::Vec3b(255 * (value / norm), 255 * (value / norm), 255 * (value / norm));
           }
         }
       }
-      
+
       if(image.type() == CV_8UC1) {
-        for(int i=fromX; i<toX; ++i) {
-          for(int j=fromY; j<toY; ++j) {
-            cv::Mat centered = cv::Mat_<float>(cv::Point2d(i,j) - predicted);
+        for(int y=fromY; y<toY; ++y) {
+          for(int x=fromX; x<toX; ++x) {
+            cv::Mat centered = cv::Mat_<float>(cv::Point2d(x,y) - predicted);
             double exponent = cv::Mat(-0.5 * centered.t() * cova.inv() * centered).at<float>(0);
             double value = norm1 * std::exp(exponent);
-            image.at<uchar>(i,j) = 255 * (value / norm);
+            image.at<uchar>(y,x) = 255 * (value / norm);
           }
         }
       }
