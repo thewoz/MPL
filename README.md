@@ -35,6 +35,16 @@ third-party backends; those are **opt-in** and can be enabled by defining a
 macro before the include (`MPL_WITH_CPLEX`, `MPL_WITH_FITS`, `MPL_WITH_SSH`,
 `MPL_WITH_CURL`).
 
+## Tests
+
+```sh
+make test
+```
+
+builds and runs the regression smoke-test suite against the working-tree
+headers (no install needed). See [tests/README.md](tests/README.md) for the
+per-function coverage map.
+
 ## Files structure
 
 Headers are grouped by theme under `include/`. Every header lives in the

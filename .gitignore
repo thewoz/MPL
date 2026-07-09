@@ -72,3 +72,7 @@ DerivedData/
 /*.gcno
 *UserInterfaceState.xcuserstate
 
+
+# test build artifacts
+/tests/.inc/
+/tests/test_mpl
