@@ -79,7 +79,7 @@ namespace mpl::kabsch {
   namespace detail {
   
     // [USO] MPL: kabsch.hpp
-    inline cv::Mat _solve(int size, int dims, const double * P, const double * Q, cv::Mat & R, cv::Mat & T, double * S = NULL, double * barycenterP = NULL, double * barycenterQ = NULL, double EPS = DBL_EPSILON) {
+    inline cv::Mat _solve(int size, int dims, const double * P, const double * Q, cv::Mat & R, cv::Mat & T, double * S = NULL, double * barycenterP = NULL, double * barycenterQ = NULL, double /*EPS*/ = DBL_EPSILON) {
 
       double * p0 = (double *) calloc((size_t)dims, sizeof(double));
       double * q0 = (double *) calloc((size_t)dims, sizeof(double));

@@ -155,19 +155,23 @@ namespace mpl::math {
   //****************************************************************************/
   // [USO] MPL: math.hpp
   inline size_t solveCubic(const std::vector<double> & coeff, std::vector<double> & sol) {
-    
+
     std::vector<double> roots;
+
+    // coefficienti in ordine ASCENDENTE come polySolve/polySolveAll (c0 + c1 x
+    // + c2 x^2 + c3 x^3); cv::solveCubic li vuole DISCENDENTI, quindi inverto
+    std::vector<double> desc(coeff.rbegin(), coeff.rend());
 
     // cv::solveCubic restituisce il numero di radici reali trovate;
     // il filtro "!= 0" scartava anche le radici genuinamente nulle
-    int rootsNum = cv::solveCubic(coeff, roots);
+    int rootsNum = cv::solveCubic(desc, roots);
 
     for(int i=0; i<rootsNum && i<(int)roots.size(); i++) {
       sol.push_back(roots[i]);
     }
 
     return sol.size();
-    
+
   }
   
   //****************************************************************************/

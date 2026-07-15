@@ -96,23 +96,23 @@ namespace mpl::integration {
       //  Get four sample values of the derivative.
       f(u0, k1);
       
-      for(int i=0; i<N; ++i)
+      for(size_t i=0; i<N; ++i)
         u1[i] = u0[i] + dt * k1[i] / 2.0;
       
       f(u1, k2);
       
-      for(int i=0; i<N; ++i)
+      for(size_t i=0; i<N; ++i)
         u2[i] = u0[i] + dt * k2[i] / 2.0;
       
       f(u2, k3);
       
-      for(int i=0; i<N; ++i)
+      for(size_t i=0; i<N; ++i)
         u3[i] = u0[i] + dt * k3[i];
       
       f(u3, k4);
       
       //  Combine them to estimate the solution.
-      for(int i=0; i<N; ++i)
+      for(size_t i=0; i<N; ++i)
         ut[i] = u0[i] + (dt/6.0) * (k1[i] + 2.0*k2[i] + 2.0*k3[i] + k4[i]);
             
     }

@@ -48,7 +48,7 @@ namespace mpl::fit {
       cv::Mat B((int)points.size(), 1, CV_64F);
 
       // Fill matrices A and B
-      for(int i=0; i<points.size(); ++i) {
+      for(size_t i=0; i<points.size(); ++i) {
         double x = points[i].x - offset.x;
         double y = points[i].y - offset.y;
         A.at<double>(i, 0) = x * x;
@@ -99,7 +99,7 @@ namespace mpl::fit {
 
     double error = 0;
 
-    for(int i=0; i<points.size(); ++i) {
+    for(size_t i=0; i<points.size(); ++i) {
 
       error += (points[i].y - ((coeff[0]*points[i].x) + coeff[1])) * (points[i].y - ((coeff[0]*points[i].x) + coeff[1]));
 
@@ -150,7 +150,7 @@ namespace mpl::fit {
 
     double error = 0;
 
-    for(int i=0; i<size; ++i) {
+    for(size_t i=0; i<size; ++i) {
 
       error += (y[i] - ((coeff[0]*x[i]) + coeff[1])) * (y[i] - ((coeff[0]*x[i]) + coeff[1]));
 
@@ -179,7 +179,7 @@ namespace mpl::fit {
 
       double t1 = 0; double t2 = 0; double t3 = 0; double t4 = 0; double t5 = 0;
 
-      for(int i=0; i<points.size(); ++i) {
+      for(size_t i=0; i<points.size(); ++i) {
 
         double wi = 1 / ((sigma[i].y*sigma[i].y) + ((bo*bo)*(sigma[i].x*sigma[i].x)));
 
@@ -212,7 +212,7 @@ namespace mpl::fit {
     double error  = 0;
     energy = 0;
 
-    for(int i=0; i<points.size(); ++i) {
+    for(size_t i=0; i<points.size(); ++i) {
 
       error += (points[i].y - ((coeff[0]*points[i].x) + coeff[1])) * (points[i].y - ((coeff[0]*points[i].x) + coeff[1]));
 

@@ -157,7 +157,7 @@ namespace mpl {
     //  isToAdd
     //****************************************************************************/
     // [USO] MPL: graph.hpp | COBBS: main.cpp | LIBS: graph.hpp(2)
-    virtual inline bool isToAdd(const std::vector<int> & track) { return true; }
+    virtual inline bool isToAdd(const std::vector<int> & /*track*/) { return true; }
     
   private:
       

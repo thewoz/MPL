@@ -190,11 +190,12 @@ static void test_math() {
   std::sort(sol.begin(), sol.end());
   CHECK(sol.size() == 2 && near(sol[0], 1.0, 1e-6) && near(sol[1], 2.0, 1e-6));
   // solveCubic con una radice nulla: x^3 - x = x(x-1)(x+1)
-  // NOTA: solveCubic usa l'ordine DISCENDENTE (convenzione cv::solveCubic),
-  // al contrario di polySolve che usa l'ordine ASCENDENTE (cv::solvePoly)
+  // ordine ASCENDENTE, coerente con polySolve: c0 + c1 x + c2 x^2 + c3 x^3
   std::vector<double> sol3;
-  mpl::math::solveCubic({1, 0, -1, 0}, sol3);
+  mpl::math::solveCubic({0, -1, 0, 1}, sol3);
   CHECK(sol3.size() == 3);   // include la radice 0 (prima veniva scartata)
+  std::sort(sol3.begin(), sol3.end());
+  CHECK(near(sol3[0], -1.0, 1e-6) && near(sol3[1], 0.0, 1e-6) && near(sol3[2], 1.0, 1e-6));
   // eigen su matrice PSD diag(1,4): autovalori |.| crescenti 1,4
   mpl::Mat A(2,2); A(0,0) = 4; A(1,1) = 1;
   mpl::Vec ev; mpl::Mat evec;
@@ -506,6 +507,104 @@ static void test_camera() {
 }
 
 //############################################################################
+// copertura estesa (esercita piu' codice, anche sotto sanitizer)
+//############################################################################
+
+static void test_extra_math() {
+  // svd: A = diag(2,3) -> valori singolari 3,2 e ricomposizione
+  cv::Mat A = (cv::Mat_<double>(2,2) << 2,0, 0,3);
+  cv::Mat W, U, V;
+  mpl::math::svd(A, W, U, V, cv::SVD::FULL_UV);
+  CHECK(near(W.at<double>(0), 3.0, 1e-9) && near(W.at<double>(1), 2.0, 1e-9));
+  cv::Mat D = cv::Mat::zeros(2,2,CV_64F); D.at<double>(0,0)=W.at<double>(0); D.at<double>(1,1)=W.at<double>(1);
+  CHECK(cv::norm(U * D * V - A) < 1e-9);
+  // multivariate_normal_pdf: covarianza identita' (CV_32F), pdf(mean,mean)=1/(2pi)
+  cv::Mat cov = cv::Mat::eye(2,2,CV_32F);
+  double pdf = mpl::statistic::multivariate_normal_pdf(cv::Point2d(1,1), cv::Point2d(1,1), cov);
+  CHECK(near(pdf, 1.0/(2*M_PI), 1e-6));
+  // histoInt_t: 6 valori, 3 bin
+  mpl::statistic::histoInt_t h;
+  for(int v : {1,2,3,4,5,6}) h.add(v);
+  h.binning(3, 1);
+  CHECK(h.histo.size() == 3);
+}
+
+static void test_extra_distance() {
+  // fromPlane: punto (0,0,2) omogeneo, piano z=0 (coeff 0,0,1,0) -> distanza 2
+  mpl::vision::point4d_t p{0,0,2,1};
+  double coeff[4] = {0,0,1,0};
+  CHECK(near(mpl::distance::fromPlane<mpl::vision::point4d_t,double>(p, coeff), 2.0));
+  // distanceMin del set {(0,0),(3,0),(3,4)} -> 3
+  std::vector<cv::Point2d> s = { {0,0}, {3,0}, {3,4} };
+  CHECK(near(mpl::distance::distanceMin(s), 3.0));
+  // medianFirstNNDistance: punti a distanza 1 su una riga -> mediana NN = 1
+  std::vector<cv::Point2d> row = { {0,0},{1,0},{2,0},{3,0} };
+  CHECK(near(mpl::distance::medianFirstNNDistance(row), 1.0));
+}
+
+static void test_extra_geometry() {
+  // dotAngle: ortogonali -> ~0, paralleli -> 1
+  CHECK(std::abs(mpl::geometry::dotAngle(cv::Point3f(1,0,0), cv::Point3f(0,1,0))) < 1e-6);
+  CHECK(near(mpl::geometry::dotAngle(cv::Point3f(2,0,0), cv::Point3f(3,0,0)), 1.0, 1e-6));
+  // getTranslationFromSphericalAngle(d=1, delta=0, eps=0) -> (1,0,0)
+  cv::Mat T = mpl::geometry::getTranslationFromSphericalAngle(1.0, 0.0, 0.0);
+  CHECK(near(T.at<double>(0),1.0,1e-9) && near(T.at<double>(1),0.0,1e-9) && near(T.at<double>(2),0.0,1e-9));
+  // getAxes: rotazione attorno a z -> asse ~ (0,0,1)
+  cv::Mat Rz = mpl::geometry::computeRotationalMatrixInZ(0.5);
+  cv::Mat axes;
+  mpl::geometry::getAxes(Rz, axes);
+  CHECK(near(std::abs(axes.at<double>(2)), 1.0, 1e-6));
+  // applyRTS3D: traslazione pura (R=I, T=(1,2,3), S=1) su un punto
+  std::vector<cv::Point3d> pts = { {0,0,0} };
+  cv::Mat R = cv::Mat::eye(3,3,CV_64F), Tt = (cv::Mat_<double>(3,1) << 1,2,3);
+  mpl::geometry::applyRTS3D(pts, cv::Point3d(0,0,0), R, Tt, 1.0);
+  CHECK(near(pts[0].x,1) && near(pts[0].y,2) && near(pts[0].z,3));
+}
+
+static void test_extra_clustering() {
+  // dbscan: due gruppi separati
+  std::vector<cv::Point2d> data = { {0,0},{0.1,0},{0,0.1}, {10,10},{10.1,10},{10,10.1} };
+  std::vector<std::vector<std::size_t>> clusters;
+  auto noise = mpl::clustering::dbscan(data, 0.5, 2, clusters);
+  CHECK(clusters.size() == 2 && noise.empty());
+  // kmeans: due gruppi (Mat CV_32F, una riga per punto)
+  cv::Mat pk(6, 2, CV_32F);
+  float vals[6][2] = {{0,0},{0.1f,0},{0,0.1f},{10,10},{10.1f,10},{10,10.1f}};
+  for(int i=0;i<6;i++){ pk.at<float>(i,0)=vals[i][0]; pk.at<float>(i,1)=vals[i][1]; }
+  std::vector<std::vector<std::size_t>> ck;
+  mpl::clustering::kmeans(pk, 2, ck);
+  CHECK(ck.size() == 2 && (ck[0].size()+ck[1].size()) == 6);
+}
+
+static void test_extra_io() {
+  CHECK(mpl::io::subdirName("/a/b/c/file.txt") == "c");
+  // ls e subdir su una tmpdir popolata
+  std::string sub = tmpPath("sd");
+  mpl::io::dirmk(sub);
+  FILE * f = mpl::io::open(sub + "/a.dat", "w"); fprintf(f, "x"); mpl::io::close(f);
+  std::vector<std::string> files;
+  mpl::io::ls(sub, files, "dat");
+  CHECK(files.size() == 1);
+  std::vector<std::string> dirs;
+  mpl::io::subdir(g_tmpDir, dirs);
+  CHECK(std::find(dirs.begin(), dirs.end(), "sd") != dirs.end());
+}
+
+static void test_extra_vision() {
+  // alignment: 3 punti collineari -> ~0
+  CHECK(mpl::vision::alignment(cv::Point2d(0,0), cv::Point2d(1,1), cv::Point2d(2,2)) < 1e-9);
+  CHECK(mpl::vision::alignment(cv::Point2d(0,0), cv::Point2d(1,0), cv::Point2d(0,1)) > 0.1);
+  // isOnConic: 6 punti sul cerchio unitario -> valore singolare minimo ~0
+  std::vector<cv::Point2d> conic;
+  for(int i=0;i<6;i++){ double a = 2*CV_PI*i/6; conic.emplace_back(std::cos(a), std::sin(a)); }
+  CHECK(mpl::vision::isOnConic(conic) < 1e-6);
+  // pseudoInverse: M (2x3) rango pieno -> M * pinv(M) = I(2x2)
+  cv::Mat M = (cv::Mat_<double>(2,3) << 1,0,1, 0,1,1);
+  cv::Mat pinv = mpl::vision::pseudoInverse(M);
+  CHECK(cv::norm(M * pinv - cv::Mat::eye(2,2,CV_64F)) < 1e-9);
+}
+
+//############################################################################
 // main
 //############################################################################
 
@@ -555,6 +654,14 @@ int main() {
   test_normalization();
   test_utils();
   test_camera();
+
+  // copertura estesa
+  test_extra_math();
+  test_extra_distance();
+  test_extra_geometry();
+  test_extra_clustering();
+  test_extra_io();
+  test_extra_vision();
 
   std::string rm = "rm -rf " + g_tmpDir;
   if(system(rm.c_str()) != 0) fprintf(stderr, "warning: could not remove %s\n", g_tmpDir.c_str());

@@ -124,19 +124,6 @@ namespace mpl::io {
        
     }
     
-    //****************************************************************************/
-    // skipWhite
-    //****************************************************************************/
-    // [USO] MPL: stdio.hpp
-    inline const char * skipWhite(const std::string & line){
-      
-      for(size_t i=0; i<line.length(); ++i)
-        if(!isspace(line[i])) return &line[i];
-      
-      return &line[line.length()-1];
-      
-    }
-    
   } // end namespace util
   
 
@@ -177,17 +164,13 @@ namespace mpl::io {
   // isToSkip
   //****************************************************************************/
   // [USO] MPL: loader.hpp(3) | COBBS: cells4xLineage.cpp(4), cells.cpp(3), zero.cpp, zStat.cpp, main.cpp | LIBS: cells.hpp(10), points2d.hpp  [conteggio cumulativo degli overload]
+  inline bool isToSkip(const char * line);   // definito sotto
+
   inline bool isToSkip(const std::string & line){
 
-    const std::string & ptr = util::skipWhite(line);
-
-    if(ptr.length() == 1 && std::isspace(line[0])) return true;
-
-    if(ptr.length() < 1) return true;
-
-    if(ptr[0] == '#') return true;
-
-    return false;
+    // delega all'overload C-string (pulito, senza allocazioni ne' underflow
+    // su stringa vuota): salta spazi iniziali, poi riga vuota/commento
+    return isToSkip(line.c_str());
 
   }
 
@@ -353,7 +336,7 @@ namespace mpl::io {
   // openTempFile
   //*****************************************************************************/
   // [USO] MPL: stdio.hpp(3) | COBBS: cayley.cpp  [conteggio cumulativo degli overload]
-  inline FILE * openTempFile(std::string & outPath, const char * mode) {
+  inline FILE * openTempFile(std::string & outPath, const char * /*mode*/) {
     
     char path[] = "/tmp/tmpfileXXXXXX";
       

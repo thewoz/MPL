@@ -45,6 +45,8 @@ builds and runs the regression smoke-test suite against the working-tree
 headers (no install needed). See [tests/README.md](tests/README.md) for the
 per-function coverage map.
 
+Open work and known limitations are tracked in [TODO.md](TODO.md).
+
 ## Files structure
 
 Headers are grouped by theme under `include/`. Every header lives in the
@@ -86,11 +88,6 @@ include/
 
 ###### math/
 * `math/math.hpp` - `mpl::math`: `combinations()`, `polySolve()`, `solveCubic()`, `svd()`, `eigen()`
-  * ⚠ **known issue**: `eigen()` is SVD-based — it returns the **absolute values** of the
-    eigenvalues (sorted ascending) and checks only that the matrix is square. It is correct
-    **only for symmetric positive semi-definite matrices** (e.g. covariance, AᵀA); for symmetric
-    matrices with negative eigenvalues the sign is silently lost. Use `cv::eigen()` if you need
-    signed eigenvalues.
 * `math/matrix.hpp` - `mpl::Mat`/`Vec`/`Mat3`/`Mat4` wrappers over OpenCV `cv::Mat` with direct element access
 * `math/stat.hpp` - `mpl::statistic`: `avg()`, `median()`, running statistics (`stat_t`), Gaussian PDFs
 * `math/histogram.hpp` - histograms (`mpl::statistic::histoInt_t`, `histo_t`)
@@ -110,7 +107,6 @@ include/
 * `math/multifit.hpp` - non-linear least squares (`mpl::multifit`, OpenCV backend)
 * `math/clustering.hpp` - `connectedComponents`, `kmeans`, `gmm`, `dbscan`, ... (`mpl::clustering`)
 * `math/cplex.hpp` - CPLEX wrapper (`mpl::cplex`)
-  * TODO: drop CPLEX in favor of GUROBI
 
 ###### vision/
 * `vision/camera.hpp`, `vision/cameraSystem.hpp` - camera model and multi-camera systems

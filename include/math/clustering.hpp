@@ -92,7 +92,7 @@ namespace mpl::clustering {
           
         }
         
-        if(tmpCluster.size() >= minClusterSize)
+        if((int)tmpCluster.size() >= minClusterSize)
           clusters.push_back(tmpCluster);
         
       }

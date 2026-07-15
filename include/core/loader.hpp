@@ -418,7 +418,7 @@ namespace mpl {
     // loader
     //****************************************************************************/
     // [USO] MPL: loader.hpp, testVision.cpp, tests.cpp, loader.cpp | COBBS: CheckDynamicLinks.cpp(2), From3DTrajectoriesToPointsAndLinks.cpp, CheckStaticLinks.cpp, calibration.cpp | LIBS: inparams.hpp, landmark.hpp, rotary.hpp, pijk.hpp  [nome comune: possibili falsi positivi]
-    virtual void filler(const loader::data & arguments) { };
+    virtual void filler(const loader::data & /*arguments*/) { };
     
   }; // class load
   

@@ -113,8 +113,7 @@ Tutto ciò che è incluso da `<mpl/mpl.hpp>` viene comunque **compilato** dal
 test, quindi errori di sintassi/istanziazione dei template vengono comunque
 intercettati anche per le funzioni non coperte da un `CHECK` numerico.
 
-## Trap noti (non bug, ma attenzione)
+## Note
 
-- `math::solveCubic` usa i coefficienti in ordine **discendente**
-  (convenzione `cv::solveCubic`), mentre `math::polySolve`/`polySolveAll` li
-  usano in ordine **ascendente** (convenzione `cv::solvePoly`).
+- `math::solveCubic`, `math::polySolve` e `math::polySolveAll` usano tutte i
+  coefficienti in ordine **ascendente** (`c0 + c1 x + c2 x^2 + ...`).

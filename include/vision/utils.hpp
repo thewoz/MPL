@@ -601,7 +601,7 @@ namespace mpl::vision {
     
     mpl::Mat A((int)points1Norm.size(), 9);
     
-    for(int i=0; i<points1Norm.size(); ++i) {
+    for(size_t i=0; i<points1Norm.size(); ++i) {
       
       A(i,0) = points1Norm[i].x * points2Norm[i].x;
       A(i,1) = points1Norm[i].y * points2Norm[i].x;
