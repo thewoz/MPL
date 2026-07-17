@@ -51,10 +51,10 @@ namespace mpl::fit {
       for(size_t i=0; i<points.size(); ++i) {
         double x = points[i].x - offset.x;
         double y = points[i].y - offset.y;
-        A.at<double>(i, 0) = x * x;
-        A.at<double>(i, 1) = x;
-        A.at<double>(i, 2) = 1;
-        B.at<double>(i, 0) = y;
+        A.at<double>((int)i, 0) = x * x;
+        A.at<double>((int)i, 1) = x;
+        A.at<double>((int)i, 2) = 1;
+        B.at<double>((int)i, 0) = y;
       }
 
       // Solve the system A * coeffs = B
@@ -168,6 +168,16 @@ namespace mpl::fit {
   // [USO] COBBS: syntZStat.cpp(3), zStat.cpp(2)
   inline double orear(const std::vector<cv::Point2d> & points, const std::vector<cv::Point2d> & sigma, cv::Vec2d & coeff, double & energy, int maxIteration = 10) {
 
+    if(points.size() != sigma.size()){
+      fprintf(stderr, "mpl::fit::orear() error: points and sigma must have the same size\n");
+      abort();
+    }
+
+    if(points.size() < 2){
+      fprintf(stderr, "mpl::fit::orear() error: at least two points are required\n");
+      abort();
+    }
+
     // Forse gli si puo dare una pulita
     double oldA = coeff[1];
     double oldB = coeff[0];
@@ -181,7 +191,14 @@ namespace mpl::fit {
 
       for(size_t i=0; i<points.size(); ++i) {
 
-        double wi = 1 / ((sigma[i].y*sigma[i].y) + ((bo*bo)*(sigma[i].x*sigma[i].x)));
+        double den = (sigma[i].y*sigma[i].y) + ((bo*bo)*(sigma[i].x*sigma[i].x));
+
+        if(den <= 0.0){
+          fprintf(stderr, "mpl::fit::orear() error: null weight denominator (both sigmas are zero) at point %zu\n", i);
+          abort();
+        }
+
+        double wi = 1 / den;
 
         t1 += wi;
         t2 += wi * points[i].x * points[i].y;
@@ -191,7 +208,14 @@ namespace mpl::fit {
 
       }
 
-      bo = (t1 * t2 - t3 * t4) / (t1 * t5 - t3 * t3);
+      double det = t1 * t5 - t3 * t3;
+
+      if(std::abs(det) <= DBL_EPSILON * std::abs(t1 * t5) || t1 <= 0.0){
+        fprintf(stderr, "mpl::fit::orear() error: singular system (degenerate or collinear-in-x input)\n");
+        abort();
+      }
+
+      bo = (t1 * t2 - t3 * t4) / det;
       ao = (t4 - (bo * t3))  / t1;
 
       // aggiorno sempre i coefficienti (anche all'ultima iterazione utile)

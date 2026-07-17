@@ -114,8 +114,8 @@ namespace mpl {
             std::vector<std::string> tokens = mpl::parse(substr, ";");
 
             // li parserizzo
-            for(size_t i=0; i<tokens.size(); ++i)
-              parseLine(tokens[i]);
+            for(size_t t=0; t<tokens.size(); ++t)
+              parseLine(tokens[t]);
 
           }
 
@@ -322,15 +322,20 @@ namespace mpl {
     // [USO] MPL: configure.hpp(2)
     static void trimSpace(const std::string & str, size_t & start, size_t & end){
 
-      for(; end>=start; --end)
-        if(isgraph(str[end]))
-          break;
+      // restringe [start, end] (end incluso in ingresso, escluso in uscita)
+      // alla porzione senza caratteri non stampabili ai bordi; se la porzione
+      // e' tutta di spazi restituisce start == end (la vecchia versione
+      // decrementava un size_t sotto zero: wraparound e lettura fuori dalla
+      // stringa con chiavi/valori di soli spazi)
+      size_t stop = (end < str.size()) ? end + 1 : str.size();
 
-      ++end;
+      while(stop > start && !isgraph((unsigned char)str[stop-1])) --stop;
 
-      for(; start<end; ++start)
-        if(isgraph(str[start]))
-          break;
+      if(stop == start) { end = start; return; }
+
+      end = stop;
+
+      while(start < end && !isgraph((unsigned char)str[start])) ++start;
 
     }
 

@@ -105,7 +105,9 @@ namespace mpl {
     
   protected:
     
-    // vettore dei nodi
+    // vettore dei nodi - puntatori NON posseduti: la vita dei node_t
+    // e' a carico del chiamante, che deve garantirla per tutta la durata
+    // del grafo (graph_t non li dealloca)
     std::vector<graph::node_t *> nodes;
     
     std::vector<bool> isGood;

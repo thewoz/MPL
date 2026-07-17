@@ -33,10 +33,6 @@
 
 #include <algorithm>
 
-#ifndef LINE_MAX
-  #define LINE_MAX 2048
-#endif
-
 //*****************************************************************************/
 // std
 //*****************************************************************************/
@@ -146,7 +142,7 @@ namespace mpl {
     
     double magnitude = pow(10, power);
     
-    long shifted = ceil(num*magnitude);
+    long shifted = (long) ceil(num*magnitude);
     
     return shifted/magnitude;
     
@@ -284,6 +280,9 @@ namespace mpl {
   //****************************************************************************/
   // exec
   //****************************************************************************/
+  // ATTENZIONE: il comando viene passato a system() senza alcun quoting:
+  // usare SOLO con input fidato (una stringa costruita da input esterno
+  // permette command injection)
   // [USO] COBBS: main.cpp(3), cayley.cpp  [nome comune: possibili falsi positivi; conteggio cumulativo degli overload]
   inline void exec(const std::string & _command) {
 
@@ -296,6 +295,8 @@ namespace mpl {
   //****************************************************************************/
   // exec
   //****************************************************************************/
+  // ATTENZIONE: path e comando vengono passati a system() senza alcun
+  // quoting: usare SOLO con input fidato (vedi sopra)
   // [USO] COBBS: main.cpp(3), cayley.cpp  [nome comune: possibili falsi positivi; conteggio cumulativo degli overload]
   inline void exec(const std::string & path, const std::string & _command) {
 

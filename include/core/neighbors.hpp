@@ -136,15 +136,18 @@ namespace mpl::neighbors {
     //std::nth_element(distances.begin(), distances.begin()+neighborsSize, distances.end());
     std::sort(distances.begin(), distances.end());
 
-    neighbors.resize(neighborsSize);
-        
+    // non posso restituire piu' vicini dei punti disponibili
+    if(neighborsSize > points.size()) neighborsSize = points.size();
+
+    neighbors.reserve(neighborsSize);
+
     // Mi prendo i primi N vicini
-    for(size_t i=0; i<neighborsSize; ++i) {
+    for(size_t i=0; i<distances.size() && neighbors.size()<neighborsSize; ++i) {
       // Se il punto stava nell'insieme lo salto
       if(point == points[distances[i].index]) continue;
-      neighbors[i] = points[distances[i].index];
+      neighbors.push_back(points[distances[i].index]);
     }
-      
+
     return neighbors;
     
   }

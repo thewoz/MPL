@@ -17,6 +17,13 @@ fallisce in modo rumoroso su qualunque regressione.
 
 `make clean` rimuove il binario e la dir di build.
 
+I backend opzionali (curl, ssh, fits) hanno una verifica di **sola
+compilazione** separata (nessun link, nessuna esecuzione):
+
+```sh
+make check-backends
+```
+
 ### Nota sulla risoluzione degli include
 
 MPL usa include annidati `<mpl/core/...>`, `<mpl/math/...>`, `<mpl/vision/...>`
@@ -54,7 +61,7 @@ testabili in-process e non sono coperti.
 | `io::open/close/exists/isFile` | scrittura+lettura su file temporaneo |
 | `loader::load/minmax` + `getColsToRead` | conta righe/somma colonna; **B7** (spazio in coda) |
 | `configure` (getInt/Real/Bool/String/Range/List/isDefined/isEqual/haveKey/getParam/addKey) | chiave→valore noto |
-| `opt::add/set/getInt/get` | valore di default e set/get (senza `init`) |
+| `opt::add/set/getInt/get/init` | valore di default, set/get, parsing di argv sintetico |
 | `bimap` (insert/find/contains/erase/size) | inserimenti noti |
 | `range_t` (in/length) | intervallo noto |
 | `neighbors::byDistance/metric/topological` | vicini noti; **A3** (compilazione) |
@@ -65,7 +72,7 @@ testabili in-process e non sono coperti.
 |---|---|
 | `math::combinations/polySolve/solveCubic/eigen` | conteggi e radici note (eigen su PSD) |
 | `Mat/Vec/Mat3` (matrix) | accesso elementi, determinante |
-| `statistic::avg/median/stat_t/normal_pdf` | media/deviazione/PDF note |
+| `statistic::avg/median/stat_t/normal_pdf/multivariate_normal_pdf` | media/deviazione/PDF note (oracolo `1/(2π√det)`) |
 | `histo_t` (histogram) | binning noto su [0,1] |
 | `distance::distanceAvg/fromLine/minDist` | distanze note |
 | `fit::linear/parabola` | rette/parabole esatte |
@@ -73,7 +80,7 @@ testabili in-process e non sono coperti.
 | `lagrange`, `cubicspline` | interpolano x² / x³ esatti |
 | `integration::rk4` | un passo dell'oscillatore armonico vs cos |
 | `geometry`: `computeRotationalMatrix(+InX/Y/Z)`, `barycenter`, `intersection`, `isInside`, `minDistLines` | det=1/ortogonalità, incroci noti |
-| `kabsch::solve` | recupera una rotazione nota |
+| `kabsch::solve` | recupera rotazione e scala note |
 | `quaternion_t::getRotationMatrix` | quaternione identità → I |
 | `hull`, `alphaShape` | numero di vertici/contorno noto |
 | `mvee::fit` | cerchio unitario → centro 0, raggi 1 |
@@ -94,15 +101,31 @@ testabili in-process e non sono coperti.
 | `getCameraCenter`, `epipolarLine` | centro/epipolare noti |
 | `camera_t` (setFocalLength/setSensor/set{Rotation,Translation}/setProjectionMatrix) | round-trip K,R,T ↔ P |
 
+### regressioni (revisione lug 2026) e smoke migrati da src/
+| test | cosa verifica |
+|---|---|
+| `test_neighbors_topological_bounds` | FIX-001: `topological` con `neighborsSize > N` (prima leggeva OOB) e con punto appartenente all'insieme (prima lasciava slot vuoti) |
+| `test_configure_trim_regression` | FIX-009: righe di config con chiave/valore di soli spazi (prima wraparound + lettura OOB in `trimSpace`) |
+| `test_quaternion_identity` | FIX-011: il ctor di default inizializza al quaternione identità (prima membri indeterminati) |
+| `test_mvn_pdf` | FIX-003: oracolo `1/(2π√det)` al centro; covarianze CV_64F (prima lanciava) e CV_32F |
+| `test_subdirName` | FIX-024: edge case (nessuna `/`, una sola `/`, stringa vuota) |
+| `test_gnuplot_guard` | FIX-005: metodi su gnuplot non inizializzato non dereferenziano una pipe nulla |
+| `test_orear` | FIX-002: retta esatta y=2x+1 con sigma costanti → coefficienti esatti |
+| `test_kabsch_scale_smoke` | smoke da src/kabsch.cpp: recupero R e S noti su 2000 punti (seed fisso) |
+| `test_mvee_smoke` | smoke da src/mvee.cpp: ellisse 3×1 ruotata → semiassi recuperati |
+| `test_opt_init_smoke` | smoke da src/opt.cpp: `opt::init` su argv sintetico |
+| `test_gnuplot_smoke` | smoke da src/gnuplot.cpp: pipe reale verso gnuplot headless (`set term dumb`); saltato se il binario manca |
+
 ## Funzioni NON testate
 
 - **Backend opzionali** (`math/cplex.hpp`, `core/fits.hpp`, `core/ssh.hpp`,
-  `core/curl.hpp`): sono opt-in (`MPL_WITH_*`), richiedono librerie esterne
-  non installate e sono esclusi dal test.
-- **Serve I/O o processo esterno**: `gnuplot` (lancia gnuplot), `ssh_t`
-  (serve un server SSH — il fix B5 è verificato a lettura),
-  `fits::solveField` (serve astrometry.net + un FITS reale),
-  `curl::get` (serve rete — il fix B4 è verificato a lettura).
+  `core/curl.hpp`): sono opt-in (`MPL_WITH_*`) e non vengono eseguiti;
+  curl/ssh/fits hanno però la verifica di sola compilazione
+  `make check-backends` (cplex si compila con CPLEX Studio installato).
+- **Serve I/O o processo esterno**: `gnuplot::save` (il resto della classe ha
+  uno smoke reale headless), `ssh_t` (serve un server SSH — il fix B5 è
+  verificato a lettura), `fits::solveField` (serve astrometry.net + un FITS
+  reale), `curl::get` (serve rete — il fix B4 è verificato a lettura).
 - **Serve struttura/derivazione**: `graph_t` (funziona solo per derivazione),
   `log` (output su stdout/file, non asseribile numericamente),
   `algorithm_t` (classe base astratta), `multifit` (richiede callback f/df).

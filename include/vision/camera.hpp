@@ -92,24 +92,24 @@ namespace mpl::vision {
       // update GL model view matrix
       float * _MM = (float *) glModelViewMatrix.data;
 
-      _MM[0]  = _R[0];   _MM[1]  = _R[3];   _MM[2]  = _R[6];   _MM[3]  = 0.0f;
-      _MM[4]  = _R[1];   _MM[5]  = _R[4];   _MM[6]  = _R[7];   _MM[7]  = 0.0f;
-      _MM[8]  = _R[2];   _MM[9]  = _R[5];   _MM[10] = _R[8];   _MM[11] = 0.0f;
-      _MM[12] = _T[0];   _MM[13] = _T[1];   _MM[14] = _T[2];   _MM[15] = 1.0f;
+      _MM[0]  = (float)_R[0];   _MM[1]  = (float)_R[3];   _MM[2]  = (float)_R[6];   _MM[3]  = 0.0f;
+      _MM[4]  = (float)_R[1];   _MM[5]  = (float)_R[4];   _MM[6]  = (float)_R[7];   _MM[7]  = 0.0f;
+      _MM[8]  = (float)_R[2];   _MM[9]  = (float)_R[5];   _MM[10] = (float)_R[8];   _MM[11] = 0.0f;
+      _MM[12] = (float)_T[0];   _MM[13] = (float)_T[1];   _MM[14] = (float)_T[2];   _MM[15] = 1.0f;
 
       // update GL projection matrix
       double width  = sensor.width  * pixelSize; // lunghezza sensore in metri
       double height = sensor.height * pixelSize; // altezza sensore in metri
 
-      float n2n  = 2.0 * nearClippingPlan;
-      float n2nf = n2n * farClippingPlan;
-      float nmf  = nearClippingPlan - farClippingPlan;
-      float npf  = nearClippingPlan + farClippingPlan;
+      float n2n  = (float)(2.0 * nearClippingPlan);
+      float n2nf = (float)(n2n * farClippingPlan);
+      float nmf  = (float)(nearClippingPlan - farClippingPlan);
+      float npf  = (float)(nearClippingPlan + farClippingPlan);
 
       float * _MP = (float *) glProjectionMatrix.data;
 
-      _MP[0]  = n2n/width;    _MP[1]  = 0.0f;           _MP[2]  = 0.0f;       _MP[3]  = 0.0f;
-      _MP[4]  = 0.0f;         _MP[5]  = n2nf/height;    _MP[6]  = 0.0f;       _MP[7]  = 0.0f;
+      _MP[0]  = (float)(n2n/width);    _MP[1]  = 0.0f;                   _MP[2]  = 0.0f;       _MP[3]  = 0.0f;
+      _MP[4]  = 0.0f;                  _MP[5]  = (float)(n2nf/height);   _MP[6]  = 0.0f;       _MP[7]  = 0.0f;
       _MP[8]  = 0.0f;         _MP[9]  = 0.0f;           _MP[10] = npf/nmf;    _MP[11] = n2nf/nmf;
       _MP[12] = 0.0f;         _MP[13] = 0.0f;           _MP[14] = -1.0f;      _MP[15] = 0.0f;
 
@@ -341,7 +341,7 @@ namespace mpl::vision {
     // [USO] MPL: camera.hpp(2)  [conteggio cumulativo degli overload]
     inline void   getPixelSize(double & pixelsize) const { pixelsize = pixelSize; }
     // [USO] MPL: camera.hpp(2)  [conteggio cumulativo degli overload]
-    inline void   getPixelSize(float  & pixelsize) const { pixelsize = pixelSize; }
+    inline void   getPixelSize(float  & pixelsize) const { pixelsize = (float)pixelSize; }
 
     // [USO] mai chiamata (MPL, COBBS, LIBS; CVL/OGL non usano MPL)  [conteggio cumulativo degli overload]
     template <typename T1, typename T2> inline void getSensor(T1 & width, T1 & height, T2 & pixelsize) const { getSensorSize(width, height); getPixelSize(pixelsize); }
@@ -409,7 +409,7 @@ namespace mpl::vision {
     // [USO] mai chiamata (MPL, COBBS, LIBS; CVL/OGL non usano MPL)  [conteggio cumulativo degli overload]
     inline void getTranslation(double & x, double & y, double & z) const { x = T[0]; y = T[1]; z = T[2]; }
     // [USO] mai chiamata (MPL, COBBS, LIBS; CVL/OGL non usano MPL)  [conteggio cumulativo degli overload]
-    inline void getTranslation(float  & x, float  & y, float  & z) const { x = T[0]; y = T[1]; z = T[2]; }
+    inline void getTranslation(float  & x, float  & y, float  & z) const { x = (float)T[0]; y = (float)T[1]; z = (float)T[2]; }
 
     // [USO] mai chiamata (MPL, COBBS, LIBS; CVL/OGL non usano MPL)  [conteggio cumulativo degli overload]
     template<typename type> inline void getTranslation(cv::Point3_<type> & arg) const { arg.x  = T[0]; arg.y  = T[1]; arg.z  = T[2]; }
@@ -452,7 +452,7 @@ namespace mpl::vision {
     // [USO] MPL: testVision.cpp, tests.cpp  [conteggio cumulativo degli overload]
     inline void getRotationAngle(double & x, double & y, double & z) const { x = R[0]; y = R[1]; z = R[2]; }
     // [USO] MPL: testVision.cpp, tests.cpp  [conteggio cumulativo degli overload]
-    inline void getRotationAngle(float  & x, float  & y, float  & z) const { x = R[0]; y = R[1]; z = R[2]; }
+    inline void getRotationAngle(float  & x, float  & y, float  & z) const { x = (float)R[0]; y = (float)R[1]; z = (float)R[2]; }
     
     // [USO] MPL: testVision.cpp, tests.cpp  [conteggio cumulativo degli overload]
     template<typename type> inline void getRotationAngle(cv::Point3_<type> & arg) const { arg.x  = R[0]; arg.y  = R[1]; arg.z  = R[2]; }
@@ -622,8 +622,8 @@ namespace mpl::vision {
           if(valueRead == 2) ((double*)K.data)[4] = value;
           if(valueRead == 3) ((double*)K.data)[5] = value;
         } else if(valueRead < 7){
-          if(valueRead == 4) sensor.width  = value;
-          if(valueRead == 5) sensor.height = value;
+          if(valueRead == 4) sensor.width  = (int)value;
+          if(valueRead == 5) sensor.height = (int)value;
           if(valueRead == 6) pixelSize     = value;
         } else distCoeffs.push_back(value);
 

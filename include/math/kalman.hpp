@@ -80,8 +80,8 @@ namespace mpl {
       
       KF.statePost = cv::Scalar::all(0);
 
-      KF.statePost.at<float>(0) = point.x;
-      KF.statePost.at<float>(1) = point.y;
+      KF.statePost.at<float>(0) = (float)point.x;
+      KF.statePost.at<float>(1) = (float)point.y;
       
     }
     
@@ -96,8 +96,8 @@ namespace mpl {
       measurement.setTo(cv::Scalar(0));
       
       // aggiorno la misura
-      measurement(0) = point.x;
-      measurement(1) = point.y;
+      measurement(0) = (float)point.x;
+      measurement(1) = (float)point.y;
       
       KF.correct(measurement);
 
@@ -130,35 +130,48 @@ namespace mpl {
       }
       
       double norm = mpl::statistic::multivariate_normal_pdf(predicted, predicted, KF.errorCovPre(cv::Rect(0,0,2,2)));
-      
-      cv::Mat cova = KF.errorCovPre(cv::Rect(0,0,2,2));
-      
+
+      cv::Mat cova;
+      KF.errorCovPre(cv::Rect(0,0,2,2)).convertTo(cova, CV_64F);
+
       double det = cv::determinant(cova);
-      
+
+      // una covarianza valida e' definita positiva: det <= 0 produrrebbe
+      // NaN silenziosi nel disegno
+      if(det <= 0.0) {
+        fprintf(stderr, "mpl::kalman_t::drawPrediction() error: covariance matrix is singular or not positive definite (det=%g)\n", det);
+        abort();
+      }
+
       double norm1 = 1.0 / (2.0 * M_PI * std::sqrt(det));
-      
+
+      // l'inversa non dipende dal pixel: la calcolo una volta sola
+      // (prima veniva ricalcolata a ogni iterazione dei loop)
+      cv::Mat covaInv = cova.inv();
+
       // x indicizza le colonne (clamp su cols), y le righe (clamp su rows):
       // prima erano scambiati e il disegno risultava trasposto su immagini
       // non quadrate
-      int fromX = predicted.x - size;
+      int fromX = (int)(predicted.x - size);
       if(fromX < 0) fromX = 0;
 
-      int toX = predicted.x + size;
+      int toX = (int)(predicted.x + size);
       if(toX > image.cols) toX = image.cols;
 
-      int fromY = predicted.y - size;
+      int fromY = (int)(predicted.y - size);
       if(fromY < 0) fromY = 0;
 
-      int toY = predicted.y + size;
+      int toY = (int)(predicted.y + size);
       if(toY > image.rows) toY = image.rows;
 
       if(image.type() == CV_8UC3) {
         for(int y=fromY; y<toY; ++y) {
           for(int x=fromX; x<toX; ++x) {
-            cv::Mat centered = cv::Mat_<float>(cv::Point2d(x,y) - predicted);
-            double exponent = cv::Mat(-0.5 * centered.t() * cova.inv() * centered).at<float>(0);
+            cv::Mat centered = cv::Mat_<double>(cv::Point2d(x,y) - predicted);
+            double exponent = cv::Mat(-0.5 * centered.t() * covaInv * centered).at<double>(0);
             double value = norm1 * std::exp(exponent);
-            image.at<cv::Vec3b>(y,x) = cv::Vec3b(255 * (value / norm), 255 * (value / norm), 255 * (value / norm));
+            uchar level = (uchar)(255 * (value / norm));
+            image.at<cv::Vec3b>(y,x) = cv::Vec3b(level, level, level);
           }
         }
       }
@@ -166,10 +179,10 @@ namespace mpl {
       if(image.type() == CV_8UC1) {
         for(int y=fromY; y<toY; ++y) {
           for(int x=fromX; x<toX; ++x) {
-            cv::Mat centered = cv::Mat_<float>(cv::Point2d(x,y) - predicted);
-            double exponent = cv::Mat(-0.5 * centered.t() * cova.inv() * centered).at<float>(0);
+            cv::Mat centered = cv::Mat_<double>(cv::Point2d(x,y) - predicted);
+            double exponent = cv::Mat(-0.5 * centered.t() * covaInv * centered).at<double>(0);
             double value = norm1 * std::exp(exponent);
-            image.at<uchar>(y,x) = 255 * (value / norm);
+            image.at<uchar>(y,x) = (uchar)(255 * (value / norm));
           }
         }
       }

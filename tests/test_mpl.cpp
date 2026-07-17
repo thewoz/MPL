@@ -605,6 +605,165 @@ static void test_extra_vision() {
 }
 
 //############################################################################
+// regressioni (revisione lug 2026) e smoke migrati da src/
+//############################################################################
+
+static void test_neighbors_topological_bounds() {
+  // FIX-001: con neighborsSize > points.size() leggeva fuori dal vettore
+  // delle distanze; ora il numero di vicini viene limitato ai punti reali
+  std::vector<cv::Point2d> pts = { {0,0}, {1,0}, {2,0} };
+  auto nb = mpl::neighbors::topological(cv::Point2d(0.1,0), pts, 10);
+  CHECK(nb.size() == 3);
+  CHECK(near(nb[0].x, 0.0) && near(nb[1].x, 1.0) && near(nb[2].x, 2.0));
+  // punto appartenente all'insieme: escluso senza lasciare slot vuoti
+  auto nb2 = mpl::neighbors::topological(pts[0], pts, 2);
+  CHECK(nb2.size() == 2);
+  CHECK(near(nb2[0].x, 1.0) && near(nb2[1].x, 2.0));
+}
+
+static void test_configure_trim_regression() {
+  // FIX-009: trimSpace decrementava un size_t sotto zero (wraparound e
+  // lettura OOB) su chiavi/valori di soli spazi
+  std::string p = tmpPath("conf.cfg");
+  FILE * f = mpl::io::open(p, "w");
+  fprintf(f, "  K1  =  v1  \n");
+  fprintf(f, "   = x\n");
+  fprintf(f, "K2=   \n");
+  fprintf(f, "K3=v3\n");
+  mpl::io::close(f);
+  mpl::configure::init(p);
+  CHECK(mpl::configure::getString("K1") == "v1");
+  CHECK(mpl::configure::getString("K2") == "");
+  CHECK(mpl::configure::getString("K3") == "v3");
+}
+
+static void test_quaternion_identity() {
+  // FIX-011: il costruttore di default ora inizializza al quaternione
+  // identita' (prima i membri restavano indeterminati)
+  mpl::geometry::quaternion_t q;
+  CHECK(near(q.w, 1.0) && near(q.x, 0.0) && near(q.y, 0.0) && near(q.z, 0.0));
+  CHECK(!q.check());   // check() e' true se NON normalizzato
+}
+
+static void test_mvn_pdf() {
+  // FIX-003: oracolo pdf al centro = 1/(2*pi*sqrt(det)); e la funzione ora
+  // accetta covarianze CV_64F (prima lanciava una cv::Exception) e CV_32F
+  cv::Mat cov64 = (cv::Mat_<double>(2,2) << 2.0, 0.3, 0.3, 1.0);
+  double expected = 1.0 / (2.0 * M_PI * std::sqrt(cv::determinant(cov64)));
+  cv::Point2d mu(1.0, -2.0);
+  CHECK(near(mpl::statistic::multivariate_normal_pdf(mu, mu, cov64), expected, 1e-12));
+  cv::Mat cov32; cov64.convertTo(cov32, CV_32F);
+  CHECK(near(mpl::statistic::multivariate_normal_pdf(mu, mu, cov32), expected, 1e-6));
+  CHECK(mpl::statistic::multivariate_normal_pdf(cv::Point2d(2.0,-2.0), mu, cov64) < expected);
+}
+
+static void test_subdirName() {
+  // FIX-024: semantica esplicita sugli edge case
+  CHECK(mpl::io::subdirName("/a/b/c.txt") == "b");
+  CHECK(mpl::io::subdirName("a/b/c") == "b");
+  CHECK(mpl::io::subdirName("file.txt") == "");
+  CHECK(mpl::io::subdirName("/file.txt") == "");
+  CHECK(mpl::io::subdirName("") == "");
+}
+
+static void test_gnuplot_guard() {
+  // FIX-005: i metodi su un gnuplot non inizializzato non devono
+  // dereferenziare una pipe nulla (arrivare in fondo e' il test)
+  mpl::gnuplot g;
+  g.setTitle("titolo");
+  g.setGrid();
+  g.add(1.0, 2.0);
+  g.open();
+  g.close();
+  g.save(tmpPath("mai_scritto.png"));
+  CHECK(true);
+}
+
+static void test_orear() {
+  // FIX-002: caso valido con oracolo; retta esatta y = 2x + 1 con sigma
+  // costanti -> il fit pesato la recupera esattamente
+  std::vector<cv::Point2d> pts, sg;
+  for(int i=0; i<10; ++i){
+    pts.push_back(cv::Point2d(i, 2.0*i + 1.0));
+    sg.push_back(cv::Point2d(0.1, 0.1));
+  }
+  cv::Vec2d coeff(0.0, 0.0);
+  double energy = 0;
+  double err = mpl::fit::orear(pts, sg, coeff, energy);
+  CHECK(near(coeff[0], 2.0, 1e-9) && near(coeff[1], 1.0, 1e-9));
+  CHECK(err >= 0.0 && err < 1e-12);
+}
+
+static void test_kabsch_scale_smoke() {
+  // smoke migrato da src/kabsch.cpp (ridotto): recupero di R e S noti su
+  // una nuvola casuale con seed fisso; esercita anche la guardia FIX-004 e
+  // la gestione RAII FIX-012
+  cv::RNG rng(42);
+  const int n = 2000;
+  cv::Mat P(3, n, CV_64F), Q(3, n, CV_64F);
+  cv::Mat Rz = mpl::geometry::computeRotationalMatrixInZ(CV_PI/5);
+  const double s = 2.0;
+  cv::Vec3d t(0.5, -1.0, 3.0);
+  for(int i=0; i<n; i++){
+    cv::Mat p = (cv::Mat_<double>(3,1) << rng.uniform(-10.0,10.0), rng.uniform(-10.0,10.0), rng.uniform(-10.0,10.0));
+    cv::Mat q = s * (Rz * p);
+    for(int d=0; d<3; d++){
+      P.at<double>(d,i) = p.at<double>(d);
+      Q.at<double>(d,i) = q.at<double>(d) + t[d];
+    }
+  }
+  cv::Mat R, T;
+  double S = 0.0;
+  mpl::kabsch::solve(P, Q, R, T, &S);
+  CHECK(near(cv::determinant(R), 1.0, 1e-9));
+  CHECK(cv::norm(R - Rz) < 1e-9);
+  CHECK(near(S, s, 1e-9));
+}
+
+static void test_mvee_smoke() {
+  // smoke migrato da src/mvee.cpp (ridotto e deterministico): punti sul
+  // bordo di un'ellisse 3x1 ruotata -> il fit recupera i semiassi
+  const int n = 100;
+  const double phi = CV_PI/6;
+  cv::Mat pts(2, n, CV_64F);
+  for(int i=0; i<n; i++){
+    double a = 2*CV_PI*i/n;
+    double ex = 3.0*std::cos(a), ey = 1.0*std::sin(a);
+    pts.at<double>(0,i) = ex*std::cos(phi) - ey*std::sin(phi);
+    pts.at<double>(1,i) = ex*std::sin(phi) + ey*std::cos(phi);
+  }
+  cv::Mat center, rot, rad;
+  mpl::mvee::fit(pts, center, rot, rad);
+  CHECK(std::abs(center.at<double>(0)) < 1e-2 && std::abs(center.at<double>(1)) < 1e-2);
+  double r0 = rad.at<double>(0), r1 = rad.at<double>(1);
+  if(r0 < r1) std::swap(r0, r1);
+  CHECK(near(r0, 3.0, 5e-2) && near(r1, 1.0, 5e-2));
+}
+
+static void test_opt_init_smoke() {
+  // smoke migrato da src/opt.cpp: parsing di un argv sintetico
+  // (l'opzione "z zeta" e' stata registrata in test_opt)
+  const char * argv[] = { "test_mpl", "-z", "5" };
+  mpl::opt::init(3, argv);
+  CHECK(mpl::opt::getInt("z") == 5);
+}
+
+static void test_gnuplot_smoke() {
+  // smoke migrato da src/gnuplot.cpp: pipe reale verso gnuplot (headless
+  // con "set term dumb"); saltato se il binario non e' installato
+  if(system("which gnuplot >/dev/null 2>&1") != 0) return;
+  mpl::gnuplot g;
+  g.init(false);
+  g.sendLine("set term dumb");
+  g.sendLine("set output '/dev/null'");
+  g.setTitle("smoke");
+  std::vector<cv::Point2d> pts;
+  for(int i=0; i<32; ++i) pts.push_back(cv::Point2d(i*0.2, std::sin(i*0.2)));
+  g.plot(pts);
+  CHECK(true);
+}
+
+//############################################################################
 // main
 //############################################################################
 
@@ -662,6 +821,19 @@ int main() {
   test_extra_clustering();
   test_extra_io();
   test_extra_vision();
+
+  // regressioni (revisione lug 2026) e smoke migrati da src/
+  test_neighbors_topological_bounds();
+  test_configure_trim_regression();
+  test_quaternion_identity();
+  test_mvn_pdf();
+  test_subdirName();
+  test_gnuplot_guard();
+  test_orear();
+  test_kabsch_scale_smoke();
+  test_mvee_smoke();
+  test_opt_init_smoke();
+  test_gnuplot_smoke();
 
   std::string rm = "rm -rf " + g_tmpDir;
   if(system(rm.c_str()) != 0) fprintf(stderr, "warning: could not remove %s\n", g_tmpDir.c_str());

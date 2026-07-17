@@ -20,6 +20,9 @@
 #ifndef _H_MPL_GEOMETRY_ORIENTATION_H_
 #define _H_MPL_GEOMETRY_ORIENTATION_H_
 
+#include <cstdio>
+#include <cstdlib>
+
 #include <cmath>
 #include <limits>
 #include <vector>
@@ -72,8 +75,12 @@ namespace mpl::geometry {
       // [USO] MPL: orientation.hpp
       inline std::vector<cv::Point> extractNonZeroPixels(const cv::Mat & binaryMask) {
 
-        CV_Assert(!binaryMask.empty());
-        CV_Assert(binaryMask.type() == CV_8UC1);
+        // convenzione della libreria (stderr+abort): i CV_Assert lanciavano
+        // una cv::Exception, unico caso nella libreria
+        if(binaryMask.empty() || binaryMask.type() != CV_8UC1) {
+          fprintf(stderr, "mpl::geometry::orientation error: binary mask must be a non-empty CV_8UC1 matrix\n");
+          abort();
+        }
 
         std::vector<cv::Point> pts;
         pts.reserve((size_t)(cv::countNonZero(binaryMask)));
@@ -147,9 +154,11 @@ namespace mpl::geometry {
       //*****************************************************************************/
       // [USO] MPL: orientation.hpp(2)
       inline void computeProjectedLengthsFromMask(const cv::Mat & image, const cv::Point2d & center, const cv::Point2d & majorDir, const cv::Point2d & minorDir, double & majorLength, double & minorLength) {
-        
-        CV_Assert(!image.empty());
-        CV_Assert(image.type() == CV_8UC1);
+
+        if(image.empty() || image.type() != CV_8UC1) {
+          fprintf(stderr, "mpl::geometry::orientation error: image must be a non-empty CV_8UC1 matrix\n");
+          abort();
+        }
 
         double minMaj =  std::numeric_limits<double>::max();
         double maxMaj = -std::numeric_limits<double>::max();
@@ -248,8 +257,10 @@ namespace mpl::geometry {
 
       orientation_t r;
 
-      CV_Assert(!image.empty());
-      CV_Assert(image.type() == CV_8UC1);
+      if(image.empty() || image.type() != CV_8UC1) {
+        fprintf(stderr, "mpl::geometry::orientation::get() error: image must be a non-empty CV_8UC1 matrix\n");
+        abort();
+      }
 
       if(method == computationMethod::MOMENTS) {
 
@@ -279,8 +290,8 @@ namespace mpl::geometry {
         cv::Mat dataPts((int)(pts.size()), 2, CV_64F);
 
         for(int i = 0; i < (int)(pts.size()); ++i) {
-          dataPts.at<double>(i, 0) = (double)(pts[i].x);
-          dataPts.at<double>(i, 1) = (double)(pts[i].y);
+          dataPts.at<double>(i, 0) = (double)(pts[(size_t)i].x);
+          dataPts.at<double>(i, 1) = (double)(pts[(size_t)i].y);
         }
 
         cv::PCA pca(dataPts, cv::Mat(), cv::PCA::DATA_AS_ROW);
@@ -347,8 +358,8 @@ namespace mpl::geometry {
         cv::Mat dataPts((int)(contour.size()), 2, CV_64F);
 
         for(int i = 0; i < (int)(contour.size()); ++i) {
-          dataPts.at<double>(i, 0) = (double)(contour[i].x);
-          dataPts.at<double>(i, 1) = (double)(contour[i].y);
+          dataPts.at<double>(i, 0) = (double)(contour[(size_t)i].x);
+          dataPts.at<double>(i, 1) = (double)(contour[(size_t)i].y);
         }
 
         cv::PCA pca(dataPts, cv::Mat(), cv::PCA::DATA_AS_ROW);

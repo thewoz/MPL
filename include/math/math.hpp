@@ -60,7 +60,7 @@ namespace mpl::math {
     
     std::vector<bool> v(n, false);
     
-    std::fill(v.end() - k, v.end(), true);
+    std::fill(v.end() - (std::ptrdiff_t)k, v.end(), true);
     
     size_t counter = 0;
     
@@ -167,7 +167,7 @@ namespace mpl::math {
     int rootsNum = cv::solveCubic(desc, roots);
 
     for(int i=0; i<rootsNum && i<(int)roots.size(); i++) {
-      sol.push_back(roots[i]);
+      sol.push_back(roots[(size_t)i]);
     }
 
     return sol.size();
@@ -217,11 +217,11 @@ namespace mpl::math {
     }
 
     // Alloco lo spazio per le soluzioni
-    std::vector<std::pair<double,cv::Mat>> solution(eigenvalues.rows);
+    std::vector<std::pair<double,cv::Mat>> solution((size_t)eigenvalues.rows);
     
     // Sorto in base agli autovalori trovati
     for(int i=0; i<size; ++i) {
-      solution[i] = std::pair<double,cv::Mat>(fabs(eigenvalues(i)), eigenvectors.row(i).clone());
+      solution[(size_t)i] = std::pair<double,cv::Mat>(fabs(eigenvalues(i)), eigenvectors.row(i).clone());
     }
       
     // Ordino gli autovalori
@@ -230,8 +230,8 @@ namespace mpl::math {
 
     // Ricopio ordinando
     for(int i=0; i<size; ++i) {
-      eigenvalues(i)      = solution[i].first;
-      solution[i].second.copyTo(eigenvectors.row(i));
+      eigenvalues(i)      = solution[(size_t)i].first;
+      solution[(size_t)i].second.copyTo(eigenvectors.row(i));
     }
     
   }

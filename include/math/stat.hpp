@@ -191,13 +191,26 @@ namespace mpl::statistic {
   // [USO] MPL: kalman.hpp
   inline double multivariate_normal_pdf(const cv::Point2d & point, const cv::Point2d & mean, const cv::Mat & covariance) {
 
-    double det = cv::determinant(covariance);
+    // tutto in double qualunque sia il tipo in ingresso: la vecchia versione
+    // passava per Mat_<float> (perdita di precisione sugli input double) e
+    // lanciava una cv::Exception con covarianze CV_64F
+    cv::Mat cov64;
+    covariance.convertTo(cov64, CV_64F);
+
+    double det = cv::determinant(cov64);
+
+    // una covarianza valida e' definita positiva: det <= 0 produrrebbe
+    // NaN silenziosi (sqrt di negativo) e un'inversa priva di senso
+    if(det <= 0.0) {
+      fprintf(stderr, "mpl::statistic::multivariate_normal_pdf() error: covariance matrix is singular or not positive definite (det=%g)\n", det);
+      abort();
+    }
 
     double norm = 1.0 / (2.0 * M_PI * std::sqrt(det));
 
-    cv::Mat centered = cv::Mat_<float>(point - mean);
+    cv::Mat centered = cv::Mat_<double>(point - mean);
 
-    double exponent = cv::Mat(-0.5 * centered.t() * covariance.inv() * centered).at<float>(0);
+    double exponent = cv::Mat(-0.5 * centered.t() * cov64.inv() * centered).at<double>(0);
 
     return norm * std::exp(exponent);
 

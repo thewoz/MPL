@@ -132,11 +132,11 @@ namespace mpl::clustering {
     
     cv::kmeans(points, howMany, labels, cv::TermCriteria(cv::TermCriteria::COUNT | cv::TermCriteria::EPS, 100, 0.1), attempts, flags);
     
-    clusters.resize(howMany);
+    clusters.resize((size_t)howMany);
     
     for(int i=0; i<labels.rows; i++){
       int c = labels.at<int>(i,0);
-      clusters[c].push_back(i);
+      clusters[(size_t)c].push_back((size_t)i);
     }
 
   }
@@ -163,7 +163,7 @@ namespace mpl::clustering {
       abort();
     }
 
-    clusters.resize(howMany);
+    clusters.resize((size_t)howMany);
 
     for(int i = 0; i < points.rows; ++i) {
       
@@ -174,7 +174,7 @@ namespace mpl::clustering {
       cv::minMaxLoc(probs, nullptr, nullptr, nullptr, &maxLoc);
 
       int c = (probs.rows == 1) ? maxLoc.x : maxLoc.y;
-      clusters[c].push_back(i);
+      clusters[(size_t)c].push_back((size_t)i);
       
     }
     
@@ -207,7 +207,7 @@ namespace mpl::clustering {
       cv::Mat tmp = diff * invCovar * diff.t();
       float d2 = tmp.at<float>(0,0);
       if(d2 <= threshold)
-        cluster.push_back(i);
+        cluster.push_back((size_t)i);
     }
     
   }
@@ -237,11 +237,11 @@ namespace mpl::clustering {
     flannIndex.knnSearch(points, indices, dists, 2, cv::flann::SearchParams());
 
     // mi calcolo la media delle distanze
-    std::vector<float> nnDist(points.rows);
+    std::vector<float> nnDist((size_t)points.rows);
     double sum = 0.0;
     for(int i = 0; i < points.rows; ++i) {
       float d = dists.at<float>(i,1); // distanza al quadrato
-      nnDist[i] = d;
+      nnDist[(size_t)i] = d;
       sum += d;
     }
 
@@ -253,8 +253,8 @@ namespace mpl::clustering {
 
     // butto via i punti non buoni
     for(int i = 0; i < points.rows; ++i) {
-        if(nnDist[i] <= threshold)
-          cluster.push_back(i);
+        if(nnDist[(size_t)i] <= threshold)
+          cluster.push_back((size_t)i);
     }
     
   }
@@ -310,7 +310,7 @@ namespace mpl::clustering {
       for(std::size_t k=0; k<seeds.size(); ++k) {
         
         // assegno il seed al cluster
-        labels[seeds[k]] = clusterId;
+        labels[(size_t)seeds[k]] = clusterId;
         
         // mi segno che l'ho visitato
         state[seeds[k]] = VISITED;
@@ -331,7 +331,7 @@ namespace mpl::clustering {
               seeds.push_back(j);
             } else {
               // se è di bordo lo assegno al cluster e non all'espanzione
-              labels[j] = clusterId;
+              labels[(size_t)j] = clusterId;
             }
             
             // mi segno che l'ho visitato ovvero o è core o bordo
@@ -347,7 +347,7 @@ namespace mpl::clustering {
       
     } // for i
 
-    clusters.clear(); clusters.resize(clusterId);
+    clusters.clear(); clusters.resize((size_t)clusterId);
 
     std::vector<std::size_t> noise;
     
@@ -355,10 +355,10 @@ namespace mpl::clustering {
     for(int i=0; i<n; ++i) {
       
       // se hanno un label li metto nel cluster
-      if(labels[i] >= 0) clusters[labels[i]].push_back(i);
+      if(labels[(size_t)i] >= 0) clusters[(size_t)labels[(size_t)i]].push_back((size_t)i);
       
       // senno bek noise
-      else noise.push_back(i);
+      else noise.push_back((size_t)i);
       
     }
     

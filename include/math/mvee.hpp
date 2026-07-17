@@ -84,14 +84,16 @@ namespace mpl::mvee {
       
       cv::Mat inverse;
 
-      bool ok = cv::invert(matrix, inverse, cv::DECOMP_CHOLESKY);
-      
-      if(!ok)
-        ok = cv::invert(matrix, inverse, cv::DECOMP_LU);
+      // cv::invert() restituisce un double (determinante o, per SVD, il
+      // reciproco del condition number): 0.0 significa matrice singolare
+      bool ok = cv::invert(matrix, inverse, cv::DECOMP_CHOLESKY) != 0.0;
 
       if(!ok)
-        ok = cv::invert(matrix, inverse, cv::DECOMP_SVD);
-      
+        ok = cv::invert(matrix, inverse, cv::DECOMP_LU) != 0.0;
+
+      if(!ok)
+        ok = cv::invert(matrix, inverse, cv::DECOMP_SVD) != 0.0;
+
       if(!ok)
         { fprintf(stderr, "mpl::mvee::fit() error: failed to invert covariance matrix\n"); abort(); }
 
@@ -124,7 +126,7 @@ namespace mpl::mvee {
       cv::Mat X(dims + 1, dims + 1, CV_64F);
       cv::Mat weights(pointCount, 1, CV_64F, cv::Scalar(1.0 / pointCount));
 
-      std::vector<double> mahalanobis(pointCount, 0.0);
+      std::vector<double> mahalanobis((size_t)pointCount, 0.0);
 
       double currentError = eps * 2.0;
 
@@ -187,7 +189,7 @@ namespace mpl::mvee {
           const double * solvedRow = solved.ptr<double>(row);
 
           for(int col = 0; col < pointCount; ++col)
-            mahalanobis[col] += qRow[col] * solvedRow[col];
+            mahalanobis[(size_t)col] += qRow[col] * solvedRow[col];
 
         }
 
@@ -195,8 +197,8 @@ namespace mpl::mvee {
         int maximumIndex = 0;
 
         for(int col=0; col<pointCount; ++col) {
-          if(mahalanobis[col] > maximum) {
-            maximum = mahalanobis[col];
+          if(mahalanobis[(size_t)col] > maximum) {
+            maximum = mahalanobis[(size_t)col];
             maximumIndex = col;
           }
         }

@@ -11,7 +11,9 @@ MPL is a Multi-Purpose Standard Library based on header files written in C++
 * Optional backends: libcurl, libssh, cfitsio + Astrometry.net, IBM CPLEX
 
 On errors the library prints a message to `stderr` and calls `abort()`:
-invalid input terminates the program, by design.
+invalid input terminates the program, by design. The only exceptions are
+`mpl::opt` (command-line *usage* errors print the usage and call
+`exit(EXIT_FAILURE)`) and `mpl::ssh_t` (returns `false`).
 
 ## Usage
 
@@ -44,6 +46,14 @@ make test
 builds and runs the regression smoke-test suite against the working-tree
 headers (no install needed). See [tests/README.md](tests/README.md) for the
 per-function coverage map.
+
+```sh
+make check-backends
+```
+
+compile-checks (no link, no run) the optional backends `MPL_WITH_CURL`,
+`MPL_WITH_SSH`, `MPL_WITH_FITS` against the installed libcurl/libssh/cfitsio
+headers.
 
 Open work and known limitations are tracked in [TODO.md](TODO.md).
 

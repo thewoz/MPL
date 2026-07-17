@@ -26,6 +26,9 @@
 
 #include <cmath>
 
+#include <vector>
+#include <algorithm>
+
 #include <opencv2/opencv.hpp>
 
 //*****************************************************************************/
@@ -81,8 +84,13 @@ namespace mpl::kabsch {
     // [USO] MPL: kabsch.hpp
     inline cv::Mat _solve(int size, int dims, const double * P, const double * Q, cv::Mat & R, cv::Mat & T, double * S = NULL, double * barycenterP = NULL, double * barycenterQ = NULL, double /*EPS*/ = DBL_EPSILON) {
 
-      double * p0 = (double *) calloc((size_t)dims, sizeof(double));
-      double * q0 = (double *) calloc((size_t)dims, sizeof(double));
+      // std::vector al posto dei vecchi calloc/free: stessi valori iniziali
+      // (zero), ma niente leak se OpenCV lancia un'eccezione a meta'
+      std::vector<double> p0v((size_t)dims, 0.0);
+      std::vector<double> q0v((size_t)dims, 0.0);
+
+      double * p0 = p0v.data();
+      double * q0 = q0v.data();
 
       if(barycenterP != NULL && barycenterP[0] != DBL_MAX) {
 
@@ -172,11 +180,13 @@ namespace mpl::kabsch {
           double nom = 0.0;
           double dom = 0.0;
 
-          double * RP = (double *) calloc((size_t)size, sizeof(double));
+          std::vector<double> RPv((size_t)size, 0.0);
+
+          double * RP = RPv.data();
 
           for(int ir=0; ir<dims; ++ir) {
 
-            memset(RP, 0, (size_t)size*sizeof(double));
+            std::fill(RPv.begin(), RPv.end(), 0.0);
 
             double * rowR = R.ptr<double>(ir);
 
@@ -200,9 +210,14 @@ namespace mpl::kabsch {
 
           }
 
-          *S = nom / dom;
+          // dom == 0 solo se tutti i punti P coincidono col loro baricentro:
+          // la scala non e' definita, meglio un errore esplicito di un inf/NaN
+          if(dom <= 0.0) {
+            fprintf(stderr, "mpl::kabsch::solve() error: scale is undefined (all source points coincide)\n");
+            abort();
+          }
 
-          free(RP);
+          *S = nom / dom;
 
         } else { *S = 1.0; }
 
@@ -215,10 +230,7 @@ namespace mpl::kabsch {
       for(int i=0; i<dims; ++i){
         ((double*)ret.data)[i] = p0[i];
       }
-      
-      free(p0);
-      free(q0);
-      
+
       return ret;
       
     }
@@ -231,13 +243,24 @@ namespace mpl::kabsch {
   // [USO] MPL: multifit.hpp(6), mvee.hpp(3), kabsch.hpp(2), cplex.hpp(2), kabsch.cpp(2), +2 file | COBBS: kali.cpp(3), acaso.cpp | LIBS: trifocal.hpp  [nome comune: possibili falsi positivi]
   inline cv::Mat solve(const cv::Mat & P, const cv::Mat & Q, cv::Mat & R, cv::Mat & T, double * S = NULL, double * barycenterP = NULL, double * barycenterQ = NULL, double EPS = DBL_EPSILON) {
     
-    assert(P.type()  == CV_64FC1);
-    assert(Q.type()  == CV_64FC1);
+    // validazione sempre attiva: i vecchi assert() sparivano con -DNDEBUG
+    // lasciando passare input invalidi (i cast raw sotto assumono CV_64FC1)
+    if(P.type() != CV_64FC1 || Q.type() != CV_64FC1) {
+      fprintf(stderr, "mpl::kabsch::solve() error: P and Q must be CV_64FC1 matrices\n");
+      abort();
+    }
 
-    assert(P.size()  == Q.size());
-    assert(P.type()  == Q.type());
-    assert(P.depth() == Q.depth());
-        
+    if(P.size() != Q.size()) {
+      fprintf(stderr, "mpl::kabsch::solve() error: P and Q must have the same size\n");
+      abort();
+    }
+
+    if(!P.isContinuous() || !Q.isContinuous()) {
+      fprintf(stderr, "mpl::kabsch::solve() error: P and Q must be continuous matrices (no submatrix views)\n");
+      abort();
+    }
+
+
     return detail::_solve(P.cols, P.rows, (double*)P.data, (double*)Q.data, R, T, S, barycenterP, barycenterQ, EPS);
     
   }

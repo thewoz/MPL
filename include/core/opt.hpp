@@ -42,6 +42,11 @@ namespace mpl {
 
   //*****************************************************************************/
   // class opt
+  //
+  // Convenzione sugli errori: gli errori di programmazione (opzione definita
+  // due volte, richiesta di un'opzione inesistente, ...) chiamano abort();
+  // gli errori d'uso da riga di comando (opzione sconosciuta, argomento
+  // mancante, ...) stampano l'usage e chiamano exit(EXIT_FAILURE).
   //*****************************************************************************/
   class opt {
     
@@ -174,17 +179,17 @@ namespace mpl {
     // add
     //*****************************************************************************/
     // [USO] MPL: opt.cpp(7), opt.hpp(6), cplex.hpp(3), loader.hpp, histogram.hpp | COBBS: cells4xLineage.cpp(24), cells.cpp(21), trajectoriesCleaner.cpp(18), cells4x.cpp(18), talpa.cpp(15), +21 file | LIBS: modules.hpp(24), cells.hpp(19), param.hpp(5), rotary.hpp(4), trajectories2d.hpp(2), +7 file  [nome comune: possibili falsi positivi; conteggio cumulativo degli overload]
-    static void add(const std::string & key, const std::string & description, int haveArgument, bool isMandatory, const std::string & value = "") {
-      
-      add(key, description, "", haveArgument, isMandatory, value);
-      
+    static void add(const std::string & key, const std::string & _description, int haveArgument, bool isMandatory, const std::string & value = "") {
+
+      add(key, _description, "", haveArgument, isMandatory, value);
+
     }
     
     //*****************************************************************************/
     // add
     //*****************************************************************************/
     // [USO] MPL: opt.cpp(7), opt.hpp(6), cplex.hpp(3), loader.hpp, histogram.hpp | COBBS: cells4xLineage.cpp(24), cells.cpp(21), trajectoriesCleaner.cpp(18), cells4x.cpp(18), talpa.cpp(15), +21 file | LIBS: modules.hpp(24), cells.hpp(19), param.hpp(5), rotary.hpp(4), trajectories2d.hpp(2), +7 file  [nome comune: possibili falsi positivi; conteggio cumulativo degli overload]
-    static bool add(const std::string & key, const std::string & description, const std::string & longDescription, int haveArgument, bool isMandatory, const std::string & value = "") {
+    static bool add(const std::string & key, const std::string & _description, const std::string & longDescription, int haveArgument, bool isMandatory, const std::string & value = "") {
       
       opt::param_t opt;
       
@@ -218,7 +223,7 @@ namespace mpl {
         abort();
       }
       
-      opt.description     = description;
+      opt.description     = _description;
       opt.longDescription = longDescription;
       opt.haveArgument    = haveArgument;
       opt.isMandatory     = isMandatory;
@@ -730,8 +735,6 @@ namespace mpl {
       return true;
       
     }
-    
-    static void finalize();
     
   }; // class opt
 

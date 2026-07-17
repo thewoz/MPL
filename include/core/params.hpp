@@ -46,7 +46,15 @@ namespace mpl {
 //
 //  };
   
-  class param_base_t { };
+  // classe base dei parametri; il distruttore virtuale serve ai dynamic_cast
+  // con cui params_t verifica il tipo nei getter tipizzati
+  class param_base_t {
+
+  public:
+
+    virtual ~param_base_t() = default;
+
+  };
   
   template <class T>
   class param_t : public param_base_t {
@@ -148,6 +156,8 @@ namespace mpl {
     
   public:
     
+    // mappa NON proprietaria: i param_base_t* restano di proprieta' del
+    // chiamante, che deve garantirne la vita per tutta la durata di params_t
     std::map<std::string, param_base_t *> params;
     
     
@@ -161,56 +171,77 @@ namespace mpl {
     template <class T>
     // [USO] MPL: orientation.hpp(4), params.hpp, range.hpp, multifit.hpp | COBBS: gui.hpp(9), main.cpp(5), histo.cpp, icaro.cpp, temi.cpp, +1 file | LIBS: trajectory2d.hpp(5), candidates.hpp(2), ellipse.hpp(2), worker.hpp  [nome comune: possibili falsi positivi; conteggio cumulativo degli overload]
     T min(const std::string & key){
-      
+
       try {
-        
+
         param_base_t * param = params.at(key);
-        
-        return ((range_param_t<T> *)(param))->min();
-        
-      } catch (std::out_of_range) {
-        
-        fprintf(stderr, "mpl::params_t::get() error: parameter '%s' not found\n", key.c_str());
+
+        range_param_t<T> * typed = dynamic_cast<range_param_t<T> *>(param);
+
+        if(typed == nullptr) {
+          fprintf(stderr, "mpl::params_t::min() error: parameter '%s' is not a range parameter of the requested type\n", key.c_str());
+          abort();
+        }
+
+        return typed->min();
+
+      } catch (const std::out_of_range &) {
+
+        fprintf(stderr, "mpl::params_t::min() error: parameter '%s' not found\n", key.c_str());
         abort();
-        
+
       }
-      
+
     }
     
     template <class T>
     // [USO] MPL: orientation.hpp(12), reconstruction.hpp(9), range.hpp(3), loader.hpp(2), math.hpp(2), +4 file | COBBS: gui.hpp(21), dynamicDebug.cpp(10), main.cpp(10), cells.cpp(4), icaro.cpp(3), +5 file | LIBS: trajectory2d.hpp(5), cells.hpp, trifocal.hpp, ellipse.hpp, worker.hpp, +1 file  [nome comune: possibili falsi positivi; conteggio cumulativo degli overload]
     T max(const std::string & key){
-      
+
       try {
-        
+
         param_base_t * param = params.at(key);
-        
-        return ((range_param_t<T> *)(param))->max();
-        
-      } catch (std::out_of_range) {
-        
-        fprintf(stderr, "mpl::params_t::get() error: parameter '%s' not found\n", key.c_str());
+
+        range_param_t<T> * typed = dynamic_cast<range_param_t<T> *>(param);
+
+        if(typed == nullptr) {
+          fprintf(stderr, "mpl::params_t::max() error: parameter '%s' is not a range parameter of the requested type\n", key.c_str());
+          abort();
+        }
+
+        return typed->max();
+
+      } catch (const std::out_of_range &) {
+
+        fprintf(stderr, "mpl::params_t::max() error: parameter '%s' not found\n", key.c_str());
         abort();
-        
+
       }
-      
+
     }
     
     template <class T>
     // [USO] MPL: opt.hpp(2), params.hpp, tests.cpp  [nome comune: possibili falsi positivi; conteggio cumulativo degli overload]
     bool check(const std::string & key){
-      
+
       try {
-        
+
         param_base_t * param = params.at(key);
-        
-        return ((range_param_t<T> *)(param))->check();
-        
-      } catch (std::out_of_range) {
-        
-        fprintf(stderr, "mpl::params_t::get() error: parameter '%s' not found\n", key.c_str());
+
+        range_param_t<T> * typed = dynamic_cast<range_param_t<T> *>(param);
+
+        if(typed == nullptr) {
+          fprintf(stderr, "mpl::params_t::check() error: parameter '%s' is not a range parameter of the requested type\n", key.c_str());
+          abort();
+        }
+
+        return typed->check();
+
+      } catch (const std::out_of_range &) {
+
+        fprintf(stderr, "mpl::params_t::check() error: parameter '%s' not found\n", key.c_str());
         abort();
-        
+
       }
       
     }
@@ -218,39 +249,53 @@ namespace mpl {
     template <class T>
     // [USO] MPL: cameraSystem.hpp(12), opt.hpp(10), curl.hpp(8), params.hpp(7), opt.cpp(3), +6 file | COBBS: dynamicDebug.cpp(39), cells.cpp(36), undistort.cpp(33), main.cpp(29), cells4xLineage.cpp(24), +29 file | LIBS: points2d.hpp(38), points3d.hpp(20), track.hpp(14), handmatch.hpp(13), param.hpp(12), +10 file  [nome comune: possibili falsi positivi; conteggio cumulativo degli overload]
     T & get(const std::string & key) {
-      
+
       try {
-        
+
         param_base_t * param = params.at(key);
-        
-        return ((param_t<T> *)(param))->get();
-        
-      } catch (std::out_of_range) {
-        
+
+        param_t<T> * typed = dynamic_cast<param_t<T> *>(param);
+
+        if(typed == nullptr) {
+          fprintf(stderr, "mpl::params_t::get() error: parameter '%s' has a different type\n", key.c_str());
+          abort();
+        }
+
+        return typed->get();
+
+      } catch (const std::out_of_range &) {
+
         fprintf(stderr, "mpl::params_t::get() error: parameter '%s' not found\n", key.c_str());
         abort();
-        
+
       }
-      
+
     }
-    
+
     template <class T>
     // [USO] MPL: cameraSystem.hpp(12), opt.hpp(10), curl.hpp(8), params.hpp(7), opt.cpp(3), +6 file | COBBS: dynamicDebug.cpp(39), cells.cpp(36), undistort.cpp(33), main.cpp(29), cells4xLineage.cpp(24), +29 file | LIBS: points2d.hpp(38), points3d.hpp(20), track.hpp(14), handmatch.hpp(13), param.hpp(12), +10 file  [nome comune: possibili falsi positivi; conteggio cumulativo degli overload]
     const T & get(const std::string & key) const {
-      
+
       try {
-        
+
         param_base_t * param = params.at(key);
-        
-        return ((param_t<T> *)(param))->get();
-        
-      } catch (std::out_of_range) {
-        
+
+        const param_t<T> * typed = dynamic_cast<const param_t<T> *>(param);
+
+        if(typed == nullptr) {
+          fprintf(stderr, "mpl::params_t::get() error: parameter '%s' has a different type\n", key.c_str());
+          abort();
+        }
+
+        return typed->value;
+
+      } catch (const std::out_of_range &) {
+
         fprintf(stderr, "mpl::params_t::get() error: parameter '%s' not found\n", key.c_str());
         abort();
-        
+
       }
-      
+
     }
     
   };

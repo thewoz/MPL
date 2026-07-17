@@ -166,7 +166,7 @@ namespace mpl::distance {
 
         double dist = op(data1[i], data2[j]);
         
-        if(dist < minDist[i]) minDist[i] = dist;
+        if(dist < minDist[i]) minDist[i] = (float)dist;
 
       }
       
@@ -194,8 +194,8 @@ namespace mpl::distance {
         
         double dist = op(data[i], data[j]);
         
-        if(dist < minDist[i]) minDist[i] = dist;
-        if(dist < minDist[j]) minDist[j] = dist;
+        if(dist < minDist[i]) minDist[i] = (float)dist;
+        if(dist < minDist[j]) minDist[j] = (float)dist;
 
       }
       

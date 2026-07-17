@@ -153,7 +153,7 @@ namespace mpl {
       for(size_t i=0; i<str.length(); ++i) {
         
         if(str[i] != '=' && (str[i] != '\'' && mode <2) && str[i] != '/') {
-          splited[mode] += str[i];
+          splited[(size_t)mode] += str[i];
         } else if((str[i] == '=' && mode <2) || str[i] == '/') { ++mode; }
         
       }

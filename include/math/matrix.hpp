@@ -135,11 +135,13 @@ class Vec : public cv::Mat {
         fprintf(stderr, "mpl::Vec::operator=() error: matrix must have only one channel\n");
         abort();
       }
-    
-      // if(mat.depth() != CV_64F) {
-      //   fprintf(stderr, "Matrix must be a 64bit float one\n");
-      //   abort();
-      // }
+
+      // gli accessori di Vec usano at<double>: una matrice non CV_64F
+      // verrebbe letta reinterpretando i byte (garbage silenzioso)
+      if(mat.depth() != CV_64F) {
+        fprintf(stderr, "mpl::Vec::operator=() error: matrix must be a 64bit float (CV_64F) one\n");
+        abort();
+      }
 
       if(mat.rows != 1 && mat.cols != 1) {
         fprintf(stderr, "mpl::Vec::operator=() error: matrix must be a 1xN or Nx1 matrix\n");

@@ -33,9 +33,14 @@ namespace mpl::geometry {
     //*****************************************************************************/
     // union quaternion_t
     //*****************************************************************************/
+    // NOTA: le struct anonime nella union sono un'estensione GNU (warning
+    // -Wgnu-anonymous-struct con -Wpedantic) supportata da clang/gcc/msvc;
+    // l'aliasing tra {w,x,y,z} e {q4,q1,q2,q3} e' coperto dalla
+    // common-initial-sequence rule, quindi ben definito
     union quaternion_t {
-      
-      quaternion_t() { }
+
+      // quaternione identita' (prima i membri restavano non inizializzati)
+      quaternion_t() : data{1.0, 0.0, 0.0, 0.0} { }
       
       // NOTE: The constructor is like the glm::quat
       quaternion_t(double _q4, double _q1, double _q2, double _q3) { q4 = _q4;  q1 = _q1;  q2 = _q2; q3 = _q3; }

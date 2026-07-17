@@ -59,18 +59,34 @@ namespace mpl::io {
     // [USO] MPL: stdio.hpp
     inline void resolveBasicPath(const char * srcPath, char * dst) {
 
+      // dst deve avere capienza almeno PATH_MAX+1; un path piu' lungo non e'
+      // comunque valido sul filesystem: errore esplicito invece dell'overflow
+      // del buffer che producevano le vecchie strcpy/strcat non controllate
+      const size_t dstSize = PATH_MAX + 1;
+
       // Caso 1: path assoluto
       if(srcPath[0] == '/') {
+
+        if(strlen(srcPath) >= dstSize) {
+          fprintf(stderr, "mpl::io::expandPath() error: path too long (limit %d)\n", PATH_MAX);
+          abort();
+        }
+
         strcpy(dst, srcPath);
         return;
       }
 
       // Caso 2: home (~)
       if(srcPath[0] == '~') {
-          
+
         struct passwd * pw = getpwuid(getuid());
-          
+
         if(!pw) abort(); // caso estremamente improbabile
+
+        if(strlen(pw->pw_dir) + strlen(srcPath + 1) >= dstSize) {
+          fprintf(stderr, "mpl::io::expandPath() error: path too long (limit %d)\n", PATH_MAX);
+          abort();
+        }
 
         strcpy(dst, pw->pw_dir);
 
@@ -79,15 +95,20 @@ namespace mpl::io {
           strcat(dst, srcPath + 1); // aggiunge "/..."
 
         return;
-          
+
       }
 
       // Caso 3: path relativo
       if(getcwd(dst, PATH_MAX) == nullptr) abort();
 
+      if(strlen(dst) + 1 + strlen(srcPath) >= dstSize) {
+        fprintf(stderr, "mpl::io::expandPath() error: path too long (limit %d)\n", PATH_MAX);
+        abort();
+      }
+
       strcat(dst, "/");
       strcat(dst, srcPath);
-      
+
     }
   
     //*****************************************************************************/
@@ -198,10 +219,11 @@ namespace mpl::io {
   //*****************************************************************************/
   // [USO] MPL: stdio.hpp(12), configure.hpp, gnuplot.hpp, histogram.hpp | COBBS: cells4x.cpp(2), cells4xLineage.cpp(2), cayley.cpp, maat.cpp, cells.cpp | LIBS: trajectories2d.hpp(3), trajectory2d.hpp(3), io.hpp(2), inparams.hpp, points2d.hpp, +2 file  [conteggio cumulativo degli overload]
   inline void expandPath(const char * srcPath, char * destPath) {
-    
+
+    // contratto: destPath deve avere capienza almeno PATH_MAX+1
     char buff[PATH_MAX+1];
 
-    // Risolve ~, path relativi e path assoluti
+    // Risolve ~, path relativi e path assoluti (abort se oltre PATH_MAX)
     util::resolveBasicPath(srcPath, buff);
 
     // Normalizza: realpath se possibile, altrimenti manualPathFold
@@ -216,10 +238,11 @@ namespace mpl::io {
   // [USO] MPL: stdio.hpp(12), configure.hpp, gnuplot.hpp, histogram.hpp | COBBS: cells4x.cpp(2), cells4xLineage.cpp(2), cayley.cpp, maat.cpp, cells.cpp | LIBS: trajectories2d.hpp(3), trajectory2d.hpp(3), io.hpp(2), inparams.hpp, points2d.hpp, +2 file  [conteggio cumulativo degli overload]
   inline void expandPath(char * path) {
 
+    // contratto: path deve avere capienza almeno PATH_MAX+1
     char buff[PATH_MAX+1];
 
     expandPath(path, buff);
-     
+
     strcpy(path, buff);
 
   }
@@ -544,25 +567,21 @@ namespace mpl::io {
   //*****************************************************************************/
   // [USO] COBBS: talpa.cpp(7), corners.cpp(5)
   inline const std::string subdirName(const std::string & filePath) {
-    
-    if(filePath.empty() == false) {
-      
-      size_t toPos = filePath.find_last_of('/') - 1;
-      
-      if(toPos != std::string::npos) {
-        
-        size_t fromPos = filePath.find_last_of('/', toPos);
-        
-        if(fromPos != std::string::npos) {
-          return filePath.substr(fromPos + 1, toPos - fromPos);
-        }
-        
-      }
-      
-    }
-    
-    return "";
-    
+
+    // nome della directory che contiene l'ultima componente del path:
+    // "/a/b/c" -> "b"; se il path non ha almeno due '/' restituisce ""
+    size_t last = filePath.find_last_of('/');
+
+    if(last == std::string::npos || last == 0) return "";
+
+    size_t toPos = last - 1;
+
+    size_t fromPos = filePath.find_last_of('/', toPos);
+
+    if(fromPos == std::string::npos) return "";
+
+    return filePath.substr(fromPos + 1, toPos - fromPos);
+
   }
   
   //*****************************************************************************/

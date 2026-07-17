@@ -603,15 +603,15 @@ namespace mpl::vision {
     
     for(size_t i=0; i<points1Norm.size(); ++i) {
       
-      A(i,0) = points1Norm[i].x * points2Norm[i].x;
-      A(i,1) = points1Norm[i].y * points2Norm[i].x;
-      A(i,2) =                    points2Norm[i].x;
-      A(i,3) = points1Norm[i].x * points2Norm[i].y;
-      A(i,4) = points1Norm[i].y * points2Norm[i].y;
-      A(i,5) =                    points2Norm[i].y;
-      A(i,6) = points1Norm[i].x;
-      A(i,7) = points1Norm[i].y;
-      A(i,8) = 1;
+      A((int)i,0) = points1Norm[i].x * points2Norm[i].x;
+      A((int)i,1) = points1Norm[i].y * points2Norm[i].x;
+      A((int)i,2) =                    points2Norm[i].x;
+      A((int)i,3) = points1Norm[i].x * points2Norm[i].y;
+      A((int)i,4) = points1Norm[i].y * points2Norm[i].y;
+      A((int)i,5) =                    points2Norm[i].y;
+      A((int)i,6) = points1Norm[i].x;
+      A((int)i,7) = points1Norm[i].y;
+      A((int)i,8) = 1;
       
     }
     
@@ -991,8 +991,8 @@ inline double pixel2point(const cv::Point2f & pt1, const cv::Point2f & pt2) {
   // ciclo sui quattro angoli del pixel pt1
   for(int c1=0; c1<4; ++c1) {
       
-    double dist = (((pt1.x+_coords[c1].x)-(pt2.x)) * ((pt1.x+_coords[c1].x)-(pt2.x)) +
-                   ((pt1.y+_coords[c1].y)-(pt2.y)) * ((pt1.y+_coords[c1].y)-(pt2.y)));
+    double dist = (((pt1.x+_coords[(size_t)c1].x)-(pt2.x)) * ((pt1.x+_coords[(size_t)c1].x)-(pt2.x)) +
+                   ((pt1.y+_coords[(size_t)c1].y)-(pt2.y)) * ((pt1.y+_coords[(size_t)c1].y)-(pt2.y)));
       
     if(dist < minDist) minDist = dist;
               
@@ -1017,10 +1017,10 @@ inline double pixel2pixel(const cv::Point2f & pt1, const cv::Point2f & pt2) {
     // ciclo sui quattro angoli del pixel pt2
     for(int c2=0; c2<4; ++c2) {
         
-      //double dist = cv::norm((pt1+_coords[c1]) - (pt2+_coords[c2]));
+      //double dist = cv::norm((pt1+_coords[(size_t)c1]) - (pt2+_coords[(size_t)c2]));
       
-      double dist = (((pt1.x+_coords[c1].x)-(pt2.x+_coords[c2].x)) * ((pt1.x+_coords[c1].x)-(pt2.x+_coords[c2].x)) +
-                     ((pt1.y+_coords[c1].y)-(pt2.y+_coords[c2].y)) * ((pt1.y+_coords[c1].y)-(pt2.y+_coords[c2].y)));
+      double dist = (((pt1.x+_coords[(size_t)c1].x)-(pt2.x+_coords[(size_t)c2].x)) * ((pt1.x+_coords[(size_t)c1].x)-(pt2.x+_coords[(size_t)c2].x)) +
+                     ((pt1.y+_coords[(size_t)c1].y)-(pt2.y+_coords[(size_t)c2].y)) * ((pt1.y+_coords[(size_t)c1].y)-(pt2.y+_coords[(size_t)c2].y)));
       
       
       

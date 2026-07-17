@@ -66,9 +66,9 @@ namespace mpl::cplex {
         
         model        = IloModel(environment);
         
-        variables    = IloNumVarArray(environment, size, 0, 1, IloNumVar::Bool);
-        
-        coefficients = IloNumArray(environment, size);
+        variables    = IloNumVarArray(environment, (IloInt)size, 0, 1, IloNumVar::Bool);
+
+        coefficients = IloNumArray(environment, (IloInt)size);
         
         constrains   = IloRangeArray(environment);
         
@@ -95,19 +95,19 @@ namespace mpl::cplex {
       inline void addConstrain(IloExpr & expression, double value){ constrains.add(IloRange(environment, value, expression)); }
       
       // [USO] MPL: cplex.hpp(2)
-      inline void setCoefficient(std::size_t index, double value) { coefficients[index] = value; }
+      inline void setCoefficient(std::size_t index, double value) { coefficients[(IloInt)index] = value; }
       
       // [USO] mai chiamata (MPL, COBBS, LIBS; CVL/OGL non usano MPL)
       inline void setCoefficients(double value, std::size_t from = 0, std::size_t to = std::numeric_limits<std::size_t>::max()) {
         
         if(to == std::numeric_limits<std::size_t>::max()) to = size;
         
-        for(std::size_t i=from; i<to; ++i) coefficients[i] = value;
+        for(std::size_t i=from; i<to; ++i) coefficients[(IloInt)i] = value;
         
       }
       
       // [USO] MPL: cplex.hpp(3)
-      inline IloNumVar getVariable(std::size_t index) { return variables[index]; }
+      inline IloNumVar getVariable(std::size_t index) { return variables[(IloInt)index]; }
       
 //      inline void setLinearCoefs() {
 //        
@@ -144,18 +144,13 @@ namespace mpl::cplex {
     //    output_file_name:
     //          The file name output if NULL the log of cplex will be not saved
     //
-    //    time_limit:
-    //          The maximum time, in seconds, for computations before termination
-    //
-    //    relative_optimality_tolerance:
-    //          Relative optimality tolerance guarantees that a solution lies within a certain percentage of the optimal solution
-    //
-    //    absolute_optimality_tolerance:
-    //          Absolute optimality tolerance guarantees that a solution lies within a certain absolute range of the optimal solution
+    //    NOTA: time limit e tolleranze di ottimalita' non sono (volutamente)
+    //          esposti come parametri; per impostarli vedere le setParam
+    //          commentate nel corpo della funzione
     //
     //*******************************************************************************************************************************************/
     // [USO] MPL: cplex.hpp(4)
-    inline bool minimize(data_t & data, std::vector<bool> & solution, const char * output_file_name = NULL, double time_limit = 1.0e+75, double relative_optimality_tolerance = 1.0e-04, double absolute_optimality_tolerance = 1.0e-06) {
+    inline bool minimize(data_t & data, std::vector<bool> & solution, const char * output_file_name = NULL) {
       
       
       if(0) {
@@ -193,10 +188,11 @@ namespace mpl::cplex {
       // Setup clex solver
       IloCplex cplex(data.getModel());
 
-      //cplex.setParam(IloCplex::TiLim,   time_limit); // tolto da me ora
-      // cplex.setParam(IloCplex::Threads, 4);
-      //cplex.setParam(IloCplex::EpGap,   relative_optimality_tolerance); // tolto da me ora
-      //cplex.setParam(IloCplex::EpAGap,  absolute_optimality_tolerance); // tolto da me ora
+      // per impostare time limit, thread e tolleranze di ottimalita':
+      //cplex.setParam(IloCplex::TiLim,   time_limit_in_secondi);        // es. 60.0
+      //cplex.setParam(IloCplex::Threads, 4);
+      //cplex.setParam(IloCplex::EpGap,   tolleranza_relativa);          // es. 1.0e-04
+      //cplex.setParam(IloCplex::EpAGap,  tolleranza_assoluta);          // es. 1.0e-06
       
       
       std::ofstream logFile;
@@ -282,7 +278,7 @@ namespace mpl::cplex {
       solution.resize(data.getSize(), false);
       
       for(std::size_t i=0; i<data.getSize(); ++i){
-        if(values[i] > 0) solution[i] = true;
+        if(values[(IloInt)i] > 0) solution[i] = true;
       }
       
       values.end();
@@ -298,7 +294,7 @@ namespace mpl::cplex {
   // minimizeSoft
   //*****************************************************************************/
   // [USO] MPL: cplex.hpp
-  inline bool minimizeSoft(std::vector<double> & coefficient, std::vector< std::vector<std::size_t> > & constrains, std::vector<bool> & solution, const char * output_file_name = NULL, double time_limit = 1.0e+75, double relative_optimality_tolerance = 1.0e-04, double absolute_optimality_tolerance = 1.0e-06) {
+  inline bool minimizeSoft(std::vector<double> & coefficient, std::vector< std::vector<std::size_t> > & constrains, std::vector<bool> & solution, const char * output_file_name = NULL) {
     
     cplex::detail::data_t data(coefficient.size());
     
@@ -334,7 +330,7 @@ namespace mpl::cplex {
   // minimizeHard
   //*****************************************************************************/
   // [USO] COBBS: kali.cpp(2) | LIBS: candidates.hpp(2)
-  inline bool minimizeHard(std::vector<double> & coefficient, std::vector< std::vector<std::size_t> > & constrains, std::vector<bool> & solution, const char * output_file_name = NULL, double time_limit = 1.0e+75, double relative_optimality_tolerance = 1.0e-04, double absolute_optimality_tolerance = 1.0e-06) {
+  inline bool minimizeHard(std::vector<double> & coefficient, std::vector< std::vector<std::size_t> > & constrains, std::vector<bool> & solution, const char * output_file_name = NULL) {
         
     cplex::detail::data_t data(coefficient.size());
     

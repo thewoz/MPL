@@ -37,9 +37,9 @@
 
 #include <mpl/core/stdio.hpp>
 
-#ifndef LINE_MAX
-  #define LINE_MAX 2048
-#endif
+// lunghezza massima di una riga letta dal loader (macro propria: la vecchia
+// ridefinizione di LINE_MAX ombreggiava quella POSIX di <limits.h>)
+#define MPL_LINE_MAX 2048
 
 //****************************************************************************/
 // namespace mpl
@@ -221,7 +221,7 @@ namespace mpl {
       getColsToRead(columnsToRead, columns);
       
       // variabile di appoggio di lettura di una linea del file
-      char line[LINE_MAX];
+      char line[MPL_LINE_MAX];
 
       // oggetto riusato tra una riga e l'altra per evitare riallocazioni
       loader::data arguments;
@@ -229,7 +229,7 @@ namespace mpl {
 
       // ciclo su tutte le linee del file
       // [USO] COBBS: cells4xLineage.cpp(3), FromDynamicLinksLabelToDynamicLinksId.cpp, FromPijkLabelToPijkId.cpp, FromPijkToTrajectories.cpp, zero.cpp, +2 file | LIBS: cells.hpp(4), exparams.hpp, points2d.hpp  [conteggio cumulativo degli overload]
-      while(fgets(line, LINE_MAX, input)){
+      while(fgets(line, MPL_LINE_MAX, input)){
 
         // se la linea e vuota o va saltata la salto
         if(mpl::io::isToSkip(line)) continue;

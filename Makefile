@@ -34,4 +34,14 @@ test:
 clean:
 	@rm -rf $(TEST_BIN) $(TEST_INC)
 
-.PHONY: all install uninstall test clean
+# Verifica di sola compilazione dei backend opzionali (curl, ssh, fits):
+# nessun link ne' esecuzione, servono solo gli header delle librerie
+BACKEND_CFLAGS = $(shell pkg-config --cflags libcurl libssh cfitsio)
+check-backends:
+	@mkdir -p $(TEST_INC)
+	@ln -sfn $(shell pwd)/include $(TEST_INC)/$(LIBRARY_NAME)
+	@printf '#define MPL_WITH_CURL\n#define MPL_WITH_SSH\n#define MPL_WITH_FITS\n#include <mpl/mpl.hpp>\nint main(){return 0;}\n' > $(TEST_INC)/backends_tu.cpp
+	$(CXX) $(CXXFLAGS) $(OPENCV_CFLAGS) $(BACKEND_CFLAGS) -I$(TEST_INC) -fsyntax-only $(TEST_INC)/backends_tu.cpp
+	@echo "backend opzionali: OK (solo compilazione)"
+
+.PHONY: all install uninstall test clean check-backends
