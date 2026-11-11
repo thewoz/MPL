@@ -7,8 +7,10 @@ MPL is a Multi-Purpose Standard Library based on header files written in C++
 
 * C++17
 * OpenCV ≥ 4 (used by most headers)
-* POSIX system (macOS / Linux)
+* POSIX system: developed and tested on macOS; Linux is expected to work but
+  is currently untested
 * Optional backends: libcurl, libssh, cfitsio + Astrometry.net, IBM CPLEX
+* Optional at runtime: the `gnuplot` binary (only for `core/gnuplot.hpp`)
 
 On errors the library prints a message to `stderr` and calls `abort()`:
 invalid input terminates the program, by design. The only exceptions are
@@ -18,7 +20,9 @@ invalid input terminates the program, by design. The only exceptions are
 ## Usage
 
 Run `make install` once: it symlinks `include/` to `/usr/local/include/mpl`, so
-every header is reachable as `<mpl/<group>/<file>.hpp>`.
+every header is reachable as `<mpl/<group>/<file>.hpp>`. It needs write access
+to `/usr/local/include` (use `sudo` if required) and replaces any existing
+`/usr/local/include/mpl`. `make uninstall` removes the symlink.
 
 Include a single module:
 
@@ -86,7 +90,7 @@ include/
 * `core/ssh.hpp` - SSH client wrapper (`mpl::ssh_t`, libssh)
 * `core/curl.hpp` - libcurl wrapper (`mpl::curl`)
 * `core/bimap.hpp` - bidirectional map (`mpl::bimap`)
-* `core/graph.hpp` - graph data structure (`mpl::graph`)
+* `core/graph.hpp` - graph data structure (`mpl::graph_t`, nodes are `mpl::graph::node_t`)
 * `core/range.hpp` - generic range (`mpl::range_t`)
 * `core/neighbors.hpp` - nearest neighbors (`mpl::neighbors`)
 * `core/stdio.hpp` - filesystem/IO helpers (`mpl::io`)

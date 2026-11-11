@@ -111,17 +111,19 @@ namespace mpl::geometry {
   // [USO] MPL: geometry.hpp(6)
   inline cv::Mat computeRotationalMatrix(T roll, T pitch, T yaw) {
     
-    cv::Mat RX = (cv::Mat_<T>(3,3) << 1, 0, 0,
-                  0, cos(roll), -sin(roll),
-                  0, sin(roll),  cos(roll));
-    
-    cv::Mat RY = (cv::Mat_<T>(3,3) << cos(pitch),  0,  sin(pitch),
-                  0,  1,           0,
-                  -sin(pitch), 0,  cos(pitch));
-    
-    cv::Mat RZ = (cv::Mat_<T>(3,3) << cos(yaw), -sin(yaw), 0,
-                  sin(yaw),  cos(yaw), 0,
-                  0,         0, 1);
+    // costruttore con initializer_list: l'inizializzatore a virgole
+    // (Mat_ << a, b, ...) e' deprecato da OpenCV 4.15
+    cv::Mat RX = cv::Mat_<T>({3,3}, { T(1), T(0),         T(0),
+                                      T(0), T(cos(roll)), T(-sin(roll)),
+                                      T(0), T(sin(roll)), T(cos(roll)) });
+
+    cv::Mat RY = cv::Mat_<T>({3,3}, { T(cos(pitch)),  T(0), T(sin(pitch)),
+                                      T(0),           T(1), T(0),
+                                      T(-sin(pitch)), T(0), T(cos(pitch)) });
+
+    cv::Mat RZ = cv::Mat_<T>({3,3}, { T(cos(yaw)), T(-sin(yaw)), T(0),
+                                      T(sin(yaw)), T(cos(yaw)),  T(0),
+                                      T(0),        T(0),         T(1) });
     
     return RX * RY * RZ;
     
@@ -723,7 +725,7 @@ namespace mpl::geometry {
     // Caso identità o quasi-identità: asse non univoco
     // [USO] MPL: utils.hpp(8), reconstruction.hpp(5), multifit.hpp(4), neighbors.hpp(3), distance.hpp(2), +4 file | COBBS: tofu.cpp(12), cells4xLineage.cpp(9), cells4x.cpp(7), clustering.cpp(5), kali.cpp(3), +8 file | LIBS: ellipse.hpp(7), trifocal.hpp(5), handmatch.hpp(4), cells.hpp(2), candidates.hpp, +2 file
     if(cv::norm(A - cv::Mat::eye(3,3,CV_64F), cv::NORM_INF) < 1e-12) {
-      axes = (cv::Mat_<double>(3,1) << 1.0, 0.0, 0.0);
+      axes = cv::Mat_<double>({3,1}, {1.0, 0.0, 0.0});
       return;
     }
 

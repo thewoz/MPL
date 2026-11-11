@@ -121,6 +121,15 @@ namespace mpl {
     //****************************************************************************/
     // [USO] COBBS: talpa.cpp, acaso.cpp | LIBS: graph.hpp, rotary.hpp
     graph_t() : isInited(false) { }
+
+    // distruttore virtuale: la classe ha funzioni virtuali e puo' essere
+    // distrutta tramite puntatore alla base; copia e spostamento restano
+    // quelli impliciti
+    virtual ~graph_t() = default;
+    graph_t(const graph_t &) = default;
+    graph_t(graph_t &&) = default;
+    graph_t & operator=(const graph_t &) = default;
+    graph_t & operator=(graph_t &&) = default;
     
     //****************************************************************************/
     //  addNode

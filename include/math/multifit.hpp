@@ -43,6 +43,9 @@ namespace mpl::multifit {
 
         virtual size_t size() const = 0;
 
+        // interfaccia polimorfa: distruttore virtuale
+        virtual ~data_t() = default;
+
     };
 
     //****************************************************************************/

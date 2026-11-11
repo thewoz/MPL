@@ -146,6 +146,10 @@ namespace mpl {
       emit(stderr, format, ap);
       va_end(ap);
 
+      // abort() non svuota i buffer: senza questo le ultime righe scritte nei
+      // file ancora aperti (log, output) andrebbero perse
+      std::fflush(NULL);
+
       abort();
 
     }

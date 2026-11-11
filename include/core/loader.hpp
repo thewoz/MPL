@@ -181,6 +181,15 @@ namespace mpl {
     // loader
     //****************************************************************************/
     loader(){};
+
+    // distruttore virtuale: la classe ha funzioni virtuali e puo' essere
+    // distrutta tramite puntatore alla base; copia e spostamento restano
+    // quelli impliciti
+    virtual ~loader() = default;
+    loader(const loader &) = default;
+    loader(loader &&) = default;
+    loader & operator=(const loader &) = default;
+    loader & operator=(loader &&) = default;
     
     //****************************************************************************/
     // loader

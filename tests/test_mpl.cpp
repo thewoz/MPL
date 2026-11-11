@@ -318,7 +318,7 @@ static void test_kabsch() {
   cv::Mat P(3, n, CV_64F), Q(3, n, CV_64F);
   cv::Mat Rz = mpl::geometry::computeRotationalMatrixInZ(CV_PI/6);
   for(int i=0;i<n;i++){
-    cv::Mat p = (cv::Mat_<double>(3,1) << rng.uniform(-1.0,1.0), rng.uniform(-1.0,1.0), rng.uniform(-1.0,1.0));
+    cv::Mat p = cv::Mat_<double>({3,1}, {rng.uniform(-1.0,1.0), rng.uniform(-1.0,1.0), rng.uniform(-1.0,1.0)});
     cv::Mat q = Rz * p;
     for(int d=0;d<3;d++){ P.at<double>(d,i)=p.at<double>(d); Q.at<double>(d,i)=q.at<double>(d); }
   }
@@ -407,9 +407,9 @@ struct stereo_t {
 
 static stereo_t makeStereo() {
   stereo_t s;
-  s.K = (cv::Mat_<double>(3,3) << 800,0,320, 0,800,240, 0,0,1);
+  s.K = cv::Mat_<double>({3,3}, {800,0,320, 0,800,240, 0,0,1});
   cv::Mat R = mpl::geometry::computeRotationalMatrixInY(0.3);
-  cv::Mat t = (cv::Mat_<double>(3,1) << -0.8, 0.05, 0.1);
+  cv::Mat t = cv::Mat_<double>({3,1}, {-0.8, 0.05, 0.1});
   s.P1 = cv::Mat::zeros(3,4,CV_64F); s.K.copyTo(s.P1(cv::Rect(0,0,3,3)));
   s.P2 = cv::Mat(3,4,CV_64F); R.copyTo(s.P2(cv::Rect(0,0,3,3))); t.copyTo(s.P2(cv::Rect(3,0,1,3))); s.P2 = s.K * s.P2;
   cv::RNG rng(3);
@@ -426,8 +426,8 @@ static stereo_t makeStereo() {
 static double epiResidual(const cv::Mat & F, const std::vector<cv::Point2d> & x1, const std::vector<cv::Point2d> & x2) {
   double e = 0;
   for(size_t i=0;i<x1.size();++i){
-    cv::Mat a = (cv::Mat_<double>(3,1) << x1[i].x, x1[i].y, 1);
-    cv::Mat b = (cv::Mat_<double>(1,3) << x2[i].x, x2[i].y, 1);
+    cv::Mat a = cv::Mat_<double>({3,1}, {x1[i].x, x1[i].y, 1});
+    cv::Mat b = cv::Mat_<double>({1,3}, {x2[i].x, x2[i].y, 1});
     e = std::max(e, std::abs(cv::Mat(b * F * a).at<double>(0)));
   }
   return e;
@@ -450,7 +450,7 @@ static void test_reproject_reconstruct() {
 
 static void test_undistort() {
   // distorsione nulla -> undistort = identita' (a meno di errori numerici)
-  cv::Mat K = (cv::Mat_<double>(3,3) << 800,0,320, 0,800,240, 0,0,1);
+  cv::Mat K = cv::Mat_<double>({3,3}, {800,0,320, 0,800,240, 0,0,1});
   std::vector<double> dist(8, 0.0);
   std::vector<cv::Point2d> src = { {100,120}, {400,300} }, dst;
   mpl::vision::undistort(src, dst, K, dist);
@@ -512,7 +512,7 @@ static void test_camera() {
 
 static void test_extra_math() {
   // svd: A = diag(2,3) -> valori singolari 3,2 e ricomposizione
-  cv::Mat A = (cv::Mat_<double>(2,2) << 2,0, 0,3);
+  cv::Mat A = cv::Mat_<double>({2,2}, {2,0, 0,3});
   cv::Mat W, U, V;
   mpl::math::svd(A, W, U, V, cv::SVD::FULL_UV);
   CHECK(near(W.at<double>(0), 3.0, 1e-9) && near(W.at<double>(1), 2.0, 1e-9));
@@ -556,7 +556,7 @@ static void test_extra_geometry() {
   CHECK(near(std::abs(axes.at<double>(2)), 1.0, 1e-6));
   // applyRTS3D: traslazione pura (R=I, T=(1,2,3), S=1) su un punto
   std::vector<cv::Point3d> pts = { {0,0,0} };
-  cv::Mat R = cv::Mat::eye(3,3,CV_64F), Tt = (cv::Mat_<double>(3,1) << 1,2,3);
+  cv::Mat R = cv::Mat::eye(3,3,CV_64F), Tt = cv::Mat_<double>({3,1}, {1,2,3});
   mpl::geometry::applyRTS3D(pts, cv::Point3d(0,0,0), R, Tt, 1.0);
   CHECK(near(pts[0].x,1) && near(pts[0].y,2) && near(pts[0].z,3));
 }
@@ -599,7 +599,7 @@ static void test_extra_vision() {
   for(int i=0;i<6;i++){ double a = 2*CV_PI*i/6; conic.emplace_back(std::cos(a), std::sin(a)); }
   CHECK(mpl::vision::isOnConic(conic) < 1e-6);
   // pseudoInverse: M (2x3) rango pieno -> M * pinv(M) = I(2x2)
-  cv::Mat M = (cv::Mat_<double>(2,3) << 1,0,1, 0,1,1);
+  cv::Mat M = cv::Mat_<double>({2,3}, {1,0,1, 0,1,1});
   cv::Mat pinv = mpl::vision::pseudoInverse(M);
   CHECK(cv::norm(M * pinv - cv::Mat::eye(2,2,CV_64F)) < 1e-9);
 }
@@ -648,7 +648,7 @@ static void test_quaternion_identity() {
 static void test_mvn_pdf() {
   // FIX-003: oracolo pdf al centro = 1/(2*pi*sqrt(det)); e la funzione ora
   // accetta covarianze CV_64F (prima lanciava una cv::Exception) e CV_32F
-  cv::Mat cov64 = (cv::Mat_<double>(2,2) << 2.0, 0.3, 0.3, 1.0);
+  cv::Mat cov64 = cv::Mat_<double>({2,2}, {2.0, 0.3, 0.3, 1.0});
   double expected = 1.0 / (2.0 * M_PI * std::sqrt(cv::determinant(cov64)));
   cv::Point2d mu(1.0, -2.0);
   CHECK(near(mpl::statistic::multivariate_normal_pdf(mu, mu, cov64), expected, 1e-12));
@@ -705,7 +705,7 @@ static void test_kabsch_scale_smoke() {
   const double s = 2.0;
   cv::Vec3d t(0.5, -1.0, 3.0);
   for(int i=0; i<n; i++){
-    cv::Mat p = (cv::Mat_<double>(3,1) << rng.uniform(-10.0,10.0), rng.uniform(-10.0,10.0), rng.uniform(-10.0,10.0));
+    cv::Mat p = cv::Mat_<double>({3,1}, {rng.uniform(-10.0,10.0), rng.uniform(-10.0,10.0), rng.uniform(-10.0,10.0)});
     cv::Mat q = s * (Rz * p);
     for(int d=0; d<3; d++){
       P.at<double>(d,i) = p.at<double>(d);

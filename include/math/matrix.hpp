@@ -108,15 +108,15 @@ class Vec : public cv::Mat {
     Vec(const cv::Mat & mat) { *this = mat; }
 
     // [USO] MPL: matrix.hpp(9), utils.hpp(6), orientation.hpp(5), geometry.hpp(4), kabsch.cpp(3), +6 file | COBBS: main.cpp(5), acaso.cpp(4), cells.cpp(3), cells4x.cpp(2), cells4xLineage.cpp(2), +2 file | LIBS: trifocal.hpp(14), ellipse.hpp(3), param.hpp, modules.hpp  [conteggio cumulativo degli overload]
-    Vec(int size) : cv::Mat(size, 1, CV_64FC1, cv::Scalar(0)) { }
+    Vec(int length) : cv::Mat(length, 1, CV_64FC1, cv::Scalar(0)) { }
 
     //*****************************************************************************/
     // resize() -
     //*****************************************************************************/
     // [USO] MPL: matrix.hpp(4), math.hpp(4), profile.hpp(3), clustering.hpp(3), histogram.hpp(3), +12 file | COBBS: dynamicDebug.cpp(20), tofu.cpp(14), clustering.cpp(7), acaso.cpp(6), undistort.cpp(4), +14 file | LIBS: points2d.hpp(8), handmatch.hpp(6), rotary.hpp(6), trajectories2d.hpp(5), candidates.hpp(4), +7 file  [nome comune: possibili falsi positivi; conteggio cumulativo degli overload]
-    void resize(int size) {
-      if(empty()) create(cv::Size(1, size), CV_64FC1);
-      else cv::resize(*this, *this, cv::Size(1, size));
+    void resize(int length) {
+      if(empty()) create(cv::Size(1, length), CV_64FC1);
+      else cv::resize(*this, *this, cv::Size(1, length));
     }
 
     //*****************************************************************************/

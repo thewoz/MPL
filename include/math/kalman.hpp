@@ -54,7 +54,7 @@ namespace mpl {
       KF = cv::KalmanFilter(4, 2, 0);
       
       // equazione del moto
-      KF.transitionMatrix = (cv::Mat_<float>(4, 4) << 1,0,1,0,   0,1,0,1,  0,0,1,0,  0,0,0,1);;
+      KF.transitionMatrix = cv::Mat_<float>({4,4}, { 1,0,1,0,   0,1,0,1,  0,0,1,0,  0,0,0,1 });
       
       setIdentity(KF.measurementMatrix);
       

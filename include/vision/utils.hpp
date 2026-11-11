@@ -313,7 +313,7 @@ namespace mpl::vision {
     mpl::math::svd(E, W, U, V, cv::SVD::MODIFY_A | cv::SVD::FULL_UV);
     
     // based on H&Z pp. 258
-    cv::Mat Worth = (cv::Mat_<double>(3,3) << 0, -1, 0, 1, 0, 0, 0, 0, 1);
+    cv::Mat Worth = cv::Mat_<double>({3,3}, { 0, -1, 0, 1, 0, 0, 0, 0, 1 });
     
     // RT non P
     cv::Mat RT1 = mpl::vision::RTMatrixFromEssentialMatrixDecomposition(U, Worth,     V,  camDist);
@@ -325,9 +325,9 @@ namespace mpl::vision {
     cv::Mat PLeft[4]  = {Kleft*RT1, Kleft*RT2, Kleft*RT3, Kleft*RT4};
     
     // RT non P
-    cv::Mat PnormRight = (cv::Mat_<double>(3,4) << 1, 0, 0, 0,
+    cv::Mat PnormRight = cv::Mat_<double>({3,4}, { 1, 0, 0, 0,
                                                    0, 1, 0, 0,
-                                                   0, 0, 1, 0);
+                                                   0, 0, 1, 0 });
     cv::Mat PRight = Kright*PnormRight;
     
     // Determine which P for cam3 to use should have -ve depth, t_x must be -ve
@@ -561,10 +561,10 @@ namespace mpl::vision {
     cv::Mat e2 = Vt.row(2).t();
 
     // camere canoniche coerenti con F: P1 = [I|0], P2 = [ [e']x F | e' ]
-    cv::Mat ex = (cv::Mat_<double>(3,3) <<
+    cv::Mat ex = cv::Mat_<double>({3,3}, {
                     0.0,              -e2.at<double>(2),  e2.at<double>(1),
                     e2.at<double>(2),  0.0,              -e2.at<double>(0),
-                   -e2.at<double>(1),  e2.at<double>(0),  0.0);
+                   -e2.at<double>(1),  e2.at<double>(0),  0.0 });
 
     cv::Mat M = ex * fundamentalMatrix;
 
