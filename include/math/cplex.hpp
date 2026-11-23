@@ -278,7 +278,8 @@ namespace mpl::cplex {
       solution.resize(data.getSize(), false);
       
       for(std::size_t i=0; i<data.getSize(); ++i){
-        if(values[(IloInt)i] > 0) solution[i] = true;
+        // le binarie tornano come double: uno zero puo' arrivare come 1e-9
+        if(values[(IloInt)i] > 0.5) solution[i] = true;
       }
       
       values.end();
