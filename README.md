@@ -48,30 +48,17 @@ replaces any existing `/usr/local/include/mpl`.
 
 ### Dependencies
 
-| Library | Needed by |
-|:--------|:----------|
-| none | `core/` (everything but `fits`), and `angles`, `histogram`, `hull`, `lagrange`, `quaternion`, `rk4`, `point4d` |
-| [OpenCV 4](https://opencv.org) | the rest of `math/` and `vision/`, and `<mpl/mpl.hpp>` |
-| libcurl, libssh, cfitsio, IBM CPLEX, Gurobi | the optional backends, see below |
+- [OpenCV 4](https://opencv.org) — `brew install opencv` / `sudo apt install libopencv-dev`
+- libcurl, libssh, cfitsio, IBM CPLEX, Gurobi — only for the optional backends, see below
 
-OpenCV is installed with `brew install opencv` / `sudo apt install
-libopencv-dev`. To use the modules that need it, add its flags to your build:
+Add the OpenCV flags to your build:
 
 ```bash
 c++ -std=c++17 my_program.cpp -o my_program $(pkg-config --cflags --libs opencv4)
 ```
 
-Each header includes only the OpenCV module it uses (`core`, plus `imgproc`,
-`calib3d`, `ml`, `flann` or `video` where needed), not the whole
-`<opencv2/opencv.hpp>`: a program that calls other OpenCV functions, such as
-`cv::imread` or `cv::imshow`, must include OpenCV itself.
-
-A few `core/` modules have conveniences that return OpenCV types:
-`opt::getPoint/getSize/getRange`, the point getter and setter of `configure`,
-the image, point and size types of `params`, and `isInside(cv::Range, ...)`.
-They are enabled automatically when the OpenCV headers are found, and the
-modules work without them otherwise. Define `MPL_WITHOUT_OPENCV` before
-including MPL to leave them out even when OpenCV is installed.
+Most of `core/` also works without OpenCV: define `MPL_WITHOUT_OPENCV` before
+including MPL to leave OpenCV out.
 
 ### Optional backends
 
