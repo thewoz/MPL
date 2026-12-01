@@ -69,11 +69,10 @@ namespace mpl {
     // Funzione di esecuzione
     virtual void run() = 0;
     
-    // Funzione di inizializazione
+    // Funzione di inizializzazione
     virtual void init() = 0;
     
     template <class T>
-    // [USO] COBBS: gui.hpp(2)
     T & input(const std::string & key) {
       
       return inputs.get<T>(key);

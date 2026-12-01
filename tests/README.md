@@ -15,14 +15,17 @@ Il target compila `tests/test_mpl.cpp` contro gli header del **working-tree**
 stampa `file:riga` e la condizione, poi esce con codice ≠ 0: `make test`
 fallisce in modo rumoroso su qualunque regressione.
 
-`make clean` rimuove il binario e la dir di build.
+`make clean` rimuove i binari e la dir di build.
 
-I backend opzionali (curl, ssh, fits) hanno una verifica di **sola
-compilazione** separata (nessun link, nessuna esecuzione):
+Gli altri controlli:
 
-```sh
-make check-backends
-```
+| comando | cosa fa |
+|---|---|
+| `make test_asan` | la stessa suite sotto AddressSanitizer + UBSan (`detect_leaks=0`: su macOS LeakSanitizer non è supportato) |
+| `make check-backends` | **sola compilazione** (nessun link, nessuna esecuzione) dei backend opzionali curl, ssh, fits |
+| `make check-solvers` | confronto fra `math/cplex.hpp` e `math/gurobi.hpp` sugli stessi problemi (servono CPLEX e Gurobi) |
+| `make check-no-opencv` | compila ed esegue `tests/test_no_opencv.cpp` **senza** gli header di OpenCV: verifica che i moduli indipendenti (tutto `core/` tranne `fits`, più `angles`, `histogram`, `hull`, `lagrange`, `quaternion`, `rk4`, `point4d`) restino tali |
+| `make lint` | analisi statica: `cppcheck` su ogni header e `clang-tidy` (controlli in `.clang-tidy`) attraverso il programma di test, con i backend curl, ssh, fits attivi; qualunque segnalazione è un errore |
 
 ### Nota sulla risoluzione degli include
 
@@ -45,7 +48,7 @@ risultato:
 - **confronto con riferimento**: `fundamentalMatrixFromEightPoints` vs la F
   esatta ricavata dalle matrici di proiezione.
 - **invarianti/proprietà**: una matrice di rotazione ha det=1 e R·Rᵀ=I; la
-  MVEE del cerchio unitario ha centro ≈0 e raggi ≈1; una F soddisfa x2ᵀ F x1 ≈ 0.
+  MVEE di un'ellisse nota ne ritrova centro e semiassi; una F soddisfa x2ᵀ F x1 ≈ 0.
 
 Poiché MPL segnala gli errori con `fprintf(stderr) + abort()`, i **cammini di
 errore intenzionale** (input vuoti, dimensioni sbagliate, ...) non sono
@@ -53,79 +56,86 @@ testabili in-process e non sono coperti.
 
 ## Copertura per modulo
 
+C'è un test per modulo (`test_<modulo>()`), che ne prova le funzioni una per
+una. Non ci sono test legati a una singola correzione: un caso limite che in
+passato ha dato un bug sta nel test della funzione a cui appartiene.
+
 ### core
 | funzione | come è testata |
 |---|---|
-| `parse`, `itoa`, `isEqual`, `is_number`, `normalize` (stdlib) | output noto |
-| `io::basename/dirname/extension/name/isToSkip` | output noto su path fissi |
-| `io::open/close/exists/isFile` | scrittura+lettura su file temporaneo |
-| `loader::load/minmax` + `getColsToRead` | conta righe/somma colonna; **B7** (spazio in coda) |
-| `configure` (getInt/Real/Bool/String/Range/List/isDefined/isEqual/haveKey/getParam/addKey) | chiave→valore noto |
-| `opt::add/set/getInt/get/init` | valore di default, set/get, parsing di argv sintetico |
+| `parse`, `itoa`, `isEqual`, `is_number`, `normalize`, `toInt`, `toDouble` (stdlib) | output noto, stringhe che non sono numeri |
+| `intersection`, `difference`, `equal` (stdlib) | insiemi {1,2,3,4} e {3,4,5}: conteggi e contenuto |
+| `io::basename/dirname/extension/name/isToSkip/subdirName` | output noto su path fissi, compresi path senza cartella e stringa vuota |
+| `io::open/close/exists/isFile/isDirectory/dirmk/ls/subdir/remove/openTempFile` | file e cartelle temporanei; `%` nel nome di una cartella |
+| `io::expandPath` | `.` `..` e barre in più, percorso relativo, `~` |
+| `io::readLine` | righe più lunghe del blocco di lettura, ultima riga senza a capo |
+| `io::cp`, `io::areFilesEqual` | copia identica, con altro nome, sovrascrittura |
+| `loader::load/minmax` | conta righe e somma una colonna; lista di colonne con spazio in coda |
+| `configure` (getInt/Real/Bool/String/Range/List/isDefined/isEqual/haveKey/getParam/addKey/init) | chiave→valore noto; file con spazi, chiave vuota e valore vuoto |
+| `opt::add/set/getInt/get/init` | valore di default, set/get, riga di comando vuota e con argomenti, opzione di aiuto registrata da `init` |
 | `bimap` (insert/find/contains/erase/size) | inserimenti noti |
 | `range_t` (in/length) | intervallo noto |
-| `neighbors::byDistance/metric/topological` | vicini noti; **A3** (compilazione) |
-| `profile` (start/done/elapsed/memoryPeakGB) + `timer_t` | durate ≥0, memoria >0 |
+| `neighbors::byDistance/metric/topological` | vicini noti e in ordine; numero richiesto maggiore dei punti disponibili |
+| `profile` (start/done/elapsed/memoryPeakGB) + `timer_t` | solo esecuzione: durate ≥0, memoria >0 |
+| `gnuplot` | solo esecuzione: oggetto non inizializzato, poi pipe reale senza finestra (saltato se `gnuplot` manca) |
 
 ### math
 | funzione | come è testata |
 |---|---|
-| `math::combinations/polySolve/solveCubic/eigen` | conteggi e radici note (eigen su PSD) |
-| `Mat/Vec/Mat3` (matrix) | accesso elementi, determinante |
-| `statistic::avg/median/stat_t/normal_pdf/multivariate_normal_pdf` | media/deviazione/PDF note (oracolo `1/(2π√det)`) |
-| `histo_t` (histogram) | binning noto su [0,1] |
-| `distance::distanceAvg/fromLine/minDist` | distanze note |
-| `fit::linear/parabola` | rette/parabole esatte |
+| `math::combinations/polySolve/solveCubic/eigen/svd` | conteggi, radici e valori singolari noti; ricomposizione U·D·V |
+| `Mat/Vec/Mat3` (matrix) | accesso agli elementi, determinante |
+| `statistic::avg/median/stat_t/normal_pdf/multivariate_normal_pdf` | media, deviazione e PDF note (al centro `1/(2π√det)`, e a un passo dal centro), covarianza CV_64F e CV_32F |
+| `histo_t`, `histoInt_t` (histogram) | bin, estremi, conteggi e percentuali noti |
+| `distance::distanceAvg/distanceMin/fromLine/fromPlane/minDist/medianFirstNNDistance` | distanze note; per `minDist` anche la coppia di punti |
+| `fit::linear` (due forme) `/parabola/orear` | rette e parabole esatte |
 | `angles::radians/degrees` | conversioni note |
 | `lagrange`, `cubicspline` | interpolano x² / x³ esatti |
 | `integration::rk4` | un passo dell'oscillatore armonico vs cos |
-| `geometry`: `computeRotationalMatrix(+InX/Y/Z)`, `barycenter`, `intersection`, `isInside`, `minDistLines` | det=1/ortogonalità, incroci noti |
-| `kabsch::solve` | recupera rotazione e scala note |
-| `quaternion_t::getRotationMatrix` | quaternione identità → I |
-| `hull`, `alphaShape` | numero di vertici/contorno noto |
-| `mvee::fit` | cerchio unitario → centro 0, raggi 1 |
-| `clustering::connectedComponents` | due gruppi separati |
-| `orientation::get` | **B8** (rettangolo 60×10) |
-| `kalman_t::drawPrediction` | **B9** (immagine non quadrata) |
+| `geometry`: `computeRotationalMatrixInX/Y/Z` | rotazione di 90° di un asse sull'altro (verso compreso) |
+| `geometry`: `computeRotationalMatrix`, `barycenter`, `intersection`, `isInside`, `minDistLines`, `dotAngle`, `getTranslationFromSphericalAngle`, `getAxes`, `applyRTS3D` | confronto con la rotazione per asse, ortogonalità, risultati noti |
+| `kabsch::solve` | recupera rotazione, scala e traslazione note: ricostruisce Q da P |
+| `quaternion_t` | costruttore di default, `check()`, matrice dell'identità e di una rotazione di 90° attorno a z |
+| `hull` | i 4 vertici del quadrato, in ordine antiorario |
+| `alphaShape` | griglia a "L": contorno stretto (alpha piccolo) e inviluppo convesso (alpha grande) |
+| `mvee::fit` | ellisse 3×1 ruotata e spostata → centro e semiassi |
+| `clustering::connectedComponents/dbscan/kmeans` | due gruppi separati: composizione esatta dei cluster |
+| `orientation::get` | rettangolo 60×10 orizzontale e verticale, da contorno e da immagine, metodi MOMENTS e PCA: centro, assi, angolo |
+| `kalman_t::drawPrediction` | immagine non quadrata: il picco è vicino alla predizione |
 
 ### vision
 | funzione | come è testata |
 |---|---|
 | `convert::homogeneous` | 2D→3D noto |
 | `reproject` + `reconstruct` | round-trip proiezione/triangolazione |
-| `undistort` | distorsione nulla = identità |
+| `undistort` | distorsione nulla = identità; distorsione radiale applicata a mano e poi rimossa |
 | `normalization::isotropic` | distanza media = √2 |
-| `fundamentalFromProjections` | residuo epipolare ≈0 |
-| `fundamentalMatrixFromEightPoints` | **A1** (residuo ≈0) |
-| `optimalTriangulation` | **A2** (reproj tramite [I\|0] = x1) |
+| `fundamentalFromProjections`, `fundamentalMatrixFromEightPoints` | residuo epipolare ≈0 |
+| `optimalTriangulation` | la riproiezione con [I\|0] dà x1 |
 | `getCameraCenter`, `epipolarLine` | centro/epipolare noti |
+| `alignment`, `isOnConic`, `pseudoInverse` | punti allineati e non, punti su una conica e non, M·M⁺ = I |
 | `camera_t` (setFocalLength/setSensor/set{Rotation,Translation}/setProjectionMatrix) | round-trip K,R,T ↔ P |
 
-### regressioni (revisione lug 2026) e smoke migrati da src/
-| test | cosa verifica |
-|---|---|
-| `test_neighbors_topological_bounds` | FIX-001: `topological` con `neighborsSize > N` (prima leggeva OOB) e con punto appartenente all'insieme (prima lasciava slot vuoti) |
-| `test_configure_trim_regression` | FIX-009: righe di config con chiave/valore di soli spazi (prima wraparound + lettura OOB in `trimSpace`) |
-| `test_quaternion_identity` | FIX-011: il ctor di default inizializza al quaternione identità (prima membri indeterminati) |
-| `test_mvn_pdf` | FIX-003: oracolo `1/(2π√det)` al centro; covarianze CV_64F (prima lanciava) e CV_32F |
-| `test_subdirName` | FIX-024: edge case (nessuna `/`, una sola `/`, stringa vuota) |
-| `test_gnuplot_guard` | FIX-005: metodi su gnuplot non inizializzato non dereferenziano una pipe nulla |
-| `test_orear` | FIX-002: retta esatta y=2x+1 con sigma costanti → coefficienti esatti |
-| `test_kabsch_scale_smoke` | smoke da src/kabsch.cpp: recupero R e S noti su 2000 punti (seed fisso) |
-| `test_mvee_smoke` | smoke da src/mvee.cpp: ellisse 3×1 ruotata → semiassi recuperati |
-| `test_opt_init_smoke` | smoke da src/opt.cpp: `opt::init` su argv sintetico |
-| `test_gnuplot_smoke` | smoke da src/gnuplot.cpp: pipe reale verso gnuplot headless (`set term dumb`); saltato se il binario manca |
+### Quanto sono sensibili i test
+
+La suite è stata provata introducendo di proposito un errore alla volta negli
+header (verso di una rotazione, segno della traslazione di Kabsch, coefficienti
+di distorsione ignorati, criterio alpha, angolo di `orientation`, etichette di
+kmeans, bin di `histoInt_t`, `difference()`, matrice del quaternione): ognuno
+fa fallire almeno un `CHECK`.
 
 ## Funzioni NON testate
 
 - **Backend opzionali** (`math/cplex.hpp`, `core/fits.hpp`, `core/ssh.hpp`,
   `core/curl.hpp`): sono opt-in (`MPL_WITH_*`) e non vengono eseguiti;
   curl/ssh/fits hanno però la verifica di sola compilazione
-  `make check-backends` (cplex si compila con CPLEX Studio installato).
+  `make check-backends`. Fanno eccezione `math/cplex.hpp` e
+  `math/gurobi.hpp`: `make check-solvers` li esegue sugli stessi problemi
+  (copertura con ottimo unico, vincoli "soft", problema senza soluzione, file
+  di log, 50 problemi casuali) e ne confronta i risultati; servono CPLEX e
+  Gurobi installati.
 - **Serve I/O o processo esterno**: `gnuplot::save` (il resto della classe ha
-  uno smoke reale headless), `ssh_t` (serve un server SSH — il fix B5 è
-  verificato a lettura), `fits::solveField` (serve astrometry.net + un FITS
-  reale), `curl::get` (serve rete — il fix B4 è verificato a lettura).
+  uno smoke reale headless), `ssh_t` (serve un server SSH), `fits::solveField` (serve astrometry.net + un FITS
+  reale), `curl::get` (serve rete).
 - **Serve struttura/derivazione**: `graph_t` (funziona solo per derivazione),
   `log` (output su stdout/file, non asseribile numericamente),
   `algorithm_t` (classe base astratta), `multifit` (richiede callback f/df).

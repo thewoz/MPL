@@ -25,7 +25,7 @@
 
 #include <limits>
 
-#include <opencv2/core.hpp>
+#include <mpl/core/opencv.hpp>
 
 //****************************************************************************/
 // namespace mpl
@@ -33,13 +33,24 @@
 namespace mpl {
 
   //****************************************************************************/
+  //  isInside | check whether a scalar value lies within [start, end]
+  //****************************************************************************/
+  template <class T, class T1, class T2>
+  bool isInside(const T1 & start, const T2 & end, const T & value) {
+    return ((value >= start) && (value <= end));
+  }
+
+#ifdef MPL_HAS_OPENCV
+
+  //****************************************************************************/
   //  isInside | check whether a scalar value lies within a cv::Range
   //****************************************************************************/
   template <class T>
-  // [USO] LIBS: custom_math.hpp, histo2D.hpp
   bool isInside(const cv::Range & range, const T & value) {
-    return ((value >= range.start) && (value <= range.end));
+    return isInside(range.start, range.end, value);
   }
+
+#endif // MPL_HAS_OPENCV
 
 
   //****************************************************************************/
@@ -60,14 +71,11 @@ namespace mpl {
     
     range_t(T _start, T _end = std::numeric_limits<T>::max()) : start(_start), end(_end) { }
     
-    // [USO] MPL: stdio.hpp(4), opt.hpp(3), configure.hpp(2), fits.hpp | COBBS: trajectoriesDebug.cpp(12), trajectoriesCleaner.cpp(7), main.cpp | LIBS: trajectories2d.hpp(2), trajectory2d.hpp(2), param.hpp(2), track.hpp, gap.hpp, +2 file
     T length() const { return (end - start + 1); }
     
     template <class V>
-    // [USO] mai chiamata (MPL, COBBS, LIBS; CVL/OGL non usano MPL)  [nome comune: possibili falsi positivi]
     bool in(V value) const { return (value<=end && value>=start); }
     
-    // [USO] mai chiamata (MPL, COBBS, LIBS; CVL/OGL non usano MPL)
     static T inf() { return std::numeric_limits<T>::max(); }
 
   };

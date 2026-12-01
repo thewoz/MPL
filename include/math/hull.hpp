@@ -26,8 +26,6 @@
 #include <algorithm>
 #include <vector>
 
-#include <opencv2/opencv.hpp>
-
 
 
 //*****************************************************************************/
@@ -40,9 +38,9 @@ namespace mpl::geometry {
   //*****************************************************************************/
   // 2D cross product of the vectors OA and OB, i.e. (A-O) x (B-O).
   // Positive if OAB makes a counter-clockwise turn, negative for clockwise.
-  template <typename T>
-  // [USO] MPL: hull.hpp(2), utils.hpp | COBBS: talpa.cpp(2), kalman.cpp(2), idra.cpp | LIBS: trifocal.hpp(2)
-  inline double cross(const cv::Point_<T> & O, const cv::Point_<T> & A, const cv::Point_<T> & B) {
+  // P is any 2D point type with public x and y members (cv::Point_<T>, ...).
+  template <typename P>
+  inline double cross(const P & O, const P & A, const P & B) {
     return ((double)(A.x) - O.x) * ((double)(B.y) - O.y) - ((double)(A.y) - O.y) * ((double)(B.x) - O.x);
   }
 
@@ -51,19 +49,17 @@ namespace mpl::geometry {
   //*****************************************************************************/
   // Returns the convex hull vertices in counter-clockwise order (each vertex
   // appears once; the polygon is not explicitly closed).
-  template <typename T>
-  // [USO] mai chiamata (MPL, COBBS, LIBS; CVL/OGL non usano MPL)
-  std::vector<cv::Point_<T>> hull(std::vector<cv::Point_<T>> points) {
+  template <typename P>
+  std::vector<P> hull(std::vector<P> points) {
 
     size_t n = points.size();
 
     if(n <= 1) return points;
 
-    std::vector<cv::Point_<T>> H(2*n);
+    std::vector<P> H(2*n);
 
     // Sort points lexicographically (by x, then by y)
-    // [USO] MPL: stdio.hpp(2), neighbors.hpp, stat.hpp | COBBS: clustering.cpp(11), main.cpp(3), tofu.cpp(2), maat.cpp(2), cells4xLineage.cpp(2), +3 file | LIBS: handmatch.hpp, pijk.hpp, features.hpp, custom_math.hpp
-    std::sort(points.begin(), points.end(), [](const cv::Point_<T> & a, const cv::Point_<T> & b){
+    std::sort(points.begin(), points.end(), [](const P & a, const P & b){
       return a.x < b.x || (a.x == b.x && a.y < b.y);
     });
 

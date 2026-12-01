@@ -26,7 +26,7 @@
 
 #include <vector>
 
-#include <opencv2/opencv.hpp>
+#include <opencv2/core.hpp>
 
 #include <mpl/math/matrix.hpp>
 
@@ -39,7 +39,6 @@ namespace mpl::vision::normalization {
   // internalParameters()
   //*****************************************************************************/
   template <class T>
-  // [USO] mai chiamata (MPL, COBBS, LIBS; CVL/OGL non usano MPL)
   mpl::Mat3 internalParameters(std::vector<T> & points, double u0, double v0, double omega) {
 
     cv::Point2d barycenter(u0,v0);
@@ -61,11 +60,10 @@ namespace mpl::vision::normalization {
 
 
   //*****************************************************************************/
-  // isotropic - see Multiple View Geometri pp. 107
+  // isotropic - see Multiple View Geometry p. 107
   //*****************************************************************************/
   template <class T>
-  // [USO] MPL: normalization.hpp(2), utils.hpp(2) | LIBS: trifocal.hpp(6)  [conteggio cumulativo degli overload]
-  mpl::Mat3 isotropic(std::vector<T> & points, double * _a = NULL) {
+  mpl::Mat3 isotropic(std::vector<T> & points, double * _a = nullptr) {
 
     if(points.size() < 2){
       fprintf(stderr, "mpl::vision::normalization::isotropic() error: at least 2 points are required\n");
@@ -93,7 +91,7 @@ namespace mpl::vision::normalization {
     // mi calcolo il fattore di scala
     double a = sum / (points.size() * sqrt(2.0));   // Hartley-Zisserman: media su n punti
     
-    if(_a != NULL) *_a = a;
+    if(_a != nullptr) *_a = a;
 
     // Scalo tutti i punti
     for(size_t i=0; i<points.size(); ++i)
@@ -110,10 +108,9 @@ namespace mpl::vision::normalization {
 
   
   //*****************************************************************************/
-  // isotropic - see Multiple View Geometri pp. 107
+  // isotropic - see Multiple View Geometry p. 107
   //*****************************************************************************/
   template <class Tp, typename Tcp>
-  // [USO] MPL: normalization.hpp(2), utils.hpp(2) | LIBS: trifocal.hpp(6)  [conteggio cumulativo degli overload]
   mpl::Mat3 isotropic(const std::vector<Tp> & points, std::vector<cv::Point3_<Tcp>> & pointsNorm) {
 
     if(points.size() < 2){
@@ -168,7 +165,6 @@ namespace mpl::vision::normalization {
   // onBarycenter()
   //*****************************************************************************/
   template <class T>
-  // [USO] mai chiamata (MPL, COBBS, LIBS; CVL/OGL non usano MPL)
   void onBarycenter(std::vector<T> & points) {
 
     cv::Point2d barycenter(0,0);

@@ -29,7 +29,7 @@
 #include <tuple>
 #include <type_traits>
 
-#include <opencv2/opencv.hpp>
+#include <opencv2/core.hpp>
 
 #include <mpl/core/stdio.hpp>
 
@@ -40,8 +40,6 @@
 #include <mpl/vision/reprojection.hpp>
 #include <mpl/vision/reconstruction.hpp>
 #include <mpl/vision/utils.hpp>
-
-#define CAM(num) (size_t)(num-1)
 
 //*****************************************************************************/
 // namespace mpl::vision
@@ -80,13 +78,11 @@ namespace mpl::vision {
 
   public:
     
-    // [USO] mai chiamata (MPL, COBBS, LIBS; CVL/OGL non usano MPL)
     inline std::size_t cameraNumber() const { return N; }
     
     //*****************************************************************************/
     // initFundamentalMatrix
     //*****************************************************************************/
-    // [USO] MPL: cameraSystem.hpp
     void initFundamentalMatrix(){
       
       
@@ -110,7 +106,6 @@ namespace mpl::vision {
     // undistort
     //*****************************************************************************/
     template<typename T>
-    // [USO] MPL: undistort.hpp(4), cameraSystem.hpp(4) | COBBS: undistort.cpp(6), tofu.cpp(2), temi.cpp(2)  [conteggio cumulativo degli overload]
     void undistort(const T & src, T & dst, size_t camera) {
 
       if(camera >= N){
@@ -123,7 +118,6 @@ namespace mpl::vision {
     }
     
     template<typename T>
-    // [USO] MPL: undistort.hpp(4), cameraSystem.hpp(4) | COBBS: undistort.cpp(6), tofu.cpp(2), temi.cpp(2)  [conteggio cumulativo degli overload]
     void undistort(T & src, size_t camera) {
 
       if(camera >= N){
@@ -140,7 +134,6 @@ namespace mpl::vision {
     // reproject
     //*****************************************************************************/
     template<typename T3D, class ... args>
-    // [USO] MPL: reprojection.hpp(7), reconstruction.hpp(5), cameraSystem.hpp, testVision.cpp, tests.cpp | COBBS: tofu.cpp(10)
     void reproject(const T3D & point3D, args & ... list) {
       
       static_assert(sizeof...(list)==N, "Wrong params number");
@@ -160,7 +153,6 @@ namespace mpl::vision {
     // reconstruct
     //*****************************************************************************/
     template<typename T3D, class ... args>
-    // [USO] MPL: reconstruction.hpp(6), cameraSystem.hpp(3), utils.hpp(2), testVision.cpp(2), tests.cpp(2) | COBBS: tofu.cpp(10), temi.cpp(2), dynamicCicero.cpp, cicero.cpp, como.cpp | LIBS: points3d.hpp  [conteggio cumulativo degli overload]
     void reconstruct(T3D & point3D, const args & ... list) {
       
       //static_assert(sizeof...(list)==N, "Wrong params number");
@@ -171,7 +163,6 @@ namespace mpl::vision {
       
       std::array<std::reference_wrapper<const T>, sizeof...(list)> points2D {list ... };
       
-      // [USO] MPL: geometry.hpp(4), loader.hpp | LIBS: param.hpp(2), line.hpp  [conteggio cumulativo degli overload]
       if constexpr (sizeof...(list)==3) {
         
         mpl::vision::reconstruct(points2D[0].get(), cameras[0].getProjectionMatrix(),
@@ -189,7 +180,6 @@ namespace mpl::vision {
     // reconstruct
     //*****************************************************************************/
     template<typename T3D, class ... args>
-    // [USO] MPL: reconstruction.hpp(6), cameraSystem.hpp(3), utils.hpp(2), testVision.cpp(2), tests.cpp(2) | COBBS: tofu.cpp(10), temi.cpp(2), dynamicCicero.cpp, cicero.cpp, como.cpp | LIBS: points3d.hpp  [conteggio cumulativo degli overload]
     void reconstruct(T3D & point3D, size_t camA, size_t camB, const args & ... list) {
       
       //static_assert(sizeof...(list)==N, "Wrong params number");
@@ -200,7 +190,6 @@ namespace mpl::vision {
       
       std::array<std::reference_wrapper<const T>, sizeof...(list)> points2D {list ... };
       
-      // [USO] MPL: geometry.hpp(4), loader.hpp | LIBS: param.hpp(2), line.hpp  [conteggio cumulativo degli overload]
       if constexpr (sizeof...(list)==2) {
         
         mpl::vision::reconstruct(points2D[0].get(), cameras[camA].getProjectionMatrix(),
@@ -220,7 +209,6 @@ namespace mpl::vision {
     // reconstruct
     //*****************************************************************************/
     template<typename T3D, class ... args>
-    // [USO] mai chiamata (MPL, COBBS, LIBS; CVL/OGL non usano MPL)
     void findMatches(T3D & tuplet, double maxError, const args & ... list) {
       
       static_assert(sizeof...(list)==N, "Wrong params number");
@@ -231,7 +219,6 @@ namespace mpl::vision {
       
       std::array<std::reference_wrapper<const T>, N> points2D {list ... };
       
-      // [USO] MPL: geometry.hpp(4), loader.hpp | LIBS: param.hpp(2), line.hpp  [conteggio cumulativo degli overload]
       if constexpr (N==3) {
         
         const T & points2DC1 = points2D[0].get();
@@ -246,7 +233,7 @@ namespace mpl::vision {
           
           for(size_t j=0; j<points2DC2.size(); ++j){
             
-            cv::Vec3f lineEp12 = epipolarLine(points2DC1[i], CAM(1), CAM(2));
+            cv::Vec3f lineEp12 = epipolarLine(points2DC1[i], 0, 1); // dalla camera 1 alla camera 2
             
             double distEp1 = mpl::distance::fromLine(points2DC2[j], lineEp12);
 
@@ -282,14 +269,12 @@ namespace mpl::vision {
     // reconstruct
     //*****************************************************************************/
     template<typename T3D, class ... args>
-    // [USO] MPL: reconstruction.hpp(6), cameraSystem.hpp(3), utils.hpp(2), testVision.cpp(2), tests.cpp(2) | COBBS: tofu.cpp(10), temi.cpp(2), dynamicCicero.cpp, cicero.cpp, como.cpp | LIBS: points3d.hpp  [conteggio cumulativo degli overload]
     auto reconstruct(const args & ... list) { T3D out; reconstruct(out, list ...); return out; }
     
     //*****************************************************************************/
     // reconstructError
     //*****************************************************************************/
     template<class ... args>
-    // [USO] MPL: testVision.cpp(2), tests.cpp(2), cameraSystem.hpp  [conteggio cumulativo degli overload]
     void reconstructError(double & error, double maxError, const args & ... list) {
       
       static_assert(sizeof...(list)==N, "Wrong params number");
@@ -300,7 +285,6 @@ namespace mpl::vision {
       
       std::array<std::reference_wrapper<const T>, N> points2D {list ... };
       
-      // [USO] MPL: geometry.hpp(4), loader.hpp | LIBS: param.hpp(2), line.hpp  [conteggio cumulativo degli overload]
       if constexpr (N==3) {
         
         error = mpl::vision::reconstructionError(points2D[0].get(), cameras[0].getProjectionMatrix(),
@@ -318,14 +302,12 @@ namespace mpl::vision {
     // reconstructError
     //*****************************************************************************/
     template<class ... args>
-    // [USO] MPL: testVision.cpp(2), tests.cpp(2), cameraSystem.hpp  [conteggio cumulativo degli overload]
-    double reconstructError(double maxError, const args & ... list) { double error; reconstructError(error, maxError, list ...); return error; }
+    double reconstructError(double maxError, const args & ... list) { double error = 0.0; reconstructError(error, maxError, list ...); return error; }
 
     //*****************************************************************************/
     // epipolarLines
     //*****************************************************************************/
     template<typename T>
-    // [USO] MPL: cameraSystem.hpp(2) | LIBS: handmatch.hpp(6), candidates.hpp(3)
     inline cv::Vec3f epipolarLine(const T & point, size_t cameraFrom, size_t cameraTo) {
       
       cv::Vec3f line;
@@ -340,18 +322,16 @@ namespace mpl::vision {
     //*****************************************************************************/
     // loadProjectionMatrices
     //*****************************************************************************/
-    // [USO] MPL: cameraSystem.hpp(2), testVision.cpp, tests.cpp
     void loadProjectionMatrices(const std::string & file) {
 
       FILE * input = mpl::io::open(file,"r");
       
-      char line[PATH_MAX];
+      std::string line;
       
       size_t lineRead = 0;
       
       // ciclo su tutte le linee del file
-      // [USO] COBBS: cells4xLineage.cpp(3), FromDynamicLinksLabelToDynamicLinksId.cpp, FromPijkLabelToPijkId.cpp, FromPijkToTrajectories.cpp, zero.cpp, +2 file | LIBS: cells.hpp(4), exparams.hpp, points2d.hpp
-      while(fgets(line, PATH_MAX, input)){
+      while(mpl::io::readLine(input, line)){
         
         if(lineRead < N) cameras[lineRead].initProjectionMatrix(line);
         

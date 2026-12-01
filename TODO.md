@@ -1,62 +1,63 @@
-# MPL – TODO & Known Issues
+# TODO e limiti noti
 
-Elenco dei lavori aperti e dei limiti noti della libreria.
-Gli ID FIX-xxx si riferiscono alla revisione di luglio 2026.
+Solo il lavoro ancora da fare e i limiti documentati di MPL, ordinati per
+priorità (Alta / Media / Bassa); le voci risolte vengono tolte. Gli ID FIX-xxx
+si riferiscono alla revisione di luglio 2026.
 
-## Known issues
+## Limiti noti
 
-- **`math::eigen()` perde il segno degli autovalori.** È basata su SVD: restituisce i
-  **valori assoluti** degli autovalori (ordinati in modo crescente) e controlla solo
-  che la matrice sia quadrata. È corretta **solo per matrici simmetriche semidefinite
-  positive** (es. covarianza, AᵀA); per matrici simmetriche con autovalori negativi il
-  segno viene perso in silenzio. Usare `cv::eigen()` se servono autovalori con segno.
-- **`mpl::Mat::resize()` / `mpl::Vec::resize()` interpolano i valori.** Su una matrice
-  non vuota usano `cv::resize` (resize di *immagine*): i valori vengono interpolati,
-  non riallocati. Comportamento potenzialmente voluto dai chiamanti storici
-  (COBBS/LIBS): da chiarire prima di cambiarlo.
-- **`quaternion_t`** usa una union con struct anonime (estensione GNU, 2 warning
-  `-Wgnu-anonymous-struct` con `-Wpedantic`): accettata e documentata nell'header.
-- **`stdlib exec()`** passa il comando a `system()` senza quoting: solo input fidato
-  (documentato nell'header; l'utente ha scelto di non aggiungere il quoting).
+- **`math::eigen()` perde il segno degli autovalori.** È basata su SVD:
+  restituisce i **valori assoluti** degli autovalori, in ordine crescente, e
+  controlla solo che la matrice sia quadrata. È corretta **solo per matrici
+  simmetriche semidefinite positive** (covarianze, AᵀA); con autovalori
+  negativi il segno si perde in silenzio. Se servono gli autovalori con segno
+  usare `cv::eigen()`.
+- **`mpl::Mat::resize()` e `mpl::Vec::resize()` interpolano i valori.** Su una
+  matrice non vuota chiamano `cv::resize`, che è il ridimensionamento di
+  un'*immagine*: i valori vengono interpolati, non conservati. Potrebbe essere
+  il comportamento voluto dai programmi che le usano: da chiarire prima di
+  cambiarlo.
+- **`quaternion_t` usa struct anonime dentro una union.** È un'estensione GNU
+  supportata da clang, gcc e msvc; con `-Wpedantic` produce due warning
+  `-Wgnu-anonymous-struct`. Scelta accettata e documentata nell'header.
+- **`mpl::exec()` passa il comando a `system()` senza quoting.** Va usata solo
+  con stringhe fidate: un comando costruito da input esterno permette command
+  injection. È documentato nell'header.
+- **Un'opzione numerica lasciata vuota vale 0.** `opt::getInt()` e
+  `configure::getInt()` segnalano i valori malformati, ma su un valore vuoto
+  (opzione senza default e non passata) restituiscono ancora 0 senza errore:
+  i programmi ci contano.
+- **`is_number()` riconosce solo sequenze di cifre**: niente segno, decimali o
+  esponente.
+- **Gli errori non sono testabili nel processo.** La libreria termina con
+  `abort()`: la suite copre i risultati corretti, non i cammini di errore
+  (vedi `tests/README.md`).
 
-## In pausa (decisione da prendere)
+## Media
 
-- **FIX-017 — Test per `vision/cameraSystem.hpp`** (priorità Media). Copertura zero.
-  Verificato che nessun progetto attivo lo usa: l'unico riferimento esterno è
-  `COBBS/src/old/iside.cpp` con l'include commentato e un'API vecchia incompatibile.
-  Decidere se scrivere i test (round-trip reproject/reconstruct 2-3 viste,
-  `loadProjectionMatrices`, `epipolarLine`) o deprecare il modulo.
-- **FIX-022 — Macro globale `CAM(num)`** in `cameraSystem.hpp:44` (priorità Bassa).
-  Inquina lo scope globale. Verificato: usata una sola volta, dentro lo stesso header
-  (`findMatches`, funzione mai chiamata); zero usi negli altri progetti. Convertirla
-  in funzione `constexpr` sarebbe sicuro.
+- **FIX-026 — `distance::fromPlane()` divide senza controllo.** Il denominatore
+  `sqrt(a² + b² + c²)` è zero per un piano degenere, e il caso `w == 0`
+  restituisce distanza 0, che è dubbio. La funzione non è usata: aggiungere il
+  controllo oppure toglierla.
+- **`core/ssh.hpp`: verifica della concorrenza.** Il thread di keepalive e il
+  mutex sono gestiti a mano. Servono ThreadSanitizer e un server SSH di prova:
+  in locale non è verificabile.
+- **Linux.** La libreria è sviluppata e provata solo su macOS: rieseguire
+  `make test`, `make test_asan` (con `detect_leaks=1`) e `make lint` su Linux,
+  e compilare con GCC.
 
-## TODO
+## Bassa
 
-### Media
-- **FIX-020 — `math/cplex.hpp`: rimuovere il dead code** (blocchi commentati con path
-  assoluti hardcoded, `static int counter` inutilizzato — genera l'unico warning
-  residuo del backend: `-Wunused-variable` a cplex.hpp:173). Rimandato su richiesta.
-- **FIX-026 (nuovo, non ancora autorizzato) — `math/distance.hpp` `fromPlane()`**:
-  divisione con denominatore non guardato (`sqrt(a²+b²+c²)`, zero se il piano è
-  degenere) e semantica dubbia `w==0 → distanza 0`. Funzione mai chiamata: valutare
-  guardia o rimozione.
-- **`core/ssh.hpp` — audit di concorrenza**: thread keepalive + mutex gestiti a mano,
-  membri tutti pubblici. Servirebbero ThreadSanitizer e un server SSH di test; non
-  verificabile in locale.
-- **`math/cplex.hpp`**: sostituire CPLEX con GUROBI.
-
-### Bassa
-- **`core/graph.hpp` / `core/params.hpp`**: valutare `std::unique_ptr` per i puntatori
-  posseduti dal chiamante (oggi solo documentato come contratto: cambio di API).
-- **`math/mvee.hpp` — licenza**: il codice deriva da un'implementazione di Bojan
-  Nikolic; verificare la compatibilità di licenza prima di ridistribuire.
-- **`MPL.xcodeproj`**: contiene ancora riferimenti ai file di `src/` eliminata
-  (luglio 2026, demo migrati in `tests/test_mpl.cpp`); ripulire il progetto Xcode.
-- **Storia git**: `src/curl.cpp` (eliminato) conteneva un login space-track.org con
-  password mascherata; se la credenziale è reale va ruotata (resta nella storia).
-- **Analisi statica**: clang-tidy e cppcheck non sono installati; la verifica attuale
-  usa i warning del compilatore (-Wall -Wextra -Wpedantic -Wshadow -Wconversion:
-  puliti) e ASan/UBSan sulla suite. Installarli per un secondo passaggio.
-- **`stdlib is_number()`**: riconosce solo cifre (niente segno/decimali); estendere o
-  documentare.
+- **`core/graph.hpp` e `core/params.hpp`: proprietà dei puntatori.** I nodi e i
+  parametri sono puntatori che restano del chiamante; oggi è solo un contratto
+  scritto nei commenti. Valutare `std::unique_ptr` (cambia l'API).
+- **`math/mvee.hpp`: licenza.** Il codice deriva da un'implementazione di Bojan
+  Nikolic: verificare che la sua licenza sia compatibile con la GPL v3 di MPL.
+- **`MPL.xcodeproj`** contiene ancora i riferimenti ai file `.cpp` della
+  cartella `src/`, eliminata a luglio 2026 (i demo sono diventati test in
+  `tests/test_mpl.cpp`): ripulire il progetto Xcode.
+- **Storia git.** Il file `src/curl.cpp`, eliminato, conteneva un login di
+  space-track.org con la password mascherata. Se la credenziale è reale va
+  cambiata, perché resta nella storia del repository.
+- **Tag di versione.** Il `CHANGELOG.md` descrive la `v1.0`, ma nel repository
+  il tag non c'è ancora: va creato al momento del commit.

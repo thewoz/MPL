@@ -31,7 +31,7 @@
 #include <cfloat>
 #include <vector>
 
-#include <opencv2/opencv.hpp>
+#include <opencv2/core.hpp>
 
 //****************************************************************************/
 // namespace mpl::mvee
@@ -46,7 +46,6 @@ namespace mpl::mvee {
     //****************************************************************************/
     // prepareInputPoints()
     //****************************************************************************/
-    // [USO] MPL: mvee.hpp
     inline cv::Mat prepareInputPoints(const cv::Mat & points) {
       
       if(points.empty())
@@ -79,7 +78,6 @@ namespace mpl::mvee {
     //****************************************************************************/
     // invertSymmetricMatrix()
     //****************************************************************************/
-    // [USO] MPL: mvee.hpp
     inline cv::Mat invertSymmetricMatrix(const cv::Mat & matrix) {
       
       cv::Mat inverse;
@@ -104,7 +102,6 @@ namespace mpl::mvee {
     //****************************************************************************/
     // computeMVEE()
     //****************************************************************************/
-    // [USO] MPL: mvee.hpp
     inline double computeMVEE(const cv::Mat & inputPoints, cv::Mat & A, cv::Mat & center, double eps, int maxIterations) {
       
       if(eps <= 0.0)
@@ -261,7 +258,6 @@ namespace mpl::mvee {
   //****************************************************************************/
   // fit()
   //****************************************************************************/
-  // [USO] MPL: mvee.hpp(12), cubicspline.hpp(3), mvee.cpp  [nome comune: possibili falsi positivi]
   inline double fit(const cv::Mat & points, cv::Mat & center, cv::Mat & rotation, cv::Mat & radius, double eps = 1.0e-3, int maxIterations = 1000) {
     
     cv::Mat A;

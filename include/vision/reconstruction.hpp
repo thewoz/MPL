@@ -27,7 +27,7 @@
 #include <vector>
 #include <limits>
 
-#include <opencv2/opencv.hpp>
+#include <opencv2/core.hpp>
 
 #include <mpl/math/math.hpp>
 #include <mpl/vision/reprojection.hpp>
@@ -47,7 +47,6 @@ namespace mpl::vision {
     // _recoSVD - 3 views, homogeneous 4D output
     //*****************************************************************************/
     template <typename T2D>
-    // [USO] MPL: reconstruction.hpp(8)  [conteggio cumulativo degli overload]
     double _recoSVD(const T2D & pt1, const double * prjMat1, const T2D & pt2, const double * prjMat2, const T2D & pt3, const double * prjMat3, point4d_t & point4D) {
 
       cv::Mat A = cv::Mat(6, 4, CV_64F);
@@ -84,7 +83,6 @@ namespace mpl::vision {
     // _recoSVD - 2 views, homogeneous 4D output
     //*****************************************************************************/
     template <typename T2D>
-    // [USO] MPL: reconstruction.hpp(8)  [conteggio cumulativo degli overload]
     void _recoSVD(const T2D & pt1, const double * prjMat1, const T2D & pt2, const double * prjMat2, point4d_t & point4D) {
 
       cv::Mat A = cv::Mat(4, 4, CV_64F);
@@ -116,7 +114,6 @@ namespace mpl::vision {
     // _recoSVD - 3 views, Cartesian 3D output
     //*****************************************************************************/
     template <typename T2D, typename T3D>
-    // [USO] MPL: reconstruction.hpp(8)  [conteggio cumulativo degli overload]
     void _recoSVD(const T2D & pt1, const double * prjMat1, const T2D & pt2, const double * prjMat2, const T2D & pt3, const double * prjMat3, T3D & point3D) {
 
       point4d_t point4D;
@@ -133,7 +130,6 @@ namespace mpl::vision {
     // _recoSVD - 2 views, Cartesian 3D output
     //*****************************************************************************/
     template <typename T2D, typename T3D>
-    // [USO] MPL: reconstruction.hpp(8)  [conteggio cumulativo degli overload]
     void _recoSVD(const T2D & pt1, const double * prjMat1, const T2D & pt2, const double * prjMat2, T3D & point3D) {
 
       point4d_t point4D;
@@ -153,13 +149,11 @@ namespace mpl::vision {
   // reconstruct - single correspondence, raw double* projection matrices
   //*****************************************************************************/
   template <typename T2D, typename T3D>
-  // [USO] MPL: reconstruction.hpp(6), cameraSystem.hpp(3), utils.hpp(2), testVision.cpp(2), tests.cpp(2) | COBBS: tofu.cpp(10), temi.cpp(2), dynamicCicero.cpp, cicero.cpp, como.cpp | LIBS: points3d.hpp  [conteggio cumulativo degli overload]
   void reconstruct(const T2D & pt1, const double * prjMat1, const T2D & pt2, const double * prjMat2, const T2D & pt3, const double * prjMat3, T3D & point3D) {
     detail::_recoSVD(pt1, prjMat1, pt2, prjMat2, pt3, prjMat3, point3D);
   }
 
   template <typename T2D, typename T3D>
-  // [USO] MPL: reconstruction.hpp(6), cameraSystem.hpp(3), utils.hpp(2), testVision.cpp(2), tests.cpp(2) | COBBS: tofu.cpp(10), temi.cpp(2), dynamicCicero.cpp, cicero.cpp, como.cpp | LIBS: points3d.hpp  [conteggio cumulativo degli overload]
   void reconstruct(const T2D & pt1, const double * prjMat1, const T2D & pt2, const double * prjMat2, T3D & point3D) {
     detail::_recoSVD(pt1, prjMat1, pt2, prjMat2, point3D);
   }
@@ -168,13 +162,11 @@ namespace mpl::vision {
   // reconstruct - single correspondence, cv::Mat projection matrices
   //*****************************************************************************/
   template <typename T2D, typename T3D>
-  // [USO] MPL: reconstruction.hpp(6), cameraSystem.hpp(3), utils.hpp(2), testVision.cpp(2), tests.cpp(2) | COBBS: tofu.cpp(10), temi.cpp(2), dynamicCicero.cpp, cicero.cpp, como.cpp | LIBS: points3d.hpp  [conteggio cumulativo degli overload]
   inline void reconstruct(const T2D & pt1, const cv::Mat & prjMat1, const T2D & pt2, const cv::Mat & prjMat2, const T2D & pt3, const cv::Mat & prjMat3, T3D & point3D) {
     reconstruct(pt1, (double*)prjMat1.data, pt2, (double*)prjMat2.data, pt3, (double*)prjMat3.data, point3D);
   }
 
   template <typename T2D, typename T3D>
-  // [USO] MPL: reconstruction.hpp(6), cameraSystem.hpp(3), utils.hpp(2), testVision.cpp(2), tests.cpp(2) | COBBS: tofu.cpp(10), temi.cpp(2), dynamicCicero.cpp, cicero.cpp, como.cpp | LIBS: points3d.hpp  [conteggio cumulativo degli overload]
   inline void reconstruct(const T2D & pt1, const cv::Mat & prjMat1, const T2D & pt2, const cv::Mat & prjMat2, T3D & point3D) {
     reconstruct(pt1, (double*)prjMat1.data, pt2, (double*)prjMat2.data, point3D);
   }
@@ -183,7 +175,6 @@ namespace mpl::vision {
   // reconstruct - vector of correspondences, raw double* projection matrices
   //*****************************************************************************/
   template <typename T2D, typename T3D>
-  // [USO] MPL: reconstruction.hpp(6), cameraSystem.hpp(3), utils.hpp(2), testVision.cpp(2), tests.cpp(2) | COBBS: tofu.cpp(10), temi.cpp(2), dynamicCicero.cpp, cicero.cpp, como.cpp | LIBS: points3d.hpp  [conteggio cumulativo degli overload]
   void reconstruct(const std::vector<T2D> & pt1, const double * prjMat1, const std::vector<T2D> & pt2, const double * prjMat2, const std::vector<T2D> & pt3, const double * prjMat3, std::vector<T3D> & point3D) {
 
     if(!(pt1.size() == pt2.size() && pt2.size() == pt3.size())) {
@@ -199,7 +190,6 @@ namespace mpl::vision {
   }
 
   template <typename T2D, typename T3D>
-  // [USO] MPL: reconstruction.hpp(6), cameraSystem.hpp(3), utils.hpp(2), testVision.cpp(2), tests.cpp(2) | COBBS: tofu.cpp(10), temi.cpp(2), dynamicCicero.cpp, cicero.cpp, como.cpp | LIBS: points3d.hpp  [conteggio cumulativo degli overload]
   void reconstruct(const std::vector<T2D> & pt1, const double * prjMat1, const std::vector<T2D> & pt2, const double * prjMat2, std::vector<T3D> & point3D) {
 
     if(!(pt1.size() == pt2.size())) {
@@ -218,13 +208,11 @@ namespace mpl::vision {
   // reconstruct - vector of correspondences, cv::Mat projection matrices
   //*****************************************************************************/
   template <typename T2D, typename T3D>
-  // [USO] MPL: reconstruction.hpp(6), cameraSystem.hpp(3), utils.hpp(2), testVision.cpp(2), tests.cpp(2) | COBBS: tofu.cpp(10), temi.cpp(2), dynamicCicero.cpp, cicero.cpp, como.cpp | LIBS: points3d.hpp  [conteggio cumulativo degli overload]
   void reconstruct(const std::vector<T2D> & pt1, const cv::Mat & prjMat1, const std::vector<T2D> & pt2, const cv::Mat & prjMat2, const std::vector<T2D> & pt3, const cv::Mat & prjMat3, std::vector<T3D> & point3D) {
     reconstruct(pt1, (double*)prjMat1.data, pt2, (double*)prjMat2.data, pt3, (double*)prjMat3.data, point3D);
   }
 
   template <typename T2D, typename T3D>
-  // [USO] MPL: reconstruction.hpp(6), cameraSystem.hpp(3), utils.hpp(2), testVision.cpp(2), tests.cpp(2) | COBBS: tofu.cpp(10), temi.cpp(2), dynamicCicero.cpp, cicero.cpp, como.cpp | LIBS: points3d.hpp  [conteggio cumulativo degli overload]
   void reconstruct(const std::vector<T2D> & pt1, const cv::Mat & prjMat1, const std::vector<T2D> & pt2, const cv::Mat & prjMat2, std::vector<T3D> & point3D) {
     reconstruct(pt1, (double*)prjMat1.data, pt2, (double*)prjMat2.data, point3D);
   }
@@ -238,7 +226,6 @@ namespace mpl::vision {
   // which lets callers (e.g. cameraSystem::findMatches) prune cheaply.
   // With the default (+inf) the full average is always computed.
   template <typename T2D>
-  // [USO] MPL: reconstruction.hpp(2), cameraSystem.hpp(2) | LIBS: handmatch.hpp(4), candidates.hpp(3)  [conteggio cumulativo degli overload]
   double reconstructionError(const T2D & pt1, const double * prjMat1, const T2D & pt2, const double * prjMat2, const T2D & pt3, const double * prjMat3, double maxError = std::numeric_limits<double>::max()) {
 
     cv::Point3d point3D;
@@ -262,7 +249,6 @@ namespace mpl::vision {
   // reconstructionError - 2 views, reprojection error, raw double* projection matrices
   //*****************************************************************************/
   template <typename T2D>
-  // [USO] MPL: reconstruction.hpp(2), cameraSystem.hpp(2) | LIBS: handmatch.hpp(4), candidates.hpp(3)  [conteggio cumulativo degli overload]
   double reconstructionError(const T2D & pt1, const double * prjMat1, const T2D & pt2, const double * prjMat2, double maxError = std::numeric_limits<double>::max()) {
 
     cv::Point3d point3D;
@@ -283,14 +269,12 @@ namespace mpl::vision {
   // reconstructionError - cv::Mat projection matrices
   //*****************************************************************************/
   template <typename T2D>
-  // [USO] MPL: reconstruction.hpp(2), cameraSystem.hpp(2) | LIBS: handmatch.hpp(4), candidates.hpp(3)  [conteggio cumulativo degli overload]
-  inline double reconstructionError(const T2D & pt1, const cv::Mat prjMat1, const T2D & pt2, const cv::Mat prjMat2, const T2D & pt3, const cv::Mat prjMat3, double maxError = std::numeric_limits<double>::max()) {
+  inline double reconstructionError(const T2D & pt1, const cv::Mat & prjMat1, const T2D & pt2, const cv::Mat & prjMat2, const T2D & pt3, const cv::Mat & prjMat3, double maxError = std::numeric_limits<double>::max()) {
     return reconstructionError(pt1, (double*)prjMat1.data, pt2, (double*)prjMat2.data, pt3, (double*)prjMat3.data, maxError);
   }
 
   template <typename T2D>
-  // [USO] MPL: reconstruction.hpp(2), cameraSystem.hpp(2) | LIBS: handmatch.hpp(4), candidates.hpp(3)  [conteggio cumulativo degli overload]
-  inline double reconstructionError(const T2D & pt1, const cv::Mat prjMat1, const T2D & pt2, const cv::Mat prjMat2, double maxError = std::numeric_limits<double>::max()) {
+  inline double reconstructionError(const T2D & pt1, const cv::Mat & prjMat1, const T2D & pt2, const cv::Mat & prjMat2, double maxError = std::numeric_limits<double>::max()) {
     return reconstructionError(pt1, (double*)prjMat1.data, pt2, (double*)prjMat2.data, maxError);
   }
 

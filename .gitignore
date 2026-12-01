@@ -76,3 +76,7 @@ DerivedData/
 # test build artifacts
 /tests/.inc/
 /tests/test_mpl
+/tests/test_mpl_asan
+/tests/test_mpl_asan.dSYM
+/tests/test_no_opencv
+/tests/test_solvers

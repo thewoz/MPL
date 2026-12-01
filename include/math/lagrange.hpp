@@ -37,11 +37,10 @@ namespace mpl::lagrange {
   //*****************************************************************************/
   // findCoefficients
   //*****************************************************************************/
-  // Generate the polynomials coefficients of the lagrange interpolation
+  // Generate the polynomial coefficients of the lagrange interpolation
   // polynomial for the given points
   //*****************************************************************************/
   template <typename T>
-  // [USO] MPL: lagrange.hpp(2), lagrange.cpp, tests.cpp
   std::vector<double> findCoefficients(const std::vector<T> & x, const std::vector<T> & y) {
     
     if(x.size() != y.size()){
@@ -88,7 +87,6 @@ namespace mpl::lagrange {
         
       }
       
-      // [USO] COBBS: main.cpp
       std::transform(coeff.begin(), coeff.end(), tmpcoeffs.begin(), coeff.begin(), [=] (double oldcoeff, double add) { return oldcoeff+add/prod; } );
       
     }
@@ -102,7 +100,6 @@ namespace mpl::lagrange {
   //*****************************************************************************/
   // interpolate
   //*****************************************************************************/
-  // [USO] mai chiamata (MPL, COBBS, LIBS; CVL/OGL non usano MPL)
   inline double interpolate(double x, const std::vector<double> & coefficients) {
     
     double y = 0;

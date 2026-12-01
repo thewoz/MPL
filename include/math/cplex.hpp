@@ -23,13 +23,18 @@
 #include <cstdlib>
 #include <cstdio>
 
-#include <sys/time.h>
+#include <fstream>
+#include <limits>
+#include <string>
+#include <vector>
 
 #include <ilcplex/ilocplex.h>
 
 //*****************************************************************************/
 // namespace mpl::cplex
 //*****************************************************************************/
+// Minimizzazione di un costo lineare su variabili binarie con IBM CPLEX.
+// math/gurobi.hpp offre le stesse funzioni con Gurobi.
 namespace mpl::cplex {
   
   //*****************************************************************************/
@@ -76,28 +81,19 @@ namespace mpl::cplex {
       
       ~data_t() { environment.end(); }
       
-      // [USO] MPL: cplex.hpp
       inline IloNumVarArray & getVariables()    { return variables;    }
-      // [USO] MPL: cplex.hpp(3)
       inline IloEnv         & getEnvironment()  { return environment;  }
-     // inline IloNumArray    & getCoefficients() { return coefficients; }
-     // inline IloRangeArray  & getConstrains()   { return constrains;   }
-     // inline IloObjective   & getObjective()    { return objective;    }
-      // [USO] MPL: cplex.hpp
       inline IloModel       & getModel()        { return model;        }
 
       inline std::ostream & getNullStream() { return environment.getNullStream(); }
       
-      // [USO] MPL: cplex.hpp(2), opt.hpp | COBBS: corners.cpp(3), zero.cpp(2), calibration.cpp
       inline std::size_t getSize() { return size; }
       
-      // [USO] MPL: cplex.hpp(2)
+      // vincolo: expression >= value
       inline void addConstrain(IloExpr & expression, double value){ constrains.add(IloRange(environment, value, expression)); }
       
-      // [USO] MPL: cplex.hpp(2)
       inline void setCoefficient(std::size_t index, double value) { coefficients[(IloInt)index] = value; }
       
-      // [USO] mai chiamata (MPL, COBBS, LIBS; CVL/OGL non usano MPL)
       inline void setCoefficients(double value, std::size_t from = 0, std::size_t to = std::numeric_limits<std::size_t>::max()) {
         
         if(to == std::numeric_limits<std::size_t>::max()) to = size;
@@ -106,19 +102,8 @@ namespace mpl::cplex {
         
       }
       
-      // [USO] MPL: cplex.hpp(3)
       inline IloNumVar getVariable(std::size_t index) { return variables[(IloInt)index]; }
       
-//      inline void setLinearCoefs() {
-//        
-//        // Create object function
-//        objective = IloObjective(environment, 0.0, IloObjective::Minimize);
-//        
-//        objective.setLinearCoefs(variables, coefficients);
-//        
-//      }
-      
-      // [USO] MPL: cplex.hpp
       void setupModel() {
         
         // create objective
@@ -129,7 +114,7 @@ namespace mpl::cplex {
         // add objective
         model.add(objective);
         
-        // add constrains
+        // add constraints
         model.add(constrains);
         
       }
@@ -137,55 +122,25 @@ namespace mpl::cplex {
     };
   
     
-    //*******************************************************************************************************************************************/
-    // Minimize cover set
-    //*******************************************************************************************************************************************/
+    //*****************************************************************************/
+    // minimize
+    //*****************************************************************************/
+    // Risolve il modello e scrive in solution le variabili che valgono 1.
+    // Restituisce false se la soluzione ottima non viene trovata.
     //
     //    output_file_name:
-    //          The file name output if NULL the log of cplex will be not saved
+    //          file in cui salvare il log di CPLEX; se vuoto il log non
+    //          viene salvato
     //
     //    NOTA: time limit e tolleranze di ottimalita' non sono (volutamente)
     //          esposti come parametri; per impostarli vedere le setParam
     //          commentate nel corpo della funzione
     //
-    //*******************************************************************************************************************************************/
-    // [USO] MPL: cplex.hpp(4)
-    inline bool minimize(data_t & data, std::vector<bool> & solution, const char * output_file_name = NULL) {
-      
-      
-      if(0) {
-        IloEnv env;
-        IloObjective obj;
-        IloNumVarArray var(env);
-        IloRangeArray rng(env);
-        IloCplex cplex;
-        IloModel model;
-        cplex.importModel(model, "model.lp" , obj, var, rng);
-        cplex.extract(model);
-        cplex.solve();
-        IloNumArray vals(env);
-        cplex.getValues(vals, var);
-        env.out() << "Solution status = " << cplex.getStatus() << std::endl;
-        env.out() << "Solution value = " << cplex.getObjValue() << std::endl;
-        env.out() << "Values = " << vals << std::endl;
-      }
-      
-      static int counter = 0;
-      
-//      // Create object function
-//      IloObjective objective(data.getEnvironment(), 0.0, IloObjective::Minimize);
-//      
-//      objective.setLinearCoefs(data.getVariables(), data.getCoefficients());
-//      
-//      // Create cplex model
-//      IloModel model(data.getEnvironment());
-//      
-//      model.add(data.getObjective());
-//      model.add(data.getConstrains());
+    inline bool minimize(data_t & data, std::vector<bool> & solution, const std::string & output_file_name = "") {
       
       data.setupModel();
       
-      // Setup clex solver
+      // Setup cplex solver
       IloCplex cplex(data.getModel());
 
       // per impostare time limit, thread e tolleranze di ottimalita':
@@ -194,82 +149,22 @@ namespace mpl::cplex {
       //cplex.setParam(IloCplex::EpGap,   tolleranza_relativa);          // es. 1.0e-04
       //cplex.setParam(IloCplex::EpAGap,  tolleranza_assoluta);          // es. 1.0e-06
       
-      
       std::ofstream logFile;
       
-      if(output_file_name!=NULL) { logFile.open(output_file_name, std::ofstream::out); cplex.setOut(logFile); }
+      if(!output_file_name.empty()) { logFile.open(output_file_name, std::ofstream::out); cplex.setOut(logFile); }
       else cplex.setOut(data.getNullStream());
-            
-      //if(counter == 11881 || counter == 11882) cplex.setOut(std::cout);
       
-      // timeval tv1; gettimeofday(&tv1, NULL);
-      
-      IloBool statusSolve = cplex.solve();
-      
-      if(!statusSolve) {
-        //static int errorNum = 0;
-        //std::string path = "/Users/thewoz/Desktop/model" + std::to_string(errorNum) + ".lp";
-        //cplex.exportModel(path.c_str());
+      if(!cplex.solve()) {
         fprintf(stderr, "mpl::cplex::minimize() error: solve failed\n");
         return false;
       }
       
-//      if(!statusSolve) {
-//        
-//        fprintf(stderr, "error: cplex il modello non è stato risolto correttamente.\n");
-//        
-//        IloCplex::CplexStatus cplexStatus = cplex.getCplexStatus();
-//
-//        IloAlgorithm::Status status = cplex.getStatus();
-//        
-//        printf("%d) CplexStatus: %d Status: %d \n", counter, cplexStatus, status);
-//        
-//        try {
-//          
-//          IloNumArray values(data.getEnvironment());
-//          cplex.getValues(values, data.getVariables());
-//        
-//        } catch (const IloException & e) {
-//          
-//          std::cerr << "error retrieving values: " << e.getMessage();
-//          std::cout << "declared variables: " << data.getVariables().getSize() << std::endl;
-//          std::cout << "variables active in the model: " << cplex.getNcols() << std::endl;
-//          
-//          auto vars = data.getVariables();
-//          
-//          for (int i=0; i<vars.getSize(); ++i) {
-//            try {
-//              double value = cplex.getValue(vars[i]); // Ottieni il valore della variabile
-//            } catch (const IloException & e) {
-//              std::cout << e.getMessage();
-//            }
-//          }
-//          
-//        }
-//        
-//        counter++;
-//        
-//        return false;
-//        
-//      }
-//      
-//      counter++;
-      
-      //timeval tv2; gettimeofday(&tv2, NULL);
-
-      //double solve_time = (((double)(tv2.tv_usec - tv1.tv_usec) / 1000000.0L) + ((double) (tv2.tv_sec - tv1.tv_sec)));
-      
-      //fprintf(stderr, "%lu %f\n", data.getSize(), solve_time); fflush(stderr);
-      
-      // non so se serve vistoil controllo di sopra
       if(cplex.getStatus() != IloAlgorithm::Optimal){
         fprintf(stderr, "mpl::cplex::minimize() error: optimal solution not found\n");
         return false;
       }
       
-      if(output_file_name!=NULL) logFile.close();
-      
-      
+      if(!output_file_name.empty()) logFile.close();
       
       IloNumArray values(data.getEnvironment());
       
@@ -290,19 +185,15 @@ namespace mpl::cplex {
     
   } // namespace detail
   
-  
   //*****************************************************************************/
   // minimizeSoft
   //*****************************************************************************/
-  // [USO] MPL: cplex.hpp
-  inline bool minimizeSoft(std::vector<double> & coefficient, std::vector< std::vector<std::size_t> > & constrains, std::vector<bool> & solution, const char * output_file_name = NULL) {
+  inline bool minimizeSoft(std::vector<double> & coefficient, std::vector< std::vector<std::size_t> > & constrains, std::vector<bool> & solution, const std::string & output_file_name = "") {
     
     cplex::detail::data_t data(coefficient.size());
     
     for(std::size_t i=0; i<coefficient.size(); ++i)
       data.setCoefficient(i, coefficient[i]);
-    
-    //data.setLinearCoefs();
     
     for(std::size_t i=0; i<constrains.size(); ++i){
       
@@ -330,15 +221,12 @@ namespace mpl::cplex {
   //*****************************************************************************/
   // minimizeHard
   //*****************************************************************************/
-  // [USO] COBBS: kali.cpp(2) | LIBS: candidates.hpp(2)
-  inline bool minimizeHard(std::vector<double> & coefficient, std::vector< std::vector<std::size_t> > & constrains, std::vector<bool> & solution, const char * output_file_name = NULL) {
+  inline bool minimizeHard(std::vector<double> & coefficient, std::vector< std::vector<std::size_t> > & constrains, std::vector<bool> & solution, const std::string & output_file_name = "") {
         
     cplex::detail::data_t data(coefficient.size());
     
     for(std::size_t i=0; i<coefficient.size(); ++i)
       data.setCoefficient(i, coefficient[i]);
-    
-    //data.setLinearCoefs();
     
     for(std::size_t i=0; i<constrains.size(); ++i){
       

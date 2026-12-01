@@ -26,7 +26,8 @@
 #include <mpl/math/math.hpp>
 #include <mpl/math/stat.hpp>
 
-#include <opencv2/opencv.hpp>
+#include <opencv2/core.hpp>
+#include <opencv2/video/tracking.hpp>
 
 //****************************************************************************/
 // namespace mpl
@@ -75,7 +76,6 @@ namespace mpl {
     //****************************************************************************/
     // init()
     //****************************************************************************/
-    // [USO] MPL: opt.hpp(4), algorithm.hpp, log.hpp, opt.cpp | COBBS: main.cpp(12), cells4xLineage.cpp(9), icaro.cpp(9), cells4x.cpp(8), cells.cpp(8), +30 file | LIBS: param.hpp(6), exparams.hpp(5), trajectory2d.hpp(3), rotary.hpp(3), histo2D.hpp(3), +7 file  [nome comune: possibili falsi positivi]
     inline void init(const cv::Point2d & point) {
       
       KF.statePost = cv::Scalar::all(0);
@@ -88,7 +88,6 @@ namespace mpl {
     //****************************************************************************/
     // correct()
     //****************************************************************************/
-    // [USO] MPL: kalman.hpp | COBBS: main.cpp(2), kalman.cpp
     inline void correct(const cv::Point2d & point) {
      
       cv::Mat_<float> measurement(2,1);
@@ -106,7 +105,6 @@ namespace mpl {
     //****************************************************************************/
     // predict()
     //****************************************************************************/
-    // [USO] MPL: kalman.hpp | COBBS: main.cpp(2), kalman.cpp
     inline cv::Point2d predict() {
       
       cv::Mat _predicted = KF.predict();
@@ -121,7 +119,6 @@ namespace mpl {
     //****************************************************************************/
     // drawPrediction()
     //****************************************************************************/
-    // [USO] MPL: kalman.hpp | COBBS: kalman.cpp
     void drawPrediction(cv::Mat & image, int size = 30) {
       
       if(image.type() != CV_8UC3 && image.type() != CV_8UC1) {

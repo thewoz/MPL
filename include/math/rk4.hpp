@@ -81,7 +81,6 @@ namespace mpl::integration {
     //*****************************************************************************/
     // RK4 function via double *
     //*****************************************************************************/
-    // [USO] mai chiamata (MPL, COBBS, LIBS; CVL/OGL non usano MPL)
     void rk4(const double * u0, double dt, double * ut, void f(const double i[N], double o[N])) {
       
       double u1[N];

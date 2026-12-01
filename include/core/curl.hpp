@@ -38,7 +38,6 @@ namespace mpl::curl {
   //*****************************************************************************/
   // get
   //*****************************************************************************/
-  // [USO] MPL: cameraSystem.hpp(12), opt.hpp(10), curl.hpp(8), params.hpp(7), opt.cpp(3), +6 file | COBBS: dynamicDebug.cpp(39), cells.cpp(36), undistort.cpp(33), main.cpp(29), cells4xLineage.cpp(24), +29 file | LIBS: points2d.hpp(38), points3d.hpp(20), track.hpp(14), handmatch.hpp(13), param.hpp(12), +10 file  [nome comune: possibili falsi positivi; conteggio cumulativo degli overload]
   inline int get(const std::string & url, const std::string & outputFile, bool pedantic = false, bool verbose = false) {
 
     // init curl handler
@@ -50,15 +49,15 @@ namespace mpl::curl {
       FILE * input = std::tmpfile();
 
       // controllo se ci sono errori
-      if(input == NULL) {
+      if(input == nullptr) {
         if(verbose) fprintf(stderr, "mpl::curl::get() %s: cannot open the output tmp file: %s\n", (pedantic) ? "error" : "warning", strerror(errno));
         curl_easy_cleanup(curl);
         if(pedantic) abort(); else return 1;
       }
 
-      // definico le operazioni che deve fare
+      // definisco le operazioni che deve fare
       curl_easy_setopt(curl, CURLOPT_URL, url.c_str());
-      curl_easy_setopt(curl, CURLOPT_WRITEFUNCTION, NULL);
+      curl_easy_setopt(curl, CURLOPT_WRITEFUNCTION, nullptr);
       curl_easy_setopt(curl, CURLOPT_WRITEDATA, input);
 
       // eseguo i comandi
@@ -67,7 +66,7 @@ namespace mpl::curl {
       // pulisco curl
       curl_easy_cleanup(curl);
 
-      // controlo gli errori
+      // controllo gli errori
       if(res != CURLE_OK) {
 
         if(verbose) fprintf(stderr, "mpl::curl::get() %s: cannot get the file '%s': %s\n", (pedantic) ? "error" : "warning", url.c_str(), curl_easy_strerror(res));
@@ -75,12 +74,12 @@ namespace mpl::curl {
 
       } else {
 
-        std::rewind(input);
+        std::fseek(input, 0, SEEK_SET);
 
         FILE * output = fopen(outputFile.c_str(), "wb");
         
         // controllo se ci sono errori
-        if(output == NULL) {
+        if(output == nullptr) {
           fprintf(stderr, "mpl::curl::get() error: cannot copy the file\n");
           abort();
         }
@@ -111,7 +110,6 @@ namespace mpl::curl {
   //*****************************************************************************/
   // get
   //****************************************************************************/
-  // [USO] MPL: cameraSystem.hpp(12), opt.hpp(10), curl.hpp(8), params.hpp(7), opt.cpp(3), +6 file | COBBS: dynamicDebug.cpp(39), cells.cpp(36), undistort.cpp(33), main.cpp(29), cells4xLineage.cpp(24), +29 file | LIBS: points2d.hpp(38), points3d.hpp(20), track.hpp(14), handmatch.hpp(13), param.hpp(12), +10 file  [nome comune: possibili falsi positivi; conteggio cumulativo degli overload]
   inline int get(const std::string & url, const std::string & post, const std::string & outputFile, bool pedantic = false, bool verbose = false) {
 
     // init curl handler
@@ -124,16 +122,16 @@ namespace mpl::curl {
       FILE * input = std::tmpfile();
 
       // controllo se ci sono errori
-      if(input == NULL) {
+      if(input == nullptr) {
         if(verbose) fprintf(stderr, "mpl::curl::get() %s: cannot open the output tmp file: %s\n", (pedantic) ? "error" : "warning", strerror(errno));
         curl_easy_cleanup(curl);
         if(pedantic) abort(); else return 1;
       }
 
-      // definico le operazioni che deve fare
+      // definisco le operazioni che deve fare
       curl_easy_setopt(curl, CURLOPT_URL, url.c_str());
       curl_easy_setopt(curl, CURLOPT_POSTFIELDS, post.c_str());
-      curl_easy_setopt(curl, CURLOPT_WRITEFUNCTION, NULL);
+      curl_easy_setopt(curl, CURLOPT_WRITEFUNCTION, nullptr);
       curl_easy_setopt(curl, CURLOPT_WRITEDATA, input);
 
       // eseguo i comandi
@@ -142,7 +140,7 @@ namespace mpl::curl {
       // pulisco curl
       curl_easy_cleanup(curl);
 
-      // controlo gli errori
+      // controllo gli errori
       if(res != CURLE_OK) {
 
         if(verbose) fprintf(stderr, "mpl::curl::get() %s: cannot get the file '%s': %s\n", (pedantic) ? "error" : "warning", url.c_str(), curl_easy_strerror(res));
@@ -151,12 +149,12 @@ namespace mpl::curl {
 
       } else {
 
-        std::rewind(input);
+        std::fseek(input, 0, SEEK_SET);
 
         FILE * output = fopen(outputFile.c_str(), "wb");
 
         // controllo se ci sono errori
-        if(output == NULL) {
+        if(output == nullptr) {
           fprintf(stderr, "mpl::curl::get() error: cannot copy the file\n");
           fclose(input);
           abort();

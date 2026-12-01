@@ -33,6 +33,8 @@
 
 #include <sys/resource.h>   // getrusage (macOS + Linux)
 
+#include <mpl/core/stdlib.hpp>
+
 //*****************************************************************************/
 // namespace mpl
 //*****************************************************************************/
@@ -85,28 +87,6 @@ namespace mpl {
 
     profile() = delete;
 
-    //*************************************************************************/
-    // vformat - formatta una stringa printf-style in una std::string
-    //           (niente buffer fissi: la dimensione viene calcolata)
-    //*************************************************************************/
-    static std::string vformat(const char * format, va_list ap) {
-
-      va_list cp;
-      va_copy(cp, ap);
-      const int n = std::vsnprintf(nullptr, 0, format, cp);
-      va_end(cp);
-
-      if(n <= 0) return std::string();
-
-      std::string str(static_cast<std::size_t>(n), '\0');
-
-      // in C++17 str.data() e' scrivibile e str[n] e' il terminatore
-      std::vsnprintf(str.data(), static_cast<std::size_t>(n) + 1, format, ap);
-
-      return str;
-
-    }
-
   public:
 
     //*************************************************************************/
@@ -116,7 +96,7 @@ namespace mpl {
 
       va_list ap;
       va_start(ap, format);
-      std::string filename = vformat(format, ap);
+      std::string filename = mpl::vformat(format, ap);
       va_end(ap);
 
       if(logTimeFile != nullptr) std::fclose(logTimeFile);
@@ -142,7 +122,7 @@ namespace mpl {
 
       va_list ap;
       va_start(ap, format);
-      std::string label = vformat(format, ap);
+      std::string label = mpl::vformat(format, ap);
       va_end(ap);
 
       timers.push_back({ std::chrono::steady_clock::now(), std::move(label) });

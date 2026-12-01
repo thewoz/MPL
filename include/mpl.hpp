@@ -21,11 +21,14 @@
  *
  *   #include <mpl/mpl.hpp>
  *
- * Most of MPL depends on OpenCV. A few modules wrap heavy / optional
+ * The math and vision modules depend on OpenCV, so this header needs it;
+ * most of core/ does not, and can be included on its own without OpenCV.
+ * A few modules wrap heavy / optional
  * third-party backends and are NOT included by default (opt-in), so this
  * umbrella stays usable even when those libraries are not installed:
  *
  *   MPL_WITH_CPLEX   - include math/cplex.hpp     (needs IBM CPLEX)
+ *   MPL_WITH_GUROBI  - include math/gurobi.hpp    (needs Gurobi)
  *   MPL_WITH_FITS    - include core/fits.hpp      (needs cfitsio + Astrometry)
  *   MPL_WITH_SSH     - include core/ssh.hpp       (needs libssh)
  *   MPL_WITH_CURL    - include core/curl.hpp      (needs libcurl)
@@ -89,6 +92,10 @@
 
 #ifdef MPL_WITH_CPLEX
 #include <mpl/math/cplex.hpp>      // IBM CPLEX
+#endif
+
+#ifdef MPL_WITH_GUROBI
+#include <mpl/math/gurobi.hpp>     // Gurobi
 #endif
 
 #ifdef MPL_WITH_FITS

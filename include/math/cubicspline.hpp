@@ -29,7 +29,7 @@
 
 #include <algorithm>
 
-#include <opencv2/opencv.hpp>
+#include <opencv2/core.hpp>
 
 //*****************************************************************************/
 // namespace mpl::cubicspline
@@ -39,10 +39,9 @@ namespace mpl::cubicspline {
   //*****************************************************************************/
   // findCoefficients
   //*****************************************************************************/
-  // Generate the polynomials coefficients of the cubic spline for the given points
+  // Generate the polynomial coefficients of the cubic spline for the given points
   //*****************************************************************************/
   template <typename T>
-  // [USO] MPL: mvee.hpp(12), cubicspline.hpp(3), mvee.cpp  [nome comune: possibili falsi positivi]
   std::vector<double> fit(const std::vector<T> & x, const std::vector<T> & y) {
     
     if(x.size() != y.size()){
@@ -76,7 +75,6 @@ namespace mpl::cubicspline {
     // cv::Mat::inv() su matrice singolare restituisce una matrice di zeri
     // senza segnalare nulla: uso cv::invert e controllo il risultato
     cv::Mat invAtA;
-    // [USO] MPL: mvee.hpp(3), clustering.hpp
     if(cv::invert(At * A, invAtA) == 0.0){
       fprintf(stderr, "mpl::cubicspline::fit() error: singular system (degenerate x values)\n");
       abort();
@@ -111,7 +109,6 @@ namespace mpl::cubicspline {
   //*****************************************************************************/
   // interpolate
   //*****************************************************************************/
-  // [USO] mai chiamata (MPL, COBBS, LIBS; CVL/OGL non usano MPL)
   inline double interpolate(double x, const std::vector<double> & coefficients) {
     
     // mi calcolo la y

@@ -30,7 +30,7 @@
 #include <random>
 #include <limits>
 
-#include <opencv2/opencv.hpp>
+#include <opencv2/core.hpp>
 
 #include <mpl/math/matrix.hpp>
 
@@ -42,7 +42,6 @@ namespace mpl::math {
   //****************************************************************************/
   // combinations()
   //****************************************************************************/
-  // [USO] MPL: math.hpp(2) | COBBS: zStat.cpp(2), acaso.cpp
   inline void combinations(size_t n, size_t k, std::vector<std::vector<size_t>> & combinations, size_t maxCombinationsNum = std::numeric_limits<size_t>::max(), bool random = false) {
     
     if(k > n){
@@ -111,7 +110,6 @@ namespace mpl::math {
   //****************************************************************************/
   // polySolve()
   //****************************************************************************/
-  // [USO] mai chiamata (MPL, COBBS, LIBS; CVL/OGL non usano MPL)
   inline size_t polySolve(const std::vector<double> & coeff, std::vector<double> & sol) {
     
     std::vector<cv::Complex<double>> roots;
@@ -133,7 +131,6 @@ namespace mpl::math {
   //****************************************************************************/
   // polySolve()
   //****************************************************************************/
-  // [USO] MPL: utils.hpp
   inline size_t polySolveAll(const std::vector<double> & coeff, std::vector<double> & sol) {
     
     std::vector<cv::Complex<double>> roots;
@@ -153,7 +150,6 @@ namespace mpl::math {
   //****************************************************************************/
   // solveCubic()
   //****************************************************************************/
-  // [USO] MPL: math.hpp
   inline size_t solveCubic(const std::vector<double> & coeff, std::vector<double> & sol) {
 
     std::vector<double> roots;
@@ -177,7 +173,6 @@ namespace mpl::math {
   //****************************************************************************/
   // svd()
   //****************************************************************************/
-  // [USO] MPL: utils.hpp(7), reconstruction.hpp(2) | LIBS: trifocal.hpp(6)
   inline void svd(cv::Mat & A, cv::Mat & W, cv::Mat & U, cv::Mat & V, int flags = 0) {
 
     // NOTE:
@@ -191,7 +186,6 @@ namespace mpl::math {
   //****************************************************************************/
   // eigen()
   //****************************************************************************/
-  // [USO] MPL: utils.hpp, mvee.hpp, math.hpp
   inline void eigen(const mpl::Mat & A, mpl::Vec & eigenvalues, mpl::Mat & eigenvectors) {
 
     if(A.rows != A.cols) {
@@ -205,7 +199,7 @@ namespace mpl::math {
 
     eigenvectors.resize(size, size);
 
-    // Trovo gli autovalori e gli auto vettori.
+    // Trovo gli autovalori e gli autovettori.
     // A.clone() perche' SVD::MODIFY_A altrimenti modificherebbe i dati del chiamante
     // (le copie di cv::Mat condividono il buffer).
     cv::Mat W,U,V;
@@ -225,7 +219,6 @@ namespace mpl::math {
     }
       
     // Ordino gli autovalori
-    // [USO] MPL: stdio.hpp(2), neighbors.hpp, stat.hpp | COBBS: clustering.cpp(11), main.cpp(3), tofu.cpp(2), maat.cpp(2), cells4xLineage.cpp(2), +3 file | LIBS: handmatch.hpp, pijk.hpp, features.hpp, custom_math.hpp
     std::sort(solution.begin(), solution.end(), [](const auto & a, const auto & b) { return a.first < b.first; });
 
     // Ricopio ordinando

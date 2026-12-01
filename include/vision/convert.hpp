@@ -26,7 +26,7 @@
 
 #include <vector>
 
-#include <opencv2/opencv.hpp>
+#include <opencv2/core.hpp>
 
 #include <mpl/vision/point4d.hpp>
 
@@ -39,7 +39,6 @@ namespace mpl::vision::convert {
   //*****************************************************************************/
   // homogeneous
   //*****************************************************************************/
-  // [USO] mai chiamata (MPL, COBBS, LIBS; CVL/OGL non usano MPL)  [conteggio cumulativo degli overload]
   inline void homogeneous(const std::vector<cv::Point2d> & points, std::vector<cv::Point3d> & pointsH) {
 
     // Alloco lo spazio
@@ -57,7 +56,6 @@ namespace mpl::vision::convert {
   //*****************************************************************************/
   // homogeneous
   //*****************************************************************************/
-  // [USO] mai chiamata (MPL, COBBS, LIBS; CVL/OGL non usano MPL)  [conteggio cumulativo degli overload]
   inline void homogeneous(const std::vector<cv::Point3d> & points, std::vector<point4d_t> & pointsH) {
 
     // Alloco lo spazio

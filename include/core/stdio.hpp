@@ -23,135 +23,65 @@
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
+#include <cstdarg>
 #include <cerrno>
+#include <climits>     // PATH_MAX
 
 #include <vector>
 #include <string>
+#include <string_view>
 #include <algorithm>
 #include <iterator>
 #include <fstream>
 #include <filesystem>
-#include <iostream>
+#include <system_error>
 
-#include <sys/dir.h>   // DIR
-#include <libgen.h>    // basename
-#include <fcntl.h>     // open
-#include <unistd.h>    // write read close
-#include <stdarg.h>    // va_list ...
-#include <sys/stat.h>  // stat
-#include <wordexp.h>
+#include <fcntl.h>     // fcntl(F_GETPATH)
+#include <unistd.h>    // getuid, readlink, close
 #include <pwd.h>       // getpwuid
+
+#include <mpl/core/stdlib.hpp>
 
 
 //*****************************************************************************/
 // mpl::io
 //*****************************************************************************/
+// I percorsi sono std::string: una stringa letterale o un char * si
+// convertono da soli, quindi ogni funzione ha una sola forma.
 namespace mpl::io {
-  
+
   //*****************************************************************************/
   // util
   //*****************************************************************************/
   namespace util {
-    
+
     //*****************************************************************************/
-    // resolveBasicPath
+    // homeDirectory
     //*****************************************************************************/
-    // [USO] MPL: stdio.hpp
-    inline void resolveBasicPath(const char * srcPath, char * dst) {
+    // La variabile HOME, come fa la shell; se manca, la home dell'utente
+    // secondo il sistema.
+    inline std::string homeDirectory() {
 
-      // dst deve avere capienza almeno PATH_MAX+1; un path piu' lungo non e'
-      // comunque valido sul filesystem: errore esplicito invece dell'overflow
-      // del buffer che producevano le vecchie strcpy/strcat non controllate
-      const size_t dstSize = PATH_MAX + 1;
+      const char * home = std::getenv("HOME");
 
-      // Caso 1: path assoluto
-      if(srcPath[0] == '/') {
+      if(home != nullptr && home[0] != '\0') return home;
 
-        if(strlen(srcPath) >= dstSize) {
-          fprintf(stderr, "mpl::io::expandPath() error: path too long (limit %d)\n", PATH_MAX);
-          abort();
-        }
+      const struct passwd * pw = getpwuid(getuid());
 
-        strcpy(dst, srcPath);
-        return;
-      }
-
-      // Caso 2: home (~)
-      if(srcPath[0] == '~') {
-
-        struct passwd * pw = getpwuid(getuid());
-
-        if(!pw) abort(); // caso estremamente improbabile
-
-        if(strlen(pw->pw_dir) + strlen(srcPath + 1) >= dstSize) {
-          fprintf(stderr, "mpl::io::expandPath() error: path too long (limit %d)\n", PATH_MAX);
-          abort();
-        }
-
-        strcpy(dst, pw->pw_dir);
-
-          // "~qualcosa" non è standard: gestiamo solo "~" o "~/..."
-        if(srcPath[1] == '/')
-          strcat(dst, srcPath + 1); // aggiunge "/..."
-
-        return;
-
-      }
-
-      // Caso 3: path relativo
-      if(getcwd(dst, PATH_MAX) == nullptr) abort();
-
-      if(strlen(dst) + 1 + strlen(srcPath) >= dstSize) {
-        fprintf(stderr, "mpl::io::expandPath() error: path too long (limit %d)\n", PATH_MAX);
+      if(pw == nullptr) {
+        fprintf(stderr, "mpl::io::expandPath() error: cannot find the home directory\n");
         abort();
       }
 
-      strcat(dst, "/");
-      strcat(dst, srcPath);
+      return pw->pw_dir;
 
     }
-  
-    //*****************************************************************************/
-    // removeJunk
-    //*****************************************************************************/
-    // [USO] MPL: stdio.hpp(3)
-    inline void removeJunk(char * begin, char * end) {
-      while(*end!=0) { *begin++ = *end++; }
-      *begin = 0;
-    }
-  
-    //*****************************************************************************/
-    // manualPathFold
-    //*****************************************************************************/
-    // [USO] MPL: stdio.hpp
-    inline char * manualPathFold(char * path) {
-       
-      char *s, *priorSlash;
-       
-      while((s=strstr(path, "/../"))!=NULL) {
-        *s = 0;
-        if((priorSlash = strrchr(path, '/'))==NULL) { /* oops */ *s = '/'; break; }
-        removeJunk(priorSlash, s+3);
-      }
-       
-      while((s=strstr(path, "/./"))!=NULL) { removeJunk(s, s+2); }
-      while((s=strstr(path, "//"))!=NULL)  { removeJunk(s, s+1); }
-       
-      s = path + (strlen(path)-1);
-       
-      if(s!=path && *s=='/') { *s=0; }
-       
-      return path;
-       
-    }
-    
+
   } // end namespace util
-  
 
   //****************************************************************************/
   // remove()
   //****************************************************************************/
-  // [USO] MPL: stdio.hpp(3) | COBBS: cells4xLineage.cpp(27), cells4x.cpp(12), cells.cpp(4) | LIBS: cells.hpp(9), handmatch.hpp(2), trajectories2d.hpp  [nome comune: possibili falsi positivi]
   inline bool remove(const std::string & path) {
   
     namespace fs = std::filesystem;
@@ -163,7 +93,6 @@ namespace mpl::io {
       return false;
     }
 
-    // [USO] MPL: stdio.hpp(3) | COBBS: maat.cpp
     if(fs::is_directory(path, ec)) {
       // Rimuove la directory e tutto il suo contenuto
       fs::remove_all(path, ec);
@@ -181,128 +110,69 @@ namespace mpl::io {
   
   }
 
+
   //****************************************************************************/
   // isToSkip
   //****************************************************************************/
-  // [USO] MPL: loader.hpp(3) | COBBS: cells4xLineage.cpp(4), cells.cpp(3), zero.cpp, zStat.cpp, main.cpp | LIBS: cells.hpp(10), points2d.hpp  [conteggio cumulativo degli overload]
-  inline bool isToSkip(const char * line);   // definito sotto
+  // Vero per una riga vuota, di soli spazi o di commento ('#').
+  inline bool isToSkip(std::string_view line) {
 
-  inline bool isToSkip(const std::string & line){
+    for(char c : line) {
 
-    // delega all'overload C-string (pulito, senza allocazioni ne' underflow
-    // su stringa vuota): salta spazi iniziali, poi riga vuota/commento
-    return isToSkip(line.c_str());
+      if(std::isspace((unsigned char)c)) continue;
 
-  }
+      return c == '#';
 
-  //****************************************************************************/
-  // isToSkip (overload su C-string, senza allocazioni)
-  //****************************************************************************/
-  // [USO] MPL: loader.hpp(3) | COBBS: cells4xLineage.cpp(4), cells.cpp(3), zero.cpp, zStat.cpp, main.cpp | LIBS: cells.hpp(10), points2d.hpp  [conteggio cumulativo degli overload]
-  inline bool isToSkip(const char * line){
+    }
 
-    // salto gli spazi iniziali
-    while(*line != '\0' && std::isspace((unsigned char)*line)) ++line;
+    return true;
 
-    // riga vuota o composta solo da spazi
-    if(*line == '\0') return true;
-
-    // riga di commento
-    if(*line == '#') return true;
-
-    return false;
-
-  }
-  
-  //*****************************************************************************/
-  // expandPath
-  //*****************************************************************************/
-  // [USO] MPL: stdio.hpp(12), configure.hpp, gnuplot.hpp, histogram.hpp | COBBS: cells4x.cpp(2), cells4xLineage.cpp(2), cayley.cpp, maat.cpp, cells.cpp | LIBS: trajectories2d.hpp(3), trajectory2d.hpp(3), io.hpp(2), inparams.hpp, points2d.hpp, +2 file  [conteggio cumulativo degli overload]
-  inline void expandPath(const char * srcPath, char * destPath) {
-
-    // contratto: destPath deve avere capienza almeno PATH_MAX+1
-    char buff[PATH_MAX+1];
-
-    // Risolve ~, path relativi e path assoluti (abort se oltre PATH_MAX)
-    util::resolveBasicPath(srcPath, buff);
-
-    // Normalizza: realpath se possibile, altrimenti manualPathFold
-    if(realpath(buff, destPath) == nullptr)
-      strcpy(destPath, util::manualPathFold(buff));
-    
   }
 
   //*****************************************************************************/
   // expandPath
   //*****************************************************************************/
-  // [USO] MPL: stdio.hpp(12), configure.hpp, gnuplot.hpp, histogram.hpp | COBBS: cells4x.cpp(2), cells4xLineage.cpp(2), cayley.cpp, maat.cpp, cells.cpp | LIBS: trajectories2d.hpp(3), trajectory2d.hpp(3), io.hpp(2), inparams.hpp, points2d.hpp, +2 file  [conteggio cumulativo degli overload]
-  inline void expandPath(char * path) {
+  // Restituisce il percorso assoluto e normalizzato: espande "~" e "~/...",
+  // completa i percorsi relativi con la cartella corrente, toglie "." ".."
+  // e le barre doppie o finali. I link simbolici vengono risolti per la parte
+  // del percorso che esiste (std::filesystem::weakly_canonical): il percorso
+  // puo' quindi non esistere ancora.
+  [[nodiscard]] inline std::string expandPath(const std::string & path) {
 
-    // contratto: path deve avere capienza almeno PATH_MAX+1
-    char buff[PATH_MAX+1];
+    namespace fs = std::filesystem;
 
-    expandPath(path, buff);
+    fs::path expanded;
 
-    strcpy(path, buff);
+    if(path == "~")                    expanded = util::homeDirectory();
+    else if(path.rfind("~/", 0) == 0)  expanded = fs::path(util::homeDirectory()) / path.substr(2);
+    else                               expanded = path;
+
+    std::error_code ec;
+
+    fs::path absolute = fs::absolute(expanded, ec);
+
+    if(ec) {
+      fprintf(stderr, "mpl::io::expandPath() error: cannot resolve '%s': %s\n", path.c_str(), ec.message().c_str());
+      abort();
+    }
+
+    fs::path canonical = fs::weakly_canonical(absolute, ec);
+
+    // se il filesystem non risponde (permessi, ...) resta la forma lessicale
+    if(ec) canonical = absolute.lexically_normal();
+
+    std::string result = canonical.string();
+
+    // niente barra finale, tranne che per la radice
+    while(result.size() > 1 && result.back() == '/') result.pop_back();
+
+    return result;
 
   }
-  
-  //*****************************************************************************/
-  // expandPath
-  //*****************************************************************************/
-  // [USO] MPL: stdio.hpp(12), configure.hpp, gnuplot.hpp, histogram.hpp | COBBS: cells4x.cpp(2), cells4xLineage.cpp(2), cayley.cpp, maat.cpp, cells.cpp | LIBS: trajectories2d.hpp(3), trajectory2d.hpp(3), io.hpp(2), inparams.hpp, points2d.hpp, +2 file  [conteggio cumulativo degli overload]
-  inline void expandPath(std::string & path) {
-
-    char buff[PATH_MAX+1];
-
-    expandPath(path.c_str(), buff); 
-
-    path = buff;
-
-  }
-  
-  //*****************************************************************************/
-  // expandPath
-  //*****************************************************************************/
-  // [USO] MPL: stdio.hpp(12), configure.hpp, gnuplot.hpp, histogram.hpp | COBBS: cells4x.cpp(2), cells4xLineage.cpp(2), cayley.cpp, maat.cpp, cells.cpp | LIBS: trajectories2d.hpp(3), trajectory2d.hpp(3), io.hpp(2), inparams.hpp, points2d.hpp, +2 file  [conteggio cumulativo degli overload]
-  inline std::string expandPath(const std::string & path) {
-
-    char buff[PATH_MAX+1];
-
-    expandPath(path.c_str(), buff);
-
-    return std::string(buff);
-    
-  }
-
-  //*****************************************************************************/
-  // expandPath
-  //*****************************************************************************/
-  // [USO] MPL: stdio.hpp(12), configure.hpp, gnuplot.hpp, histogram.hpp | COBBS: cells4x.cpp(2), cells4xLineage.cpp(2), cayley.cpp, maat.cpp, cells.cpp | LIBS: trajectories2d.hpp(3), trajectory2d.hpp(3), io.hpp(2), inparams.hpp, points2d.hpp, +2 file  [conteggio cumulativo degli overload]
-  inline void expandPath(const std::string & srcPath, std::string & destPath) {
-
-    char buff[PATH_MAX+1];
-
-    expandPath(srcPath.c_str(), buff); 
-
-    destPath = buff;
-
-   }
-  
-  //*****************************************************************************/
-  // expandPath
-  //*****************************************************************************/
-  // [USO] MPL: stdio.hpp(12), configure.hpp, gnuplot.hpp, histogram.hpp | COBBS: cells4x.cpp(2), cells4xLineage.cpp(2), cayley.cpp, maat.cpp, cells.cpp | LIBS: trajectories2d.hpp(3), trajectory2d.hpp(3), io.hpp(2), inparams.hpp, points2d.hpp, +2 file  [conteggio cumulativo degli overload]
-  inline void expandPath(const std::string & srcPath, char * destPath) {
-
-    expandPath(srcPath.c_str(), destPath);
-
-   }
 
   //*****************************************************************************/
   // getParts
   //*****************************************************************************/
-  // [USO] COBBS: cells.cpp
   inline std::vector<std::string> getParts(const std::filesystem::path& path) {
     
     std::vector<std::string> parts;
@@ -319,88 +189,56 @@ namespace mpl::io {
   //*****************************************************************************/
   // basename
   //*****************************************************************************/
-  // [USO] MPL: stdio.hpp(2) | COBBS: idra.cpp(11), talpa.cpp(6), corners.cpp(4), maat.cpp(4), cells4x.cpp(4), +2 file
   inline std::string basename(const std::string & filename) {
 
     return std::filesystem::path(filename).filename().string();
 
   }
 
-  //*****************************************************************************/
-  // cp
-  //*****************************************************************************/
-  // [USO] MPL: stdio.hpp(2)
-  inline void _cp(std::string srcPath, std::string dstPath) {
-
-    // http://stackoverflow.com/questions/10195343/copy-a-file-in-a-sane-safe-and-efficient-way
-    // Fastest of the variants benchmarked on 110 files of 37.8Mb each (~42s).
-
-    expandPath(srcPath);
-    expandPath(dstPath);
-
-    std::ifstream src(srcPath, std::ios::binary);
-    if(!src.good()){
-      fprintf(stderr, "mpl::io::cp() error: cannot open source file '%s': %s\n", srcPath.c_str(),  strerror(errno));
-      abort();
-    }
-
-    std::ofstream dst(dstPath, std::ios::binary);
-    if(!dst.good()){
-      fprintf(stderr, "mpl::io::cp() error: cannot open destination file '%s': %s\n", dstPath.c_str(),  strerror(errno));
-      abort();
-    }
-
-    dst << src.rdbuf();
-
-  }
-
 
   //*****************************************************************************/
   // openTempFile
   //*****************************************************************************/
-  // [USO] MPL: stdio.hpp(3) | COBBS: cayley.cpp  [conteggio cumulativo degli overload]
-  inline FILE * openTempFile(std::string & outPath, const char * /*mode*/) {
-    
-    char path[] = "/tmp/tmpfileXXXXXX";
-      
-    // le XXXXXX vengono modificate a caso
-    int fd = mkstemp(path);
-      
-    if(fd == -1) {
-      perror("mpl::io::openTempFile() error: cannot create the temporary file");
+  // Crea un file nuovo nella cartella temporanea del sistema e lo apre;
+  // outPath riceve il suo percorso. Restituisce nullptr se non ci riesce.
+  inline FILE * openTempFile(std::string & outPath, const std::string & mode = "w") {
+
+    std::error_code ec;
+
+    std::filesystem::path folder = std::filesystem::temp_directory_path(ec);
+
+    if(ec) {
+      fprintf(stderr, "mpl::io::openTempFile() error: cannot find the temporary directory: %s\n", ec.message().c_str());
       return nullptr;
     }
 
-    outPath = path;  // Salva il percorso del file temporaneo
-    
-    FILE * file = fdopen(fd, "w");  // Converte il file descriptor in FILE*
+    // mkstemp sostituisce le XXXXXX e crea il file in modo atomico
+    std::string path = (folder / "mpl_XXXXXX").string();
 
-    if(!file) {
-      perror("mpl::io::openTempFile() error: cannot open the temporary file");
-      close(fd);
+    int fd = mkstemp(path.data());
+
+    if(fd == -1) {
+      fprintf(stderr, "mpl::io::openTempFile() error: cannot create the temporary file: %s\n", strerror(errno));
+      return nullptr;
+    }
+
+    outPath = path;
+
+    FILE * file = fdopen(fd, mode.c_str());
+
+    if(file == nullptr) {
+      fprintf(stderr, "mpl::io::openTempFile() error: cannot open the temporary file: %s\n", strerror(errno));
+      ::close(fd);
     }
 
     return file;
-    
-  }
 
-  //*****************************************************************************/
-  // openTempFile
-  //*****************************************************************************/
-  // [USO] MPL: stdio.hpp(3) | COBBS: cayley.cpp  [conteggio cumulativo degli overload]
-  inline FILE * openTempFile(const char * mode) {
-    
-    std::string outPath;
-
-    return openTempFile(outPath, mode);
-    
   }
 
 
   //*****************************************************************************/
   // isDirectory
   //*****************************************************************************/
-  // [USO] MPL: stdio.hpp | LIBS: io.hpp
   inline bool isDirectory(const std::string & path) {
 
     std::error_code ec;
@@ -416,22 +254,22 @@ namespace mpl::io {
 
   }
 
+
   //*****************************************************************************/
   // exists
   //*****************************************************************************/
-  // [USO] MPL: stdio.hpp(2) | COBBS: cells4xLineage.cpp(2), cells.cpp(2), gui.hpp(2), maat.cpp, cells4x.cpp, +1 file  [conteggio cumulativo degli overload]
-  inline bool exists(std::string path) {
-    
-    expandPath(path);
-    
-    return std::filesystem::exists(path);
-    
+  inline bool exists(const std::string & path) {
+
+    std::error_code ec;
+
+    return std::filesystem::exists(expandPath(path), ec);
+
   }
+
 
   //*****************************************************************************/
   // isFile
   //*****************************************************************************/
-  // [USO] MPL: stdio.hpp
   inline bool isFile(const std::string & path){
 
     std::error_code ec;
@@ -447,82 +285,96 @@ namespace mpl::io {
 
   }
 
+
   //****************************************************************************/
   // cp
   //****************************************************************************/
-  // [USO] MPL: stdio.hpp(2) | COBBS: cells.cpp(7), temi.cpp(6), tofu.cpp(4), dynamicCicero.cpp(4), cells4x.cpp(3), +7 file  [nome comune: possibili falsi positivi; conteggio cumulativo degli overload]
+  // Copia inputFile nella cartella outputFolder, col nome outputFileName;
+  // un file gia' presente viene sovrascritto.
   inline void cp(const std::string & inputFile, const std::string & outputFolder, const std::string & outputFileName) {
 
-    // Mi creo la la path
-    std::string ouputFile = outputFolder + "/" + outputFileName;
+    const std::string source      = expandPath(inputFile);
+    const std::string destination = expandPath(outputFolder + "/" + outputFileName);
 
-    // Copio il file di traiettorie
-    _cp(inputFile, ouputFile);
+    std::error_code ec;
+
+    std::filesystem::copy_file(source, destination, std::filesystem::copy_options::overwrite_existing, ec);
+
+    if(ec) {
+      fprintf(stderr, "mpl::io::cp() error: cannot copy '%s' to '%s': %s\n", source.c_str(), destination.c_str(), ec.message().c_str());
+      abort();
+    }
 
   }
 
   //****************************************************************************/
   // cp
   //****************************************************************************/
-  // [USO] MPL: stdio.hpp(2) | COBBS: cells.cpp(7), temi.cpp(6), tofu.cpp(4), dynamicCicero.cpp(4), cells4x.cpp(3), +7 file  [nome comune: possibili falsi positivi; conteggio cumulativo degli overload]
+  // Copia inputFile nella cartella outputFolder, con lo stesso nome.
   inline void cp(const std::string & inputFile, const std::string & outputFolder) {
 
-    std::string ouputFile = outputFolder + "/" + basename(inputFile);
-
-    // Copio il file di traiettorie
-    _cp(inputFile, ouputFile);
-
-  }
-
-  //*****************************************************************************/
-  // openf
-  //*****************************************************************************/
-  // [USO] MPL: loader.hpp(3), stdio.hpp(2), utils.hpp(2), configure.hpp, gnuplot.hpp, +4 file | COBBS: clustering.cpp(13), main.cpp(13), cells4xLineage.cpp(9), tofu.cpp(8), idra.cpp(8), +25 file | LIBS: cells.hpp(9), points2d.hpp(8), trajectories2d.hpp(3), trajectory2d.hpp(3), trajectories3d.hpp(2), +7 file  [nome comune: possibili falsi positivi; conteggio cumulativo degli overload]
-  inline FILE * open(const char * filepath, const char * mode) {
-    
-    char absolutePath[PATH_MAX];
-    
-    expandPath(filepath, absolutePath);
-        
-    //printf("filepath %s | absolutePath %s\n", filepath, absolutePath);
-        
-    FILE * file = fopen(absolutePath, mode);
-    
-    if(file==NULL) {
-      fprintf(stderr, "mpl::io::open() error: cannot open file '%s': %s\n", absolutePath, strerror(errno));
-      abort();
-    }
-    
-    return file;
+    cp(inputFile, outputFolder, basename(inputFile));
 
   }
 
   //*****************************************************************************/
   // open
   //*****************************************************************************/
-  // [USO] MPL: loader.hpp(3), stdio.hpp(2), utils.hpp(2), configure.hpp, gnuplot.hpp, +4 file | COBBS: clustering.cpp(13), main.cpp(13), cells4xLineage.cpp(9), tofu.cpp(8), idra.cpp(8), +25 file | LIBS: cells.hpp(9), points2d.hpp(8), trajectories2d.hpp(3), trajectory2d.hpp(3), trajectories3d.hpp(2), +7 file  [nome comune: possibili falsi positivi; conteggio cumulativo degli overload]
   inline FILE * open(const std::string & filepath, const std::string & mode) {
-    
-    return open(filepath.c_str(), mode.c_str());
-    
+
+    const std::string absolutePath = expandPath(filepath);
+
+    FILE * file = fopen(absolutePath.c_str(), mode.c_str());
+
+    if(file == nullptr) {
+      fprintf(stderr, "mpl::io::open() error: cannot open file '%s': %s\n", absolutePath.c_str(), strerror(errno));
+      abort();
+    }
+
+    return file;
+
   }
-  
+
   //*****************************************************************************/
   // close
   //*****************************************************************************/
-  // [USO] MPL: ssh.hpp(16), loader.hpp(3), utils.hpp(2), configure.hpp, gnuplot.hpp, +6 file | COBBS: clustering.cpp(13), main.cpp(9), cells4xLineage.cpp(8), temi.cpp(8), tofu.cpp(7), +23 file | LIBS: cells.hpp(9), points2d.hpp(8), trajectories2d.hpp(3), trajectory2d.hpp(3), trajectories3d.hpp(2), +6 file  [nome comune: possibili falsi positivi]
   inline void close(FILE * file) {
     
-    if(file != NULL) {
+    if(file != nullptr) {
       fclose(file);
     } else { /* fprintf(stderr, "no file to close\n");*/ }
     
   }
   
   //*****************************************************************************/
+  // readLine
+  //*****************************************************************************/
+  // Legge una riga di qualunque lunghezza, compreso il carattere di fine riga
+  // (come fgets). Restituisce false quando il file e' finito.
+  inline bool readLine(FILE * file, std::string & line) {
+
+    line.clear();
+
+    // l'ultima riga puo' non avere il fine riga: la volta dopo il file e' gia' finito
+    if(feof(file) || ferror(file)) return false;
+
+    char chunk[1024];
+
+    while(fgets(chunk, sizeof(chunk), file) != nullptr) {
+
+      line += chunk;
+
+      if(line.back() == '\n') return true;
+
+    }
+
+    return !line.empty();
+
+  }
+
+  //*****************************************************************************/
   // dirname
   //*****************************************************************************/
-  // [USO] MPL: fits.hpp | COBBS: undistort.cpp, cayley.cpp, cells4x.cpp, cells4xLineage.cpp, icaro.cpp
   inline std::string dirname(const std::string & filename) {
 
     std::string parent = std::filesystem::path(filename).parent_path().string();
@@ -535,7 +387,6 @@ namespace mpl::io {
   //*****************************************************************************/
   // extension
   //*****************************************************************************/
-  // [USO] MPL: stdio.hpp(2) | COBBS: maat.cpp(2), corners.cpp, talpa.cpp, idra.cpp | LIBS: io.hpp
   inline std::string extension(const std::string & filename){
 
     // std::filesystem returns the extension including the leading dot
@@ -548,46 +399,32 @@ namespace mpl::io {
 
   }
   
+
   //*****************************************************************************/
   // name
   //*****************************************************************************/
-  // [USO] MPL: fits.hpp | COBBS: tofu.cpp(4), maat.cpp(4), cayley.cpp(3), trajectoriesCleaner.cpp(3), talpa.cpp(2), +8 file  [nome comune: possibili falsi positivi]
-  inline const std::string name(const std::string & filename) {
-    
-    std::string str = basename(filename);
-    
-    size_t lastindex = str.find_last_of(".");
-    
-    return str.substr(0, lastindex);
-    
+  // Il nome del file senza cartella e senza l'ultima estensione.
+  inline std::string name(const std::string & filename) {
+
+    return std::filesystem::path(filename).stem().string();
+
   }
-  
+
   //*****************************************************************************/
   // subdirName
   //*****************************************************************************/
-  // [USO] COBBS: talpa.cpp(7), corners.cpp(5)
-  inline const std::string subdirName(const std::string & filePath) {
+  // Il nome della cartella che contiene l'ultima componente del percorso:
+  // "/a/b/c" -> "b"; "" se non c'e'.
+  inline std::string subdirName(const std::string & filePath) {
 
-    // nome della directory che contiene l'ultima componente del path:
-    // "/a/b/c" -> "b"; se il path non ha almeno due '/' restituisce ""
-    size_t last = filePath.find_last_of('/');
-
-    if(last == std::string::npos || last == 0) return "";
-
-    size_t toPos = last - 1;
-
-    size_t fromPos = filePath.find_last_of('/', toPos);
-
-    if(fromPos == std::string::npos) return "";
-
-    return filePath.substr(fromPos + 1, toPos - fromPos);
+    return std::filesystem::path(filePath).parent_path().filename().string();
 
   }
+
   
   //*****************************************************************************/
   // subdir
   //*****************************************************************************/
-  // [USO] MPL: stdio.hpp | LIBS: io.hpp
   inline void subdir(const std::string & path, std::vector<std::string> & dirList){
 
     namespace fs = std::filesystem;
@@ -623,7 +460,6 @@ namespace mpl::io {
   //*****************************************************************************/
   // getFilePath
   //*****************************************************************************/
-  // [USO] mai chiamata (MPL, COBBS, LIBS; CVL/OGL non usano MPL)
   inline std::string getFilePath(FILE * file) {
 
       if(!file) return "";
@@ -655,7 +491,6 @@ namespace mpl::io {
   //*****************************************************************************/
   // ls
   //*****************************************************************************/
-  // [USO] MPL: stdio.hpp | COBBS: idra.cpp | LIBS: io.hpp(2)  [nome comune: possibili falsi positivi]
   inline void ls(const std::string & path, std::vector<std::string> & filesList, const std::string & fileExtension){
 
     namespace fs = std::filesystem;
@@ -686,42 +521,36 @@ namespace mpl::io {
       // Filter by extension (unless the filter is '*').
       if(fileExtension[0] != '*' && extension(name) != fileExtension) continue;
 
-      filesList.push_back(dirPath + "/" + name);
+      std::string filePath = dirPath;
+      filePath += '/';
+      filePath += name;
+
+      filesList.push_back(filePath);
 
     }
 
     std::sort(filesList.begin(), filesList.end());
 
   }
-  
+
   //*****************************************************************************/
-  // mkdir
+  // dirmk
   //*****************************************************************************/
-  // [USO] MPL: stdio.hpp(5) | COBBS: idra.cpp(9), cells.cpp(5), cells4xLineage.cpp(3), icaro.cpp(3), talpa.cpp(2), +17 file
-  inline int dirmk(const char * format, ...){
+  // Crea la cartella e quelle intermedie che mancano, con permessi 0755.
+  // Restituisce 0, oppure -1 in caso di errore.
+  inline int dirmk(const std::string & directory) {
 
     namespace fs = std::filesystem;
 
-    char path[PATH_MAX];
-
-    va_list ap;
-
-    va_start(ap, format);
-
-    vsnprintf(path, PATH_MAX, format, ap);
-
-    va_end(ap);
-
-    expandPath(path, path);
+    const std::string path = expandPath(directory);
 
     std::error_code ec;
 
     // If the path already exists it must be a directory.
-    // [USO] MPL: stdio.hpp(2) | COBBS: cells4xLineage.cpp(2), cells.cpp(2), gui.hpp(2), maat.cpp, cells4x.cpp, +1 file  [conteggio cumulativo degli overload]
     if(fs::exists(path, ec)) {
 
       if(!fs::is_directory(path, ec)) {
-        fprintf(stderr, "mpl::io::dirmk() error: '%s' exists but is not a directory\n", path);
+        fprintf(stderr, "mpl::io::dirmk() error: '%s' exists but is not a directory\n", path.c_str());
         return -1;
       }
 
@@ -731,7 +560,7 @@ namespace mpl::io {
       fs::create_directories(path, ec);
 
       if(ec) {
-        fprintf(stderr, "mpl::io::dirmk() error: cannot create directory '%s': %s\n", path, ec.message().c_str());
+        fprintf(stderr, "mpl::io::dirmk() error: cannot create directory '%s': %s\n", path.c_str(), ec.message().c_str());
         return -1;
       }
 
@@ -745,20 +574,41 @@ namespace mpl::io {
     fs::permissions(path, mode, ec);
 
     if(ec) {
-      fprintf(stderr, "mpl::io::dirmk() error: chmod('%s') failed: %s\n", path, ec.message().c_str());
+      fprintf(stderr, "mpl::io::dirmk() error: chmod('%s') failed: %s\n", path.c_str(), ec.message().c_str());
       return -1;
     }
 
     return 0;
 
   }
-  
-  inline int dirmk(const std::string & path){ return dirmk(path.c_str()); }
+
+  //*****************************************************************************/
+  // dirmk
+  //*****************************************************************************/
+  // Forma printf: dirmk("%s/run_%03d", folder.c_str(), index). Serve almeno
+  // un argomento dopo il formato: un percorso gia' pronto va passato come
+  // std::string, cosi' un suo eventuale '%' non viene interpretato.
+  template <class First, class ... Rest>
+  inline int dirmk(const char * format, First first, Rest ... rest) {
+
+    const int length = std::snprintf(nullptr, 0, format, first, rest ...);
+
+    if(length < 0) {
+      fprintf(stderr, "mpl::io::dirmk() error: invalid format '%s'\n", format);
+      return -1;
+    }
+
+    std::string path((size_t)length, '\0');
+
+    std::snprintf(path.data(), (size_t)length + 1, format, first, rest ...);
+
+    return dirmk(path);
+
+  }
 
 //*****************************************************************************/
 // areFilesEqual
 //*****************************************************************************/
-// [USO] mai chiamata (MPL, COBBS, LIBS; CVL/OGL non usano MPL)
 inline bool areFilesEqual(const std::string & file1, const std::string & file2) {
 
   std::ifstream f1(file1, std::ios::binary | std::ios::ate);

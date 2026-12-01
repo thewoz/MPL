@@ -23,23 +23,36 @@
 #include <cstdlib>
 #include <cstdio>
 
+#include <cmath>
+
 #include <vector>
 #include <limits>
-
-#include <opencv2/opencv.hpp>
-
-#include <mpl/math/distance.hpp>
 
 //*****************************************************************************/
 //  namespace neighbors
 //*****************************************************************************/
 namespace mpl::neighbors {
+
+  //***************************************************************************/
+  //  namespace detail
+  //***************************************************************************/
+  namespace detail {
+
+    // distanza euclidea tra due punti, senza dipendere da OpenCV. Il tipo del
+    // punto deve avere la differenza, il prodotto scalare ddot() e i
+    // confronti == e != : cv::Point_, cv::Point3_ e cv::Vec li hanno tutti
+    template <typename TA, typename TB>
+    inline double dist(const TA & a, const TB & b) {
+      const auto d = a - b;
+      return std::sqrt(static_cast<double>(d.ddot(d)));
+    }
+
+  } // namespace detail
   
   //***************************************************************************/
   //  findNeighbors()
   //***************************************************************************/
   template <typename T1, typename T2>
-  // [USO] MPL: geometry.hpp(2)
   std::vector<std::vector<size_t> > byDistance(const T1 & setA, const T2 & setB, double maxDist, std::size_t maxNeighborSize = std::numeric_limits<std::size_t>::max()){
 
     std::vector<std::vector<size_t> > neighbor(setA.size());
@@ -49,11 +62,11 @@ namespace mpl::neighbors {
 
       std::vector<size_t> & tmpNeighbor = neighbor[i];
 
-      // ciclo su tutti i punti del secono insieme
+      // ciclo su tutti i punti del secondo insieme
       for(size_t j=0; j<setB.size(); ++j){
 
         // mi calcolo la distanza tra i punti
-        double dist = cv::norm(setA[i] - setB[j]);
+        double dist = detail::dist(setA[i], setB[j]);
 
         // mi sta abbastanza vicino e non sono lo stesso punto
         if(dist <= maxDist && setA[i] != setB[j]){
@@ -82,16 +95,15 @@ namespace mpl::neighbors {
   //  metric()
   //****************************************************************************/
   template <class T>
-  // [USO] mai chiamata (MPL, COBBS, LIBS; CVL/OGL non usano MPL)
   std::vector<T> metric(const T & point, const std::vector<T> & points, double maxDist) {
     
     std::vector<T> neighbors;
     
     for(size_t i=0; i<points.size(); ++i) {
       
-      double dist = cv::norm(point - points[i]);
+      double dist = detail::dist(point, points[i]);
 
-      // Se il punto e' abbastanza vicino e i punti sono uguali
+      // Se il punto e' abbastanza vicino e non e' il punto stesso
       if(dist <= maxDist && point != points[i])
         neighbors.push_back(points[i]);
       
@@ -106,7 +118,6 @@ namespace mpl::neighbors {
   //  topological()
   //****************************************************************************/
   template <class T>
-  // [USO] mai chiamata (MPL, COBBS, LIBS; CVL/OGL non usano MPL)
   std::vector<T> topological(const T & point, const std::vector<T> & points, size_t neighborsSize) {
     
     struct dist_t {
@@ -125,7 +136,7 @@ namespace mpl::neighbors {
     // Mi calcolo le distanze tra il punto e gli altri punti
     for(size_t i=0; i<points.size(); ++i) {
       
-      double dist = cv::norm(point - points[i]);
+      double dist = detail::dist(point, points[i]);
 
       distances[i].index = i;
       distances[i].dist  = dist;

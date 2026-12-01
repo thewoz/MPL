@@ -1,0 +1,45 @@
+# clang-tidy configuration for MPL, used by `make lint`.
+#
+# Bug and performance checks only, no style. The checks switched off are the
+# ones that only produce noise on this code base:
+#   reserved-identifier            the header guards (_H_MPL_*) and the _name
+#                                  parameters are the style of the library
+#   narrowing-conversions          the conversions that matter are covered by
+#                                  the compiler (-Wconversion builds clean)
+#   signed-bitwise                 OpenCV flags and bit masks
+#   easily-swappable-parameters    (x, y), (width, height), (alpha, beta), ...
+#   exception-escape,
+#   throwing-static-initialization the library reports errors with abort(), and
+#                                  only an allocation failure can throw
+#   command-processor              running external commands (system, popen) is
+#                                  the purpose of mpl::exec, gnuplot and fits
+#   assignment-in-if-condition     if((it = find(key)) == end) is the style of
+#                                  the library
+#   insecureAPI.strcpy             every strcpy/strcat in core/stdio.hpp comes
+#                                  after an explicit length check against PATH_MAX
+#   unchecked-string-to-number...  atof/atoi on configuration and command-line
+#                                  tokens: a malformed number reads as 0, as it
+#                                  always did (see TODO.md)
+#   derived-method-shadowing...    mpl::Vec::operator= replaces the cv::Mat one
+#                                  on purpose (it checks the depth)
+#   enum-size, no-int-to-ptr       micro-optimizations that do not apply here
+Checks: >
+  -*,
+  clang-analyzer-*,
+  bugprone-*,
+  performance-*,
+  -bugprone-reserved-identifier,
+  -bugprone-narrowing-conversions,
+  -bugprone-signed-bitwise,
+  -bugprone-easily-swappable-parameters,
+  -bugprone-exception-escape,
+  -bugprone-throwing-static-initialization,
+  -bugprone-command-processor,
+  -bugprone-assignment-in-if-condition,
+  -bugprone-unchecked-string-to-number-conversion,
+  -bugprone-derived-method-shadowing-base-method,
+  -clang-analyzer-security.insecureAPI.strcpy,
+  -performance-enum-size,
+  -performance-no-int-to-ptr
+# the MPL headers only (reached through the mpl/ link), not the OpenCV ones
+HeaderFilterRegex: '.*/mpl/(mpl\.hpp|(core|math|vision)/[A-Za-z0-9]+\.hpp)$'

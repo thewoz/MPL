@@ -28,7 +28,7 @@
 #include <cmath>
 #include <cfloat>
 
-#include <opencv2/opencv.hpp>
+#include <opencv2/core.hpp>
 
 //****************************************************************************/
 // mpl::fit
@@ -40,7 +40,6 @@ namespace mpl::fit {
   // parabola() - ChatGPT
   //****************************************************************************/
   template <class T>
-  // [USO] COBBS: idra.cpp
   void parabola(const std::vector<T> & points, cv::Vec3d & coeffs, const cv::Point2d & offset = cv::Point2d(0,0)) {
 
       // Create matrices for the system of linear equations
@@ -70,7 +69,6 @@ namespace mpl::fit {
   //****************************************************************************/
   // linear()
   //****************************************************************************/
-  // [USO] MPL: fit.hpp(3) | COBBS: temi.cpp(3), syntZStat.cpp(3), zStat.cpp(2) | LIBS: trifocal.hpp  [conteggio cumulativo degli overload]
   inline double linear(const std::vector<cv::Point2d> & points, cv::Vec2d & coeff) {
 
     double sumx  = 0.0;
@@ -87,7 +85,6 @@ namespace mpl::fit {
 
     double den = points.size()*sumx2 - sumx*sumx;
 
-    // [USO] MPL: utils.hpp(5), distance.hpp(3), math.hpp(2), alphaShape.hpp(2), mvee.hpp, +2 file | COBBS: cells4x.cpp(7), cells4xLineage.cpp(7), temi.cpp(3), clustering.cpp(2), como.cpp(2), +2 file | LIBS: histo2D.hpp(2), ellipse.hpp, custom_math.hpp  [conteggio cumulativo degli overload]
     if(std::abs(den) <= DBL_EPSILON * points.size() * sumx2 || points.size() < 2){
       fprintf(stderr, "mpl::fit::linear() error: singular system (less than two distinct x values)\n");
       abort();
@@ -114,7 +111,6 @@ namespace mpl::fit {
   //****************************************************************************/
   // linear()
   //****************************************************************************/
-  // [USO] MPL: fit.hpp(3) | COBBS: temi.cpp(3), syntZStat.cpp(3), zStat.cpp(2) | LIBS: trifocal.hpp  [conteggio cumulativo degli overload]
   inline double linear(const std::vector<double> & x, const std::vector<double> & y, cv::Vec2d & coeff) {
 
     double sumx  = 0.0;
@@ -138,7 +134,6 @@ namespace mpl::fit {
 
     double den = size*sumx2 - sumx*sumx;
 
-    // [USO] MPL: utils.hpp(5), distance.hpp(3), math.hpp(2), alphaShape.hpp(2), mvee.hpp, +2 file | COBBS: cells4x.cpp(7), cells4xLineage.cpp(7), temi.cpp(3), clustering.cpp(2), como.cpp(2), +2 file | LIBS: histo2D.hpp(2), ellipse.hpp, custom_math.hpp  [conteggio cumulativo degli overload]
     if(std::abs(den) <= DBL_EPSILON * size * sumx2 || size < 2){
       fprintf(stderr, "mpl::fit::linear() error: singular system (less than two distinct x values)\n");
       abort();
@@ -165,7 +160,6 @@ namespace mpl::fit {
   //****************************************************************************/
   // orear()
   //****************************************************************************/
-  // [USO] COBBS: syntZStat.cpp(3), zStat.cpp(2)
   inline double orear(const std::vector<cv::Point2d> & points, const std::vector<cv::Point2d> & sigma, cv::Vec2d & coeff, double & energy, int maxIteration = 10) {
 
     if(points.size() != sigma.size()){
@@ -182,7 +176,6 @@ namespace mpl::fit {
     double oldA = coeff[1];
     double oldB = coeff[0];
 
-    double ao = coeff[1];
     double bo = coeff[0];
 
     for(int j=0; j<maxIteration; ++j) {
@@ -216,14 +209,13 @@ namespace mpl::fit {
       }
 
       bo = (t1 * t2 - t3 * t4) / det;
-      ao = (t4 - (bo * t3))  / t1;
+      const double ao = (t4 - (bo * t3)) / t1;
 
       // aggiorno sempre i coefficienti (anche all'ultima iterazione utile)
       coeff[1] = ao;
       coeff[0] = bo;
 
       // convergenza rispetto all'iterazione precedente
-      // [USO] MPL: utils.hpp(5), distance.hpp(3), math.hpp(2), alphaShape.hpp(2), mvee.hpp, +2 file | COBBS: cells4x.cpp(7), cells4xLineage.cpp(7), temi.cpp(3), clustering.cpp(2), como.cpp(2), +2 file | LIBS: histo2D.hpp(2), ellipse.hpp, custom_math.hpp  [conteggio cumulativo degli overload]
       if(std::abs(oldA - ao) <= 0.0000001 && std::abs(oldB - bo) <= 0.0000001 ) {
         break;
       }

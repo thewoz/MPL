@@ -25,10 +25,11 @@
 
 #include <string>
 #include <vector>
+#include <map>
 #include <any>
 #include <variant>
 
-#include <opencv2/opencv.hpp>
+#include <mpl/core/opencv.hpp>
 
 
 //*****************************************************************************/
@@ -63,7 +64,6 @@ namespace mpl {
     
     T value;
     
-    // [USO] MPL: cameraSystem.hpp(12), opt.hpp(10), curl.hpp(8), params.hpp(7), opt.cpp(3), +6 file | COBBS: dynamicDebug.cpp(39), cells.cpp(36), undistort.cpp(33), main.cpp(29), cells4xLineage.cpp(24), +29 file | LIBS: points2d.hpp(38), points3d.hpp(20), track.hpp(14), handmatch.hpp(13), param.hpp(12), +10 file  [nome comune: possibili falsi positivi; conteggio cumulativo degli overload]
     T & get()  { return value; }
     
     
@@ -72,12 +72,15 @@ namespace mpl {
   typedef param_t<int>         int_t;
   typedef param_t<double>      real_t;
   typedef param_t<bool>        bool_t;
-  typedef param_t<cv::Mat>     image_t;
   typedef param_t<std::string> string_t;
+
+#ifdef MPL_HAS_OPENCV
+  typedef param_t<cv::Mat>     image_t;
   typedef param_t<cv::Mat>     mat_t;
   typedef param_t<cv::Point2f> point2d_t;
   typedef param_t<cv::Point3f> point3d_t;
   typedef param_t<cv::Size>    size2d_t;
+#endif
 
   
   class options_t : public param_t<std::string>{
@@ -120,7 +123,6 @@ namespace mpl {
       
     }
   
-    // [USO] MPL: opt.hpp(2), params.hpp, tests.cpp  [nome comune: possibili falsi positivi; conteggio cumulativo degli overload]
     bool check() {
       
       if(param_t<T>::value >= _min && param_t<T>::value <= _max) return true;
@@ -130,9 +132,7 @@ namespace mpl {
       
     }
     
-    // [USO] MPL: orientation.hpp(4), params.hpp, range.hpp, multifit.hpp | COBBS: gui.hpp(9), main.cpp(5), histo.cpp, icaro.cpp, temi.cpp, +1 file | LIBS: trajectory2d.hpp(5), candidates.hpp(2), ellipse.hpp(2), worker.hpp  [nome comune: possibili falsi positivi; conteggio cumulativo degli overload]
     T min() const { return _min; }
-    // [USO] MPL: orientation.hpp(12), reconstruction.hpp(9), range.hpp(3), loader.hpp(2), math.hpp(2), +4 file | COBBS: gui.hpp(21), dynamicDebug.cpp(10), main.cpp(10), cells.cpp(4), icaro.cpp(3), +5 file | LIBS: trajectory2d.hpp(5), cells.hpp, trifocal.hpp, ellipse.hpp, worker.hpp, +1 file  [nome comune: possibili falsi positivi; conteggio cumulativo degli overload]
     T max() const { return _max; }
 
   };
@@ -143,10 +143,13 @@ namespace mpl {
   
   typedef param_t<std::vector<int>>         int_vector_t;
   typedef param_t<std::vector<double>>      real_vector_t;
-  typedef param_t<std::vector<cv::Mat>>     img_vector_t;
   typedef param_t<std::vector<std::string>> string_vector_t;
+
+#ifdef MPL_HAS_OPENCV
+  typedef param_t<std::vector<cv::Mat>>     img_vector_t;
   typedef param_t<std::vector<cv::Point2f>> point2d_vector_t;
   typedef param_t<std::vector<cv::Point3f>> point3d_vector_t;
+#endif
   
   template <class T>
   using vector_t = param_t<std::vector<T>>;
@@ -169,7 +172,6 @@ namespace mpl {
     
     
     template <class T>
-    // [USO] MPL: orientation.hpp(4), params.hpp, range.hpp, multifit.hpp | COBBS: gui.hpp(9), main.cpp(5), histo.cpp, icaro.cpp, temi.cpp, +1 file | LIBS: trajectory2d.hpp(5), candidates.hpp(2), ellipse.hpp(2), worker.hpp  [nome comune: possibili falsi positivi; conteggio cumulativo degli overload]
     T min(const std::string & key){
 
       try {
@@ -195,7 +197,6 @@ namespace mpl {
     }
     
     template <class T>
-    // [USO] MPL: orientation.hpp(12), reconstruction.hpp(9), range.hpp(3), loader.hpp(2), math.hpp(2), +4 file | COBBS: gui.hpp(21), dynamicDebug.cpp(10), main.cpp(10), cells.cpp(4), icaro.cpp(3), +5 file | LIBS: trajectory2d.hpp(5), cells.hpp, trifocal.hpp, ellipse.hpp, worker.hpp, +1 file  [nome comune: possibili falsi positivi; conteggio cumulativo degli overload]
     T max(const std::string & key){
 
       try {
@@ -221,7 +222,6 @@ namespace mpl {
     }
     
     template <class T>
-    // [USO] MPL: opt.hpp(2), params.hpp, tests.cpp  [nome comune: possibili falsi positivi; conteggio cumulativo degli overload]
     bool check(const std::string & key){
 
       try {
@@ -247,7 +247,6 @@ namespace mpl {
     }
     
     template <class T>
-    // [USO] MPL: cameraSystem.hpp(12), opt.hpp(10), curl.hpp(8), params.hpp(7), opt.cpp(3), +6 file | COBBS: dynamicDebug.cpp(39), cells.cpp(36), undistort.cpp(33), main.cpp(29), cells4xLineage.cpp(24), +29 file | LIBS: points2d.hpp(38), points3d.hpp(20), track.hpp(14), handmatch.hpp(13), param.hpp(12), +10 file  [nome comune: possibili falsi positivi; conteggio cumulativo degli overload]
     T & get(const std::string & key) {
 
       try {
@@ -273,7 +272,6 @@ namespace mpl {
     }
 
     template <class T>
-    // [USO] MPL: cameraSystem.hpp(12), opt.hpp(10), curl.hpp(8), params.hpp(7), opt.cpp(3), +6 file | COBBS: dynamicDebug.cpp(39), cells.cpp(36), undistort.cpp(33), main.cpp(29), cells4xLineage.cpp(24), +29 file | LIBS: points2d.hpp(38), points3d.hpp(20), track.hpp(14), handmatch.hpp(13), param.hpp(12), +10 file  [nome comune: possibili falsi positivi; conteggio cumulativo degli overload]
     const T & get(const std::string & key) const {
 
       try {

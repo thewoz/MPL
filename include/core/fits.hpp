@@ -27,7 +27,7 @@
 #include <array>
 #include <map>
 
-#include <opencv2/opencv.hpp>
+#include <opencv2/core.hpp>
 
 #include <fitsio.h>
 
@@ -51,7 +51,6 @@ namespace mpl {
     // shellQuote - racchiude una stringa tra apici singoli per la shell,
     //              gestendo gli apici singoli contenuti nel path
     //*****************************************************************************/
-    // [USO] MPL: fits.hpp(2)
     inline std::string shellQuote(const std::string & str) {
 
       std::string quoted = "'";
@@ -61,13 +60,12 @@ namespace mpl {
         else          quoted += c;
       }
 
-      quoted += "'";
+      quoted += '\'';
 
       return quoted;
 
     }
 
-    // [USO] MPL: fits.hpp(3)  [conteggio cumulativo degli overload]
     inline bool solveField(const std::string & filename, const std::string & _output = "") {
 
       bool solved = false;
@@ -87,19 +85,17 @@ namespace mpl {
       FILE * fp = popen(command.c_str(), "r");
       
       // controllo se mi da errore
-      if(fp == NULL) {
+      if(fp == nullptr) {
         fprintf(stderr, "mpl::fits::solveField() error: cannot open pipe\n");
         abort();
       }
       
-      char line[PATH_MAX];
+      std::string line;
       
       // leggo cosa passa sulla pipe
-      // [USO] COBBS: cells4xLineage.cpp(3), FromDynamicLinksLabelToDynamicLinksId.cpp, FromPijkLabelToPijkId.cpp, FromPijkToTrajectories.cpp, zero.cpp, +2 file | LIBS: cells.hpp(4), exparams.hpp, points2d.hpp
-      while(fgets(line, PATH_MAX, fp) != NULL){
+      while(mpl::io::readLine(fp, line)){
         //printf("%s", line);
-        // [USO] MPL: profile.hpp(2) | COBBS: CreateDiff.cpp(2)
-        if(strncmp(line, "Field 1: solved", strlen("Field 1: solved")) == 0) {
+        if(line.rfind("Field 1: solved", 0) == 0) {
           solved = true;
           //break;
         }
@@ -107,7 +103,6 @@ namespace mpl {
       }
       
       // Chiudo la pipe
-      // [USO] MPL: gnuplot.hpp
       if(pclose(fp) == -1) {
         fprintf(stderr, "mpl::fits::solveField() error: cannot close pipe\n");
         abort();
@@ -143,7 +138,6 @@ namespace mpl {
     //*****************************************************************************/
     // splitFitsCard
     //*****************************************************************************/
-    // [USO] MPL: fits.hpp
     std::array<std::string,3> splitFitsCard(const std::string & str) {
       
       int mode = 0;
@@ -166,13 +160,12 @@ namespace mpl {
     //*****************************************************************************/
     // Read the header of a FITS file
     //*****************************************************************************/
-    // [USO] MPL: fits.hpp
     void readFitsHeader(fitsfile * fptr) {
       
-      // Standard string lengths defined in fitsioc.h
+      // Standard string lengths defined in fitsio.h
       char card[FLEN_CARD];
       
-      // Status of the fitio functions
+      // Status of the cfitsio functions
       int status = 0;
       
       // Not used
@@ -192,7 +185,7 @@ namespace mpl {
           abort();
         }
         
-        // Print the found keywork
+        // Print the found keyword
         for(int j = 1; j <= nkeys; ++j) {
           
           if(fits_read_record(fptr, j, card, &status)) {
@@ -236,7 +229,6 @@ namespace mpl {
     //*****************************************************************************/
     // Read a FITS image
     //*****************************************************************************/
-    // [USO] MPL: fits.hpp
     void readFitsImage() {
       
       // Pointer to the FITS file
@@ -245,13 +237,13 @@ namespace mpl {
       // Status of the fits functions
       int status = 0;
       
-      // Open the fit file
+      // Open the FITS file
       if(fits_open_file(&fptr, filepath.c_str(), READONLY, &status)) {
         fits_report_error(stderr, status);
         abort();
       }
       
-      // Read the fit header
+      // Read the FITS header
       readFitsHeader(fptr);
       
       // Alloco lo spazio in opencv
@@ -278,7 +270,7 @@ namespace mpl {
 // a bias of 32768),  this routine is reading the values into a
 // float array.   Cfitsio automatically performs the datatype
 // conversion in cases like this.
-        if(fits_read_img(fptr, TFLOAT, fpixel, width, NULL, rowPtr, NULL, &status) ){
+        if(fits_read_img(fptr, TFLOAT, fpixel, width, nullptr, rowPtr, nullptr, &status) ){
           fits_report_error(stderr, status);
           abort();
         }
@@ -303,7 +295,7 @@ namespace mpl {
       if(fits_close_file(fptr, &status)) {
         fits_report_error(stderr, status);
         abort();
-      } else { fptr = NULL; }
+      } else { fptr = nullptr; }
       
       tmp.convertTo(*this, CV_8UC1, 255.0/(datamax-datamin), -255.0*datamin/(datamax-datamin));
       
@@ -321,7 +313,6 @@ namespace mpl {
     //*****************************************************************************/
     // load
     //*****************************************************************************/
-    // [USO] MPL: configure.hpp(2), fits.hpp, ssh.hpp, testVision.cpp, tests.cpp, +1 file | COBBS: main.cpp(10), cells4xLineage.cpp(9), cells4x.cpp(7), trajectoriesDebug.cpp(4), dynamicCicero.cpp(3), +18 file | LIBS: handmatch.hpp(6), landmark.hpp(4), exparams.hpp(4), inparams.hpp(3), worker.hpp(3), +6 file  [nome comune: possibili falsi positivi]
     cv::Mat load(const std::string & _filepath) {
       
       // Mi segno il path dell'immagine per solveField()
@@ -338,7 +329,6 @@ namespace mpl {
     //*****************************************************************************/
     // solveField
     //*****************************************************************************/
-    // [USO] MPL: fits.hpp(3)  [conteggio cumulativo degli overload]
     bool solveField() { return mpl::fits::solveField(filepath); }
     
   };

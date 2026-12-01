@@ -27,7 +27,8 @@
 #include <cmath>
 #include <cfloat>
 
-#include <opencv2/opencv.hpp>
+#include <opencv2/core.hpp>
+#include <opencv2/calib3d.hpp>
 
 #include <mpl/vision/utils.hpp>
 
@@ -83,7 +84,6 @@ namespace mpl::vision {
     // La modelview OpenGL (column-major) e' [R | T] con T vettore di
     // traslazione della trasformazione mondo->camera (P = K [R | T])
     //****************************************************************************/
-    // [USO] MPL: camera.hpp(2)
     inline void updateGlMatrices(const cv::Mat & rotationalMatrix) {
 
       const double * _R = (const double *) rotationalMatrix.data;
@@ -123,7 +123,6 @@ namespace mpl::vision {
     // La direzione opposta (P -> K, R, T) e' updateFromProjection(), usata
     // da setProjectionMatrix() e dai loader.
     //****************************************************************************/
-    // [USO] MPL: camera.hpp(28) | COBBS: cells.cpp(15), cells4x.cpp(6), cells4xLineage.cpp(6), gui.hpp(5), simulaZ.cpp(3), +2 file  [nome comune: possibili falsi positivi]
     inline void update() {
 
       cv::Mat rotationalMatrix;
@@ -154,7 +153,6 @@ namespace mpl::vision {
     // vettore omogeneo 4x1: va diviso per la quarta componente; il vettore
     // di traslazione della trasformazione mondo->camera e' t = -R*C
     //****************************************************************************/
-    // [USO] MPL: camera.hpp(5)
     inline void updateFromProjection() {
 
       cv::Mat rotationalMatrix;
@@ -164,7 +162,6 @@ namespace mpl::vision {
 
       double cw = C4.at<double>(3);
 
-      // [USO] MPL: utils.hpp(5), distance.hpp(3), math.hpp(2), alphaShape.hpp(2), mvee.hpp, +2 file | COBBS: cells4x.cpp(7), cells4xLineage.cpp(7), temi.cpp(3), clustering.cpp(2), como.cpp(2), +2 file | LIBS: histo2D.hpp(2), ellipse.hpp, custom_math.hpp
       if(std::abs(cw) <= DBL_EPSILON) {
         fprintf(stderr, "mpl::vision::camera_t::updateFromProjection() error: degenerate projection matrix (camera center at infinity)\n");
         abort();
@@ -218,7 +215,6 @@ namespace mpl::vision {
     //****************************************************************************/
     // set/get focal length
     //****************************************************************************/
-    // [USO] mai chiamata (MPL, COBBS, LIBS; CVL/OGL non usano MPL)  [conteggio cumulativo degli overload]
     inline void setFocalLength(double value) {
       
       ((double*)K.data)[0] = ((double*)K.data)[4] = value / pixelSize;
@@ -229,7 +225,6 @@ namespace mpl::vision {
     
     }
     
-    // [USO] mai chiamata (MPL, COBBS, LIBS; CVL/OGL non usano MPL)  [conteggio cumulativo degli overload]
     inline void setFocalLength(double valueX, double valueY) {
       
       ((double*)K.data)[0] = valueX / pixelSize;
@@ -241,7 +236,6 @@ namespace mpl::vision {
       
     }
 
-    // [USO] mai chiamata (MPL, COBBS, LIBS; CVL/OGL non usano MPL)  [conteggio cumulativo degli overload]
     template<typename type> inline type getFocalLength() const {
       
       static_assert(std::is_same<type, cv::Point_<float>   >::value ||
@@ -256,14 +250,12 @@ namespace mpl::vision {
       
     }
     
-    // [USO] mai chiamata (MPL, COBBS, LIBS; CVL/OGL non usano MPL)  [conteggio cumulativo degli overload]
     template <typename type> inline void getFocalLength(type & valueX, type & valueY) const { valueX = focalLength.x; valueY = focalLength.y; }
     
     
     //****************************************************************************/
     // set/get omega
     //****************************************************************************/
-    // [USO] COBBS: temi.cpp(2) | LIBS: inparams.hpp  [conteggio cumulativo degli overload]
     inline void setOmega(double value) {
       
       ((double*)K.data)[0] = ((double*)K.data)[4] = value;
@@ -274,7 +266,6 @@ namespace mpl::vision {
       
     }
     
-    // [USO] COBBS: temi.cpp(2) | LIBS: inparams.hpp  [conteggio cumulativo degli overload]
     inline void setOmega(double valueX, double valueY) {
       
       ((double*)K.data)[0] = valueX;
@@ -286,7 +277,6 @@ namespace mpl::vision {
       
     }
     
-    // [USO] MPL: testVision.cpp, tests.cpp | COBBS: calibration.cpp(3)  [conteggio cumulativo degli overload]
     template<typename type> inline type getOmega() const {
       
       static_assert(std::is_same<type, cv::Point_<float>   >::value ||
@@ -301,13 +291,11 @@ namespace mpl::vision {
       
     }
     
-    // [USO] MPL: testVision.cpp, tests.cpp | COBBS: calibration.cpp(3)  [conteggio cumulativo degli overload]
     template <typename type> inline void getOmega(type & valueX, type & valueY) const { valueX = ((double*)K.data)[0]; valueY = ((double*)K.data)[4]; }
     
     //****************************************************************************/
     // set/get sensor (size and pixelsize)
     //****************************************************************************/
-    // [USO] mai chiamata (MPL, COBBS, LIBS; CVL/OGL non usano MPL)
     inline void setSensor(int width, int height, double pixelsize, bool initOpticalCenter = true){
       
       sensor.width  = width;
@@ -328,34 +316,24 @@ namespace mpl::vision {
       
     }
     
-                             // [USO] MPL: camera.hpp(2)  [conteggio cumulativo degli overload]
                              inline cv::Size getSensorSize()                            const { return sensor; }
-                             // [USO] MPL: camera.hpp(2)  [conteggio cumulativo degli overload]
                              inline void     getSensorSize(cv::Size & size)             const { size = sensor; }
-    // [USO] MPL: camera.hpp(2)  [conteggio cumulativo degli overload]
     template <typename type> inline void     getSensorSize(type & width, type & height) const { width  = sensor.width; height = sensor.height; }
     
 
-    // [USO] MPL: camera.hpp(2)  [conteggio cumulativo degli overload]
     inline double getPixelSize()                   const { return pixelSize;       }
-    // [USO] MPL: camera.hpp(2)  [conteggio cumulativo degli overload]
     inline void   getPixelSize(double & pixelsize) const { pixelsize = pixelSize; }
-    // [USO] MPL: camera.hpp(2)  [conteggio cumulativo degli overload]
     inline void   getPixelSize(float  & pixelsize) const { pixelsize = (float)pixelSize; }
 
-    // [USO] mai chiamata (MPL, COBBS, LIBS; CVL/OGL non usano MPL)  [conteggio cumulativo degli overload]
     template <typename T1, typename T2> inline void getSensor(T1 & width, T1 & height, T2 & pixelsize) const { getSensorSize(width, height); getPixelSize(pixelsize); }
-    // [USO] mai chiamata (MPL, COBBS, LIBS; CVL/OGL non usano MPL)  [conteggio cumulativo degli overload]
     template <typename type>            inline void getSensor(cv::Size & size, type & pixelsize)       const { getSensorSize(size); getPixelSize(pixelsize); }
     
     
     //*****************************************************************************/
     // set/get camera optical center
     //*****************************************************************************/
-    // [USO] mai chiamata (MPL, COBBS, LIBS; CVL/OGL non usano MPL)
     inline void setOpticalCenter(double cx, double cy) { ((double*)K.data)[2] = cx; ((double*)K.data)[5] = cy; update(); }
 
-    // [USO] mai chiamata (MPL, COBBS, LIBS; CVL/OGL non usano MPL)  [conteggio cumulativo degli overload]
     template<typename type> inline type getOpticalCenter() const {
       
       static_assert(std::is_same<type, cv::Point_<float>   >::value ||
@@ -370,53 +348,38 @@ namespace mpl::vision {
       
     }
     
-    // [USO] mai chiamata (MPL, COBBS, LIBS; CVL/OGL non usano MPL)  [conteggio cumulativo degli overload]
     template <typename type> inline void getOpticalCenter(type & valueX, type & valueY) const { valueX =  ((double*)K.data)[2]; valueY =  ((double*)K.data)[5]; }
 
     
     //****************************************************************************/
     // set/get distortion coefficients
     //****************************************************************************/
-    // [USO] mai chiamata (MPL, COBBS, LIBS; CVL/OGL non usano MPL)
     inline void setDistortionCoefficients(double k1, double k2, double p1, double p2, double k3 = 0.0, double k4 = 0.0, double k5 = 0.0, double k6 = 0.0){
       distCoeffs[0] = k1; distCoeffs[1] = k2; distCoeffs[2] = p1; distCoeffs[3] = p2;
       distCoeffs[4] = k3; distCoeffs[5] = k4; distCoeffs[6] = k5; distCoeffs[7] = k6;
     }
     
-    // [USO] MPL: cameraSystem.hpp(2)  [conteggio cumulativo degli overload]
     inline const std::vector<double> & getDistortionCoefficients() const { return distCoeffs; }
-    // [USO] MPL: cameraSystem.hpp(2)  [conteggio cumulativo degli overload]
     inline void getDistortionCoefficients(std::vector<double> & arg) const { arg = distCoeffs; }
 
     
     //****************************************************************************/
     // set/update/get translation vector
     //****************************************************************************/
-    // [USO] MPL: testVision.cpp(5), tests.cpp(5)  [conteggio cumulativo degli overload]
     inline void setTranslation(double x, double y, double z)  {                         T[0] = x;      T[1] = y;      T[2] = z;      update(); }
-    // [USO] MPL: testVision.cpp(5), tests.cpp(5)  [conteggio cumulativo degli overload]
     template<typename type> inline void setTranslation(const cv::Point3_<type> & arg) { T[0] = arg.x;  T[1] = arg.y;  T[2] = arg.z;  update(); }
-    // [USO] MPL: testVision.cpp(5), tests.cpp(5)  [conteggio cumulativo degli overload]
     template<typename type> inline void setTranslation(const cv::Vec<type,3>   & arg) { T[0] = arg[0]; T[1] = arg[1]; T[2] = arg[2]; update(); }
 
-                            // [USO] MPL: camera.hpp(4)  [conteggio cumulativo degli overload]
                             inline void updateTranslation(double x, double y, double z)  { T[0] += x;      T[1] += y;      T[2] += z;      update(); }
-    // [USO] MPL: camera.hpp(4)  [conteggio cumulativo degli overload]
     template<typename type> inline void updateTranslation(const cv::Point3_<type> & arg) { T[0] += arg.x;  T[1] += arg.y;  T[2] += arg.z;  update(); }
-    // [USO] MPL: camera.hpp(4)  [conteggio cumulativo degli overload]
     template<typename type> inline void updateTranslation(const cv::Vec<type,3>   & arg) { T[0] += arg[0]; T[1] += arg[1]; T[2] += arg[2]; update(); }
     
-    // [USO] mai chiamata (MPL, COBBS, LIBS; CVL/OGL non usano MPL)  [conteggio cumulativo degli overload]
     inline void getTranslation(double & x, double & y, double & z) const { x = T[0]; y = T[1]; z = T[2]; }
-    // [USO] mai chiamata (MPL, COBBS, LIBS; CVL/OGL non usano MPL)  [conteggio cumulativo degli overload]
     inline void getTranslation(float  & x, float  & y, float  & z) const { x = (float)T[0]; y = (float)T[1]; z = (float)T[2]; }
 
-    // [USO] mai chiamata (MPL, COBBS, LIBS; CVL/OGL non usano MPL)  [conteggio cumulativo degli overload]
     template<typename type> inline void getTranslation(cv::Point3_<type> & arg) const { arg.x  = T[0]; arg.y  = T[1]; arg.z  = T[2]; }
-    // [USO] mai chiamata (MPL, COBBS, LIBS; CVL/OGL non usano MPL)  [conteggio cumulativo degli overload]
     template<typename type> inline void getTranslation(cv::Vec<type,3>   & arg) const { arg[0] = T[0]; arg[1] = T[1]; arg[2] = T[2]; }
 
-    // [USO] mai chiamata (MPL, COBBS, LIBS; CVL/OGL non usano MPL)  [conteggio cumulativo degli overload]
     template<typename type> inline type getTranslation() const {
       
       static_assert(std::is_same<type, cv::Point3_<float>  >::value ||
@@ -435,31 +398,20 @@ namespace mpl::vision {
     //****************************************************************************/
     // set/update/get rotational angle
     //****************************************************************************/
-                            // [USO] mai chiamata (MPL, COBBS, LIBS; CVL/OGL non usano MPL)  [conteggio cumulativo degli overload]
                             inline void setRotationAngle(double x, double y, double z)  { R[0] = x;      R[1] = y;      R[2] = z;      update(); }
-    // [USO] mai chiamata (MPL, COBBS, LIBS; CVL/OGL non usano MPL)  [conteggio cumulativo degli overload]
     template<typename type> inline void setRotationAngle(const cv::Point3_<type> & arg) { R[0] = arg.x;  R[1] = arg.y;  R[2] = arg.z;  update(); }
-    // [USO] mai chiamata (MPL, COBBS, LIBS; CVL/OGL non usano MPL)  [conteggio cumulativo degli overload]
     template<typename type> inline void setRotationAngle(const cv::Vec<type,3>   & arg) { R[0] = arg[0]; R[1] = arg[1]; R[2] = arg[2]; update(); }
 
-                            // [USO] MPL: camera.hpp(4)  [conteggio cumulativo degli overload]
                             inline void updateRotationAngle(double x, double y, double z)  { R[0] += x;      R[1] += y;      R[2] += z;      update(); }
-    // [USO] MPL: camera.hpp(4)  [conteggio cumulativo degli overload]
     template<typename type> inline void updateRotationAngle(const cv::Point3_<type> & arg) { R[0] += arg.x;  R[1] += arg.y;  R[2] += arg.z;  update(); }
-    // [USO] MPL: camera.hpp(4)  [conteggio cumulativo degli overload]
     template<typename type> inline void updateRotationAngle(const cv::Vec<type,3>   & arg) { R[0] += arg[0]; R[1] += arg[1]; R[2] += arg[2]; update(); }
     
-    // [USO] MPL: testVision.cpp, tests.cpp  [conteggio cumulativo degli overload]
     inline void getRotationAngle(double & x, double & y, double & z) const { x = R[0]; y = R[1]; z = R[2]; }
-    // [USO] MPL: testVision.cpp, tests.cpp  [conteggio cumulativo degli overload]
     inline void getRotationAngle(float  & x, float  & y, float  & z) const { x = (float)R[0]; y = (float)R[1]; z = (float)R[2]; }
     
-    // [USO] MPL: testVision.cpp, tests.cpp  [conteggio cumulativo degli overload]
     template<typename type> inline void getRotationAngle(cv::Point3_<type> & arg) const { arg.x  = R[0]; arg.y  = R[1]; arg.z  = R[2]; }
-    // [USO] MPL: testVision.cpp, tests.cpp  [conteggio cumulativo degli overload]
     template<typename type> inline void getRotationAngle(cv::Vec<type,3>   & arg) const { arg[0] = R[0]; arg[1] = R[1]; arg[2] = R[2]; }
     
-    // [USO] MPL: testVision.cpp, tests.cpp  [conteggio cumulativo degli overload]
     template<typename type> inline type getRotationAngle() const {
       
       static_assert(std::is_same<type, cv::Point3_<float>  >::value ||
@@ -478,21 +430,16 @@ namespace mpl::vision {
     //****************************************************************************/
     // set/update camera position
     //****************************************************************************/
-    // [USO] MPL: testVision.cpp, tests.cpp | COBBS: icaro.cpp(2)  [conteggio cumulativo degli overload]
     inline void setPosition   (double x, double y, double z, double ro, double pi, double ya) { updateTranslation(x, y, z); updateRotationAngle(ro, pi, ya); update(); }
-    // [USO] mai chiamata (MPL, COBBS, LIBS; CVL/OGL non usano MPL)  [conteggio cumulativo degli overload]
     inline void updatePosition(double x, double y, double z, double ro, double pi, double ya) { updateTranslation(x, y, z); updateRotationAngle(ro, pi, ya); update(); }
     
-    // [USO] MPL: testVision.cpp, tests.cpp | COBBS: icaro.cpp(2)  [conteggio cumulativo degli overload]
     template<typename T1, typename T2> inline void setPosition   (const T1 & argT, const T2 & argR) { updateTranslation(argT); updateRotationAngle(argR); update(); }
-    // [USO] mai chiamata (MPL, COBBS, LIBS; CVL/OGL non usano MPL)  [conteggio cumulativo degli overload]
     template<typename T1, typename T2> inline void updatePosition(const T1 & argT, const T2 & argR) { updateTranslation(argT); updateRotationAngle(argR); update(); }
 
     
     //****************************************************************************/
     // set/get camera
     //****************************************************************************/
-    // [USO] MPL: camera.hpp
     inline void setCameraMatrix(const cv::Mat & matrix, int width, int height, double pixelsize) {
       
       //TODO:
@@ -519,16 +466,13 @@ namespace mpl::vision {
       
     }
     
-    // [USO] MPL: cameraSystem.hpp(2) | COBBS: FromParameters2Prjmat.cpp(3), calibration.cpp(3)  [conteggio cumulativo degli overload]
     inline const cv::Mat getCameraMatrix()                 const { return   K.clone(); }
-    // [USO] MPL: cameraSystem.hpp(2) | COBBS: FromParameters2Prjmat.cpp(3), calibration.cpp(3)  [conteggio cumulativo degli overload]
     inline void          getCameraMatrix(cv::Mat & matrix) const { matrix = K.clone(); }
     
     
     //****************************************************************************/
     // set/get projection matrix
     //****************************************************************************/
-    // [USO] mai chiamata (MPL, COBBS, LIBS; CVL/OGL non usano MPL)
     inline void setProjectionMatrix(const cv::Mat & matrix, int width, int height, double pixelsize){
 
       matrix.copyTo(P);
@@ -546,16 +490,13 @@ namespace mpl::vision {
 
     }
     
-    // [USO] MPL: cameraSystem.hpp(14)  [conteggio cumulativo degli overload]
     inline const cv::Mat getProjectionMatrix()                 const { return   P.clone(); }
-    // [USO] MPL: cameraSystem.hpp(14)  [conteggio cumulativo degli overload]
     inline void          getProjectionMatrix(cv::Mat & matrix) const { matrix = P.clone(); }
 
     
     //*****************************************************************************/
     // set/get rotational matrix
     //*****************************************************************************/
-    // [USO] mai chiamata (MPL, COBBS, LIBS; CVL/OGL non usano MPL)
     inline void setRotationalMatrix(const cv::Mat & matrix){
       
       //TODO:
@@ -567,38 +508,29 @@ namespace mpl::vision {
       
     }
 
-    // [USO] mai chiamata (MPL, COBBS, LIBS; CVL/OGL non usano MPL)  [conteggio cumulativo degli overload]
     inline const cv::Mat getRotationalMatrix()                 const { cv::Mat matrix; cv::Rodrigues(R, matrix); return matrix; }
-    // [USO] mai chiamata (MPL, COBBS, LIBS; CVL/OGL non usano MPL)  [conteggio cumulativo degli overload]
     inline void          getRotationalMatrix(cv::Mat & matrix) const { cv::Rodrigues(R, matrix); }
     
     
     //****************************************************************************/
     // get openGL projection matrix
     //****************************************************************************/
-    // [USO] mai chiamata (MPL, COBBS, LIBS; CVL/OGL non usano MPL)  [conteggio cumulativo degli overload]
     inline void          getGlProjection(cv::Mat & matrix)   const { matrix =           glProjectionMatrix.clone(); }
-    // [USO] mai chiamata (MPL, COBBS, LIBS; CVL/OGL non usano MPL)  [conteggio cumulativo degli overload]
     inline void          getGlProjection(const float *& ptr) const { ptr    = (float *) glProjectionMatrix.data;    }
-    // [USO] mai chiamata (MPL, COBBS, LIBS; CVL/OGL non usano MPL)  [conteggio cumulativo degli overload]
     inline const float * getGlProjection()                   const { return   (float *) glProjectionMatrix.data;    }
 
     
     //****************************************************************************/
     // get openGL modelView matrix
     //****************************************************************************/
-    // [USO] mai chiamata (MPL, COBBS, LIBS; CVL/OGL non usano MPL)  [conteggio cumulativo degli overload]
     inline void          getGlModelView(cv::Mat & matrix)   const { matrix =           glModelViewMatrix.clone(); }
-    // [USO] mai chiamata (MPL, COBBS, LIBS; CVL/OGL non usano MPL)  [conteggio cumulativo degli overload]
     inline void          getGlModelView(const float *& ptr) const { ptr    = (float *) glModelViewMatrix.data;    }
-    // [USO] mai chiamata (MPL, COBBS, LIBS; CVL/OGL non usano MPL)  [conteggio cumulativo degli overload]
     inline const float * getGlModelView()                   const { return   (float *) glModelViewMatrix.data;    }
     
     
     //*****************************************************************************/
     // initCamera
     //*****************************************************************************/
-    // [USO] MPL: camera.hpp(2)
     void initCamera(const std::string & string) {
 
       std::stringstream iss(string);
@@ -647,16 +579,14 @@ namespace mpl::vision {
     //*****************************************************************************/
     // loadCamera
     //*****************************************************************************/
-    // [USO] MPL: camera.hpp(3)  [conteggio cumulativo degli overload]
     void loadCamera(FILE * file, size_t line = 0) {
       
       std::size_t lineRead = 0;
       
-      char str[PATH_MAX];
+      std::string str;
       
       // ciclo su tutte le linee del file
-      // [USO] COBBS: cells4xLineage.cpp(3), FromDynamicLinksLabelToDynamicLinksId.cpp, FromPijkLabelToPijkId.cpp, FromPijkToTrajectories.cpp, zero.cpp, +2 file | LIBS: cells.hpp(4), exparams.hpp, points2d.hpp
-      while(fgets(str, PATH_MAX, file)){
+      while(mpl::io::readLine(file, str)){
         
         if(lineRead == line)
           initCamera(str);
@@ -679,7 +609,6 @@ namespace mpl::vision {
     //*****************************************************************************/
     // loadCamera
     //*****************************************************************************/
-    // [USO] MPL: camera.hpp(3)  [conteggio cumulativo degli overload]
     void loadCamera(const std::string & string, size_t line = 0) {
 
       FILE * input = mpl::io::open(string, "r");
@@ -693,21 +622,15 @@ namespace mpl::vision {
     //*****************************************************************************/
     // loadProjectionMatrix - P e' la sorgente: ricava K, R, T da P
     //*****************************************************************************/
-    // [USO] MPL: utils.hpp(3), cameraSystem.hpp, camera.hpp
     inline void initProjectionMatrix(const std::string & string){ mpl::vision::initProjectionMatrix(string, P); updateFromProjection(); }
-    // [USO] MPL: utils.hpp(3), camera.hpp(2)  [conteggio cumulativo degli overload]
     inline void loadProjectionMatrix(FILE * file, std::size_t line = 0){ mpl::vision::loadProjectionMatrix(file, P, line); updateFromProjection(); }
-    // [USO] MPL: utils.hpp(3), camera.hpp(2)  [conteggio cumulativo degli overload]
     inline void loadProjectionMatrix(const std::string & file, std::size_t line = 0){ mpl::vision::loadProjectionMatrix(file, P, line); updateFromProjection(); }
 
     //*****************************************************************************/
     // loadCameraMatrix - K e' la sorgente: ricostruisce P da K, R, T
     //*****************************************************************************/
-    // [USO] MPL: utils.hpp(3), camera.hpp
     inline void initCameraMatrix(const std::string & string){ mpl::vision::initCameraMatrix(string, K); update(); }
-    // [USO] MPL: utils.hpp(3), camera.hpp(2)  [conteggio cumulativo degli overload]
     inline void loadCameraMatrix(FILE * file, std::size_t line = 0){ mpl::vision::loadCameraMatrix(file, K, line); update(); }
-    // [USO] MPL: utils.hpp(3), camera.hpp(2)  [conteggio cumulativo degli overload]
     inline void loadCameraMatrix(const std::string & file, std::size_t line = 0){ mpl::vision::loadCameraMatrix(file, K, line); update(); }
 
 
