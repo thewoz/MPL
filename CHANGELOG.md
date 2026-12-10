@@ -12,6 +12,9 @@ library now comes with a test suite, static analysis and an example. See
 
 - **Three modules.** The headers are grouped in `core/`, `math/` and
   `vision/`, and `<mpl/mpl.hpp>` includes the whole library.
+- **`math/solver.hpp`**: `mpl::solver::minimizeSoft()`, `minimizeHard()` and
+  `name()`, the solver chosen at compile time with `MPL_WITH_CPLEX` or
+  `MPL_WITH_GUROBI` (CPLEX if both are defined).
 - **`math/gurobi.hpp`**: `mpl::gurobi::minimizeSoft()` and `minimizeHard()`,
   the same functions of `math/cplex.hpp` solved with Gurobi (C API). Enabled
   in `<mpl/mpl.hpp>` by `MPL_WITH_GUROBI`. `make check-solvers` runs the two

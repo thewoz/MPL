@@ -76,7 +76,9 @@ include to enable a module, and link the library yourself:
 
 `math/cplex.hpp` and `math/gurobi.hpp` solve the same problem with the same
 functions, `minimizeSoft()` and `minimizeHard()`, in the namespaces
-`mpl::cplex` and `mpl::gurobi`: to change solver, change the include and the
+`mpl::cplex` and `mpl::gurobi`. `math/solver.hpp` gives the one chosen at
+compile time as `mpl::solver` (CPLEX if both macros are defined), so the calling
+code stays the same. Without it, to change solver, change the include and the
 namespace.
 
 `core/gnuplot.hpp` is always included and needs no library, only the `gnuplot`

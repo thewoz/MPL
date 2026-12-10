@@ -29,6 +29,7 @@
  *
  *   MPL_WITH_CPLEX   - include math/cplex.hpp     (needs IBM CPLEX)
  *   MPL_WITH_GUROBI  - include math/gurobi.hpp    (needs Gurobi)
+ *                      either of the two also gives mpl::solver (math/solver.hpp)
  *   MPL_WITH_FITS    - include core/fits.hpp      (needs cfitsio + Astrometry)
  *   MPL_WITH_SSH     - include core/ssh.hpp       (needs libssh)
  *   MPL_WITH_CURL    - include core/curl.hpp      (needs libcurl)
@@ -96,6 +97,10 @@
 
 #ifdef MPL_WITH_GUROBI
 #include <mpl/math/gurobi.hpp>     // Gurobi
+#endif
+
+#if defined(MPL_WITH_CPLEX) || defined(MPL_WITH_GUROBI)
+#include <mpl/math/solver.hpp>     // the one chosen at compile time, as mpl::solver
 #endif
 
 #ifdef MPL_WITH_FITS

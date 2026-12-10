@@ -105,13 +105,13 @@ check-no-opencv: $(TEST_INC)/$(LIBRARY_NAME)
 # header, then clang-tidy with the checks of .clang-tidy (through the two
 # programs, since the library is header-only), with the curl/ssh/fits backends enabled. Any
 # finding is an error. Needs cppcheck and clang-tidy (brew install cppcheck llvm)
-# and the libcurl/libssh/cfitsio headers. math/cplex.hpp is left out: it needs
-# IBM CPLEX (it is built by check-solvers). useInitializationList is suppressed because assigning the members
+# and the libcurl/libssh/cfitsio headers. math/cplex.hpp and math/solver.hpp are left out:
+# they need a solver (they are built by check-solvers). useInitializationList is suppressed because assigning the members
 # in the constructor body is the style of the library.
 lint: $(TEST_INC)/$(LIBRARY_NAME)
 	$(CPPCHECK) --std=c++17 --language=c++ --enable=warning,performance,portability --quiet --error-exitcode=1 --inline-suppr \
 		$(BACKEND_DEFS) --suppress=missingIncludeSystem --suppress=missingInclude --suppress=useInitializationList \
-		$(filter-out %/cplex.hpp, $(wildcard include/*/*.hpp)) $(EXAMPLE_SRC) $(TEST_SRC)
+		$(filter-out %/cplex.hpp %/solver.hpp, $(wildcard include/*/*.hpp)) $(EXAMPLE_SRC) $(TEST_SRC)
 	$(CLANG_TIDY) --quiet --warnings-as-errors='*' $(TEST_SRC) $(EXAMPLE_SRC) -- -std=c++17 $(TIDY_SYSROOT) $(BACKEND_DEFS) $(OPENCV_CFLAGS) $(BACKEND_CFLAGS) -I$(TEST_INC)
 	@echo "LINT OK"
 

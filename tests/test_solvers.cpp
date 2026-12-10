@@ -8,10 +8,15 @@
 #include <cmath>
 
 #include <random>
+#include <string>
 #include <vector>
 
+// tutti e due i risolutori abilitati: mpl::solver deve scegliere CPLEX
+#define MPL_WITH_CPLEX
+#define MPL_WITH_GUROBI
 #include <mpl/math/cplex.hpp>
 #include <mpl/math/gurobi.hpp>
+#include <mpl/math/solver.hpp>
 #include <mpl/core/stdio.hpp>
 
 static int g_failed = 0;
@@ -141,6 +146,19 @@ int main() {
     }
 
     CHECK(same == problems);
+  }
+
+  // mpl::solver: il risolutore scelto a compilazione (con tutti e due, CPLEX)
+  {
+    std::vector<double> costs = { 1.0, 2.0, 3.0 };
+    std::vector< std::vector<std::size_t> > constrains = { { 0, 1 }, { 1, 2 } };
+
+    std::vector<bool> fromSolver, fromCplex;
+
+    CHECK(std::string(mpl::solver::name()) == "cplex");
+    CHECK(mpl::solver::minimizeHard(costs, constrains, fromSolver));
+    CHECK(mpl::cplex::minimizeHard(costs, constrains, fromCplex));
+    CHECK(fromSolver == fromCplex);
   }
 
   if(g_failed > 0) { fprintf(stderr, "%d of %d CHECKS FAILED\n", g_failed, g_checks); return 1; }
