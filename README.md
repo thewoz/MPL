@@ -2,7 +2,7 @@
 
 **MPL** is a header-only C++17 **M**ulti-**P**urpose **L**ibrary for macOS and
 Linux. Its general-purpose part has no dependencies; the math and vision
-modules are built on top of OpenCV 4.
+modules are built on top of OpenCV 5.
 
 It collects the general-purpose tools that scientific and image-analysis
 programs keep rewriting:
@@ -48,13 +48,13 @@ replaces any existing `/usr/local/include/mpl`.
 
 ### Dependencies
 
-- [OpenCV 4](https://opencv.org) — `brew install opencv` / `sudo apt install libopencv-dev`
+- [OpenCV 5](https://opencv.org) (OpenCV 4 still works: `make OPENCV_PKG=opencv4 test`)
 - libcurl, libssh, cfitsio, IBM CPLEX, Gurobi — only for the optional backends, see below
 
 Add the OpenCV flags to your build:
 
 ```bash
-c++ -std=c++17 my_program.cpp -o my_program $(pkg-config --cflags --libs opencv4)
+c++ -std=c++17 my_program.cpp -o my_program $(pkg-config --cflags --libs opencv5)
 ```
 
 Most of `core/` also works without OpenCV: define `MPL_WITHOUT_OPENCV` before

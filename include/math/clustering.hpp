@@ -29,7 +29,14 @@
 
 #include <opencv2/core.hpp>
 #include <opencv2/flann.hpp>
-#include <opencv2/ml.hpp>
+
+// il modulo ml in OpenCV 5 sta in opencv_contrib: c'e' solo se OpenCV e'
+// stato compilato con quello (HAVE_OPENCV_ML lo definisce opencv_modules.hpp)
+#include <opencv2/opencv_modules.hpp>
+
+#ifdef HAVE_OPENCV_ML
+  #include <opencv2/ml.hpp>
+#endif
 
 #include <mpl/math/distance.hpp>
 
@@ -140,6 +147,8 @@ namespace mpl::clustering {
 
   }
 
+#ifdef HAVE_OPENCV_ML
+
   //*****************************************************************************/
   // gmm()
   //
@@ -177,6 +186,8 @@ namespace mpl::clustering {
     }
     
   }
+
+#endif
 
   //*****************************************************************************/
   // mahalanobis()

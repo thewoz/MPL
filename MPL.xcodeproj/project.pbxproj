@@ -618,7 +618,7 @@
 				CODE_SIGN_STYLE = Automatic;
 				DEAD_CODE_STRIPPING = YES;
 				HEADER_SEARCH_PATHS = (
-					/usr/local/include/opencv4,
+					/usr/local/include/opencv5,
 					/usr/local/include/,
 				);
 				LIBRARY_SEARCH_PATHS = " /usr/local/lib/ ";
@@ -626,15 +626,15 @@
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				MTL_FAST_MATH = YES;
 				OTHER_LDFLAGS = (
-					"-lopencv_gapi",
 					"-lopencv_highgui",
-					"-lopencv_ml",
 					"-lopencv_objdetect",
 					"-lopencv_photo",
 					"-lopencv_stitching",
 					"-lopencv_video",
-					"-lopencv_calib3d",
-					"-lopencv_features2d",
+					"-lopencv_calib",
+					"-lopencv_stereo",
+					"-lopencv_geometry",
+					"-lopencv_features",
 					"-lopencv_flann",
 					"-lopencv_videoio",
 					"-lopencv_imgcodecs",
@@ -655,22 +655,22 @@
 				CODE_SIGN_STYLE = Automatic;
 				DEAD_CODE_STRIPPING = YES;
 				HEADER_SEARCH_PATHS = (
-					/usr/local/include/opencv4,
+					/usr/local/include/opencv5,
 					/usr/local/include/,
 				);
 				LIBRARY_SEARCH_PATHS = " /usr/local/lib/ ";
 				MACOSX_DEPLOYMENT_TARGET = 11.0;
 				MTL_FAST_MATH = YES;
 				OTHER_LDFLAGS = (
-					"-lopencv_gapi",
 					"-lopencv_highgui",
-					"-lopencv_ml",
 					"-lopencv_objdetect",
 					"-lopencv_photo",
 					"-lopencv_stitching",
 					"-lopencv_video",
-					"-lopencv_calib3d",
-					"-lopencv_features2d",
+					"-lopencv_calib",
+					"-lopencv_stereo",
+					"-lopencv_geometry",
+					"-lopencv_features",
 					"-lopencv_flann",
 					"-lopencv_videoio",
 					"-lopencv_imgcodecs",
@@ -692,7 +692,7 @@
 				DEVELOPMENT_TEAM = "";
 				HEADER_SEARCH_PATHS = (
 					/usr/local/include,
-					/usr/local/include/opencv4,
+					/usr/local/include/opencv5,
 				);
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SYSTEM_FRAMEWORK_SEARCH_PATHS = /usr/local/lib;
@@ -710,7 +710,7 @@
 				DEVELOPMENT_TEAM = "";
 				HEADER_SEARCH_PATHS = (
 					/usr/local/include,
-					/usr/local/include/opencv4,
+					/usr/local/include/opencv5,
 				);
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SYSTEM_FRAMEWORK_SEARCH_PATHS = /usr/local/lib;
@@ -939,7 +939,7 @@
 				DEAD_CODE_STRIPPING = YES;
 				HEADER_SEARCH_PATHS = (
 					/usr/local/include,
-					/usr/local/include/opencv4,
+					/usr/local/include/opencv5,
 				);
 				LIBRARY_SEARCH_PATHS = /usr/local/lib;
 				MACOSX_DEPLOYMENT_TARGET = 11.0;
@@ -960,13 +960,14 @@
 					"-framework",
 					OpenGL,
 					"-lopencv_highgui",
-					"-lopencv_ml",
 					"-lopencv_objdetect",
 					"-lopencv_photo",
 					"-lopencv_stitching",
 					"-lopencv_video",
-					"-lopencv_calib3d",
-					"-lopencv_features2d",
+					"-lopencv_calib",
+					"-lopencv_stereo",
+					"-lopencv_geometry",
+					"-lopencv_features",
 					"-lopencv_flann",
 					"-lopencv_videoio",
 					"-lopencv_imgcodecs",
@@ -989,7 +990,7 @@
 				DEAD_CODE_STRIPPING = YES;
 				HEADER_SEARCH_PATHS = (
 					/usr/local/include,
-					/usr/local/include/opencv4,
+					/usr/local/include/opencv5,
 				);
 				LIBRARY_SEARCH_PATHS = /usr/local/lib;
 				MACOSX_DEPLOYMENT_TARGET = 11.0;
@@ -1009,13 +1010,14 @@
 					"-framework",
 					OpenGL,
 					"-lopencv_highgui",
-					"-lopencv_ml",
 					"-lopencv_objdetect",
 					"-lopencv_photo",
 					"-lopencv_stitching",
 					"-lopencv_video",
-					"-lopencv_calib3d",
-					"-lopencv_features2d",
+					"-lopencv_calib",
+					"-lopencv_stereo",
+					"-lopencv_geometry",
+					"-lopencv_features",
 					"-lopencv_flann",
 					"-lopencv_videoio",
 					"-lopencv_imgcodecs",
@@ -1038,7 +1040,7 @@
 				DEAD_CODE_STRIPPING = YES;
 				HEADER_SEARCH_PATHS = (
 					/usr/local/include,
-					/usr/local/include/opencv4,
+					/usr/local/include/opencv5,
 				);
 				LIBRARY_SEARCH_PATHS = /usr/local/lib;
 				MACOSX_DEPLOYMENT_TARGET = 11.0;
@@ -1046,13 +1048,14 @@
 				MTL_FAST_MATH = YES;
 				OTHER_LDFLAGS = (
 					"-lopencv_highgui",
-					"-lopencv_ml",
 					"-lopencv_objdetect",
 					"-lopencv_photo",
 					"-lopencv_stitching",
 					"-lopencv_video",
-					"-lopencv_calib3d",
-					"-lopencv_features2d",
+					"-lopencv_calib",
+					"-lopencv_stereo",
+					"-lopencv_geometry",
+					"-lopencv_features",
 					"-lopencv_flann",
 					"-lopencv_videoio",
 					"-lopencv_imgcodecs",
@@ -1074,20 +1077,21 @@
 				DEAD_CODE_STRIPPING = YES;
 				HEADER_SEARCH_PATHS = (
 					/usr/local/include,
-					/usr/local/include/opencv4,
+					/usr/local/include/opencv5,
 				);
 				LIBRARY_SEARCH_PATHS = /usr/local/lib;
 				MACOSX_DEPLOYMENT_TARGET = 11.0;
 				MTL_FAST_MATH = YES;
 				OTHER_LDFLAGS = (
 					"-lopencv_highgui",
-					"-lopencv_ml",
 					"-lopencv_objdetect",
 					"-lopencv_photo",
 					"-lopencv_stitching",
 					"-lopencv_video",
-					"-lopencv_calib3d",
-					"-lopencv_features2d",
+					"-lopencv_calib",
+					"-lopencv_stereo",
+					"-lopencv_geometry",
+					"-lopencv_features",
 					"-lopencv_flann",
 					"-lopencv_videoio",
 					"-lopencv_imgcodecs",

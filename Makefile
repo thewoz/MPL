@@ -7,9 +7,11 @@ LIBRARY_NAME=mpl
 CXX      ?= c++
 CXXFLAGS ?= -std=c++17 -Wall -Wextra -O2
 # -isystem: gli header di terze parti non devono generare warning
-OPENCV_CFLAGS = $(shell pkg-config --cflags opencv4 | sed 's/-I/-isystem /g')
-OPENCV_LIBS   = $(shell pkg-config --libs opencv4)
-OPENCV_LIBDIR = $(shell pkg-config --variable=libdir opencv4)
+# Pacchetto pkg-config di OpenCV: la 5 di default, make OPENCV_PKG=opencv4 per la 4
+OPENCV_PKG   ?= opencv5
+OPENCV_CFLAGS = $(shell pkg-config --cflags $(OPENCV_PKG) | sed 's/-I/-isystem /g')
+OPENCV_LIBS   = $(shell pkg-config --libs $(OPENCV_PKG))
+OPENCV_LIBDIR = $(shell pkg-config --variable=libdir $(OPENCV_PKG))
 EXAMPLE_SRC = src/main.cpp
 TEST_SRC = tests/test_mpl.cpp
 TEST_BIN = tests/test_mpl

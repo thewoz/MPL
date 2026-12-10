@@ -36,6 +36,11 @@
 #include <opencv2/core.hpp>
 #include <opencv2/imgproc.hpp>
 
+// OpenCV 5: boundingRect, moments, Subdiv2D, ... stanno nel modulo geometry
+#if __has_include(<opencv2/geometry.hpp>)
+  #include <opencv2/geometry.hpp>
+#endif
+
 //*****************************************************************************/
 // namespace mpl::geometry
 //*****************************************************************************/
