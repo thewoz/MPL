@@ -23,6 +23,8 @@
 #include <cstdlib>
 #include <cstdio>
 
+#include <cmath>
+#include <limits>
 #include <random>
 
 #include <opencv2/core.hpp>
@@ -261,10 +263,19 @@ namespace mpl::distance {
   //*****************************************************************************/
   //  fromPlane | distanza tra un punto 4D e un piano
   //*****************************************************************************/
+  // Il piano e' a*x + b*y + c*z + d = 0, con coeff = {a, b, c, d}.
+  // Un punto all'infinito (w == 0) dista infinito da qualunque piano.
   template <typename TP, typename TL>
   inline double fromPlane(const mpl::vision::point4d_t & _point, const TL * coeff) {
 
-    if(_point.w == 0) return 0;
+    const double norm = std::sqrt((coeff[0]*coeff[0])+(coeff[1]*coeff[1])+(coeff[2]*coeff[2]));
+
+    if(norm == 0) {
+      fprintf(stderr, "mpl::distance::fromPlane() error: degenerate plane (a = b = c = 0)\n");
+      abort();
+    }
+
+    if(_point.w == 0) return std::numeric_limits<double>::infinity();
 
     cv::Point3d point;
 
@@ -272,9 +283,7 @@ namespace mpl::distance {
     point.y = _point.y / _point.w;
     point.z = _point.z / _point.w;
 
-    double value = std::abs((coeff[0]*point.x)+(coeff[1]*point.y)+(coeff[2]*point.z)+coeff[3]) / std::sqrt((coeff[0]*coeff[0])+(coeff[1]*coeff[1])+(coeff[2]*coeff[2]));
-
-    return value;
+    return std::abs((coeff[0]*point.x)+(coeff[1]*point.y)+(coeff[2]*point.z)+coeff[3]) / norm;
 
   }
 

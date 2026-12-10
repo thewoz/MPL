@@ -310,10 +310,6 @@ namespace mpl {
     return r.size();
   }
 
-  inline bool is_number(const std::string& s){
-    return !s.empty() && std::all_of(s.begin(), s.end(), [](unsigned char c){ return std::isdigit(c); });
-  }
-
   //****************************************************************************/
   // exec
   //****************************************************************************/

@@ -186,6 +186,10 @@ namespace mpl::math {
   //****************************************************************************/
   // eigen()
   //****************************************************************************/
+  // Autovalori, con il loro segno e in ordine crescente, e autovettori (uno per
+  // riga, di norma 1) di una matrice SIMMETRICA. Una matrice non simmetrica e'
+  // un errore: i suoi autovalori possono essere complessi. Il verso di un
+  // autovettore non e' definito (v e -v sono equivalenti).
   inline void eigen(const mpl::Mat & A, mpl::Vec & eigenvalues, mpl::Mat & eigenvectors) {
 
     if(A.rows != A.cols) {
@@ -193,40 +197,30 @@ namespace mpl::math {
       abort();
     }
 
-    int size = A.rows;
+    // simmetrica a meno degli arrotondamenti, in proporzione ai suoi valori
+    const double scale = cv::norm(A, cv::NORM_INF);
+
+    if(cv::norm(A - A.t(), cv::NORM_INF) > 1.0e-9 * std::max(scale, 1.0)) {
+      fprintf(stderr, "mpl::math::eigen() error: matrix must be symmetric\n");
+      abort();
+    }
+
+    const int size = A.rows;
+
+    // cv::eigen() li restituisce in ordine decrescente
+    cv::Mat values, vectors;
+
+    cv::eigen(A, values, vectors);
 
     eigenvalues.resize(size);
 
     eigenvectors.resize(size, size);
 
-    // Trovo gli autovalori e gli autovettori.
-    // A.clone() perche' SVD::MODIFY_A altrimenti modificherebbe i dati del chiamante
-    // (le copie di cv::Mat condividono il buffer).
-    cv::Mat W,U,V;
-    cv::SVDecomp(A.clone(), W, U, V, cv::SVD::MODIFY_A | cv::SVD::FULL_UV);
-
     for(int i=0; i<size; ++i) {
-      eigenvalues(i) = W.at<double>(i);
-      V.row(i).copyTo(eigenvectors.row(i));
+      eigenvalues(i) = values.at<double>(size-1-i);
+      vectors.row(size-1-i).copyTo(eigenvectors.row(i));
     }
 
-    // Alloco lo spazio per le soluzioni
-    std::vector<std::pair<double,cv::Mat>> solution((size_t)eigenvalues.rows);
-    
-    // Sorto in base agli autovalori trovati
-    for(int i=0; i<size; ++i) {
-      solution[(size_t)i] = std::pair<double,cv::Mat>(fabs(eigenvalues(i)), eigenvectors.row(i).clone());
-    }
-      
-    // Ordino gli autovalori
-    std::sort(solution.begin(), solution.end(), [](const auto & a, const auto & b) { return a.first < b.first; });
-
-    // Ricopio ordinando
-    for(int i=0; i<size; ++i) {
-      eigenvalues(i)      = solution[(size_t)i].first;
-      solution[(size_t)i].second.copyTo(eigenvectors.row(i));
-    }
-    
   }
 
 } // namespace mpl::math

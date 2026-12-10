@@ -55,11 +55,9 @@ static void test_stdlib() {
   // itoa
   CHECK(mpl::itoa(255, 16) == "ff");
   CHECK(mpl::itoa(-42) == "-42");
-  // isEqual / is_number
+  // isEqual
   CHECK(mpl::isEqual(std::string("ON"), {"OFF", "ON", "AUTO"}));
   CHECK(!mpl::isEqual(std::string("MAYBE"), {"OFF", "ON", "AUTO"}));
-  CHECK(mpl::is_number("12345"));
-  CHECK(!mpl::is_number("12a45"));
   CHECK(mpl::itoa(-5, 2) == "-101" && mpl::itoa(0) == "0" && mpl::itoa(7, 99).empty());
   // normalize (minuscolo)
   CHECK(mpl::normalize("HeLLo") == "hello");
@@ -203,11 +201,9 @@ static void test_configure() {
   mpl::configure::addKey("L", "x,y,z");
   CHECK(mpl::configure::getInt("A") == 42);
   CHECK(mpl::configure::getParam<int>("A") == 42);
-  // spazi attorno al numero ammessi, valore vuoto = 0
+  // spazi attorno al numero ammessi
   mpl::configure::addKey("SP", " 42 ");
-  mpl::configure::addKey("EMPTY", "");
   CHECK(mpl::configure::getInt("SP") == 42);
-  CHECK(mpl::configure::getInt("EMPTY") == 0);
   CHECK(near(mpl::configure::getReal("B"), 3.5));
   CHECK(mpl::configure::getBool("C"));
   CHECK(mpl::configure::getString("A") == "42");
@@ -343,10 +339,20 @@ static void test_math() {
   std::sort(sol3.begin(), sol3.end());
   CHECK(near(sol3[0], -1.0, 1e-6) && near(sol3[1], 0.0, 1e-6) && near(sol3[2], 1.0, 1e-6));
   // eigen su matrice PSD diag(4,1): autovalori crescenti 1,4
-  mpl::Mat A(2,2); A(0,0) = 4; A(1,1) = 1;
+  mpl::Mat A(2,2); A(0,0) = 4; A(0,1) = 0; A(1,0) = 0; A(1,1) = 1;
   mpl::Vec ev; mpl::Mat evec;
   mpl::math::eigen(A, ev, evec);
   CHECK(near(ev(0), 1.0, 1e-9) && near(ev(1), 4.0, 1e-9));
+  // matrice simmetrica con un autovalore negativo: [[1,2],[2,1]] -> -1 e 3,
+  // con il segno; ogni riga di evec e' un autovettore (A*v = lambda*v)
+  mpl::Mat Asym(2,2); Asym(0,0) = 1; Asym(0,1) = 2; Asym(1,0) = 2; Asym(1,1) = 1;
+  mpl::math::eigen(Asym, ev, evec);
+  CHECK(near(ev(0), -1.0, 1e-9) && near(ev(1), 3.0, 1e-9));
+  for(int i=0; i<2; ++i) {
+    cv::Mat v = cv::Mat(evec.row(i)).t();
+    CHECK(cv::norm(cv::Mat(Asym) * v - ev(i) * v) < 1e-9);
+    CHECK(near(cv::norm(v), 1.0, 1e-9));
+  }
   // svd: diag(2,3) -> valori singolari 3,2 e ricomposizione U*D*V = A
   cv::Mat B = cv::Mat_<double>({2,2}, {2,0, 0,3});
   cv::Mat W, U, V;
@@ -422,6 +428,13 @@ static void test_distance() {
   mpl::vision::point4d_t p{0,0,2,1};
   double coeff[4] = {0,0,1,0};
   CHECK(near(mpl::distance::fromPlane<mpl::vision::point4d_t,double>(p, coeff), 2.0));
+  // piano non normalizzato e w != 1: (0,0,4,2) e' il punto (0,0,2), piano 3z - 3 = 0 -> distanza 1
+  mpl::vision::point4d_t pw{0,0,4,2};
+  double scaled[4] = {0,0,3,-3};
+  CHECK(near(mpl::distance::fromPlane<mpl::vision::point4d_t,double>(pw, scaled), 1.0));
+  // punto all'infinito (w == 0): distanza infinita
+  mpl::vision::point4d_t pInf{1,0,0,0};
+  CHECK(std::isinf(mpl::distance::fromPlane<mpl::vision::point4d_t,double>(pInf, coeff)));
   // medianFirstNNDistance: punti a passo 1 su una riga -> 1
   std::vector<cv::Point2d> row = { {0,0},{1,0},{2,0},{3,0} };
   CHECK(near(mpl::distance::medianFirstNNDistance(row), 1.0));
@@ -620,11 +633,23 @@ static void test_mvee() {
     pts.at<double>(1,i) = -2.0 + ex*std::sin(phi) + ey*std::cos(phi);
   }
   cv::Mat center, rot, rad;
-  mpl::mvee::fit(pts, center, rot, rad);
+  const double excess = mpl::mvee::fit(pts, center, rot, rad);
+  // lo scarto restituito rispetta la tolleranza di default
+  CHECK(excess <= 1.0e-3);
   CHECK(near(center.at<double>(0), 5.0, 1e-2) && near(center.at<double>(1), -2.0, 1e-2));
   double r0 = rad.at<double>(0), r1 = rad.at<double>(1);
   if(r0 < r1) std::swap(r0, r1);
   CHECK(near(r0, 3.0, 5e-2) && near(r1, 1.0, 5e-2));
+  // tutti i punti stanno nell'ellissoide, a meno della tolleranza: nel
+  // riferimento degli assi (x/r0)^2 + (y/r1)^2 <= 1 + eps
+  bool inside = true;
+  for(int i=0; i<n; i++){
+    cv::Mat local = rot.t() * (pts.col(i) - center);
+    double sum = 0;
+    for(int k=0; k<2; ++k) { double c = local.at<double>(k) / rad.at<double>(k); sum += c*c; }
+    if(sum > 1.0 + 2.0e-3) inside = false;
+  }
+  CHECK(inside);
 }
 
 // vero se i due cluster sono {0,1,2} e {3,4,5}, in qualunque ordine

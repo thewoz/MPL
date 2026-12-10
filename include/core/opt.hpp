@@ -273,10 +273,11 @@ namespace mpl {
       iss >> value;
 
       // un numero deve occupare tutto il valore: "abc", "12a" e "3.7" letto
-      // come intero sono errori. L'opzione lasciata senza valore vale 0
+      // come intero sono errori, e cosi' l'opzione lasciata senza valore
       if constexpr (std::is_arithmetic_v<T>) {
-        if(!tmp.empty() && (iss.fail() || !(iss >> std::ws).eof())) {
-          fprintf(stderr, "mpl::opt::get() error: parameter '%s' has the malformed value '%s'\n", key.c_str(), tmp.c_str());
+        if(iss.fail() || !(iss >> std::ws).eof()) {
+          if(tmp.empty()) fprintf(stderr, "mpl::opt::get() error: parameter '%s' has no value\n", key.c_str());
+          else            fprintf(stderr, "mpl::opt::get() error: parameter '%s' has the malformed value '%s'\n", key.c_str(), tmp.c_str());
           exit(EXIT_FAILURE);
         }
       }

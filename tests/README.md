@@ -63,7 +63,7 @@ passato ha dato un bug sta nel test della funzione a cui appartiene.
 ### core
 | funzione | come è testata |
 |---|---|
-| `parse`, `itoa`, `isEqual`, `is_number`, `normalize`, `toInt`, `toDouble` (stdlib) | output noto, stringhe che non sono numeri |
+| `parse`, `itoa`, `isEqual`, `normalize`, `toInt`, `toDouble` (stdlib) | output noto, stringhe che non sono numeri |
 | `intersection`, `difference`, `equal` (stdlib) | insiemi {1,2,3,4} e {3,4,5}: conteggi e contenuto |
 | `io::basename/dirname/extension/name/isToSkip/subdirName` | output noto su path fissi, compresi path senza cartella e stringa vuota |
 | `io::open/close/exists/isFile/isDirectory/dirmk/ls/subdir/remove/openTempFile` | file e cartelle temporanei; `%` nel nome di una cartella |

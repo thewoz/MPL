@@ -71,6 +71,13 @@ library now comes with a test suite, static analysis and an example. See
 
 ### Fixed
 
+- `math::eigen()` returned the absolute values of the eigenvalues, because it
+  was computed with an SVD: it now uses `cv::eigen()` and returns them with
+  their sign. The matrix must be symmetric: a non-symmetric one is an error
+  (it gave a wrong result without a message).
+- `distance::fromPlane()` divided by zero for a degenerate plane
+  (`a = b = c = 0`): it now stops with an error. A point at infinity
+  (`w == 0`) is at infinite distance; it returned 0.
 - `neighbors::topological()` read out of bounds when more neighbors were asked
   for than there are points, and left empty slots when the query point belongs
   to the set; `metric()` and `topological()` did not compile.
@@ -132,6 +139,12 @@ library now comes with a test suite, static analysis and an example. See
   - the helpers of `stdlib.hpp` and `bimap` are in `mpl`, no longer in `std`.
 - **`opt::finalize()` is removed**: no source file has to define the static
   members of `mpl::opt` any more.
+- **`mvee::fit()`**: `eps` is now the tolerance of the ellipsoid (the
+  iterations stop when no point is outside it by more than `1 + eps`, the
+  criterion of Todd and Yildirim), no longer the size of the last step, and the
+  returned value is the excess reached. The default of `maxIterations` is
+  10000 (it was 1000), enough to reach the default `eps`.
+- **`is_number()`** is removed: use `toInt()` or `toDouble()`.
 - **`itoa(value, base)`** returns a `std::string` (it returned a pointer to a
   static buffer); the form that writes into a `char *` buffer is removed.
 - The global macro `CAM(num)` of `vision/cameraSystem.hpp` is removed.
@@ -142,7 +155,7 @@ library now comes with a test suite, static analysis and an example. See
 - **`opt::get<T>()` and `configure::getParam<T>()`** (so `getInt()` and
   `getReal()`) stop with an error when the value is not entirely a number
   (`"abc"`, `"12a"`, `"3.7"` read as an integer): they returned 0 or the
-  leading digits without a message. An empty value is still 0.
+  leading digits without a message. An empty value is an error too.
 - **`mpl::io` takes `std::string` only.** Removed: the forms of `expandPath()`
   that write into a `char *` buffer, `isToSkip(const char *)` and
   `open(const char *, const char *)` (a C string still converts by itself),
@@ -176,6 +189,4 @@ library now comes with a test suite, static analysis and an example. See
 See [TODO.md](TODO.md) (in Italian). In short: developed and tested on macOS
 only, the error paths are not tested because they end in `abort()`,
 `cameraSystem`, `graph_t`, `multifit` and the curl, ssh and fits backends have
-no tests,
-and `math::eigen()` is correct only for symmetric positive semidefinite
-matrices.
+no tests.

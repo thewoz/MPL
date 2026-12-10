@@ -3,193 +3,37 @@
 	archiveVersion = 1;
 	classes = {
 	};
-	objectVersion = 54;
+	objectVersion = 77;
 	objects = {
 
-/* Begin PBXBuildFile section */
-		3A30DA3D23F1B3ED00DA575A /* loader.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 3ABDF9201FD36848007ECD27 /* loader.cpp */; };
-		3A3FFF4E245435E8006C7AA1 /* mvee.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 3AEEFEB62371920000506145 /* mvee.cpp */; };
-		3A4828921FD35B1C0030E113 /* opt.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 3A8321A31FC9A8C200354EF5 /* opt.cpp */; };
-		3A8321C51FC9AC8D00354EF5 /* lagrange.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 3A8321A61FC9A92500354EF5 /* lagrange.cpp */; };
-		3AEEFEC42371924C00506145 /* curl.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 3A8321AC1FC9AB0500354EF5 /* curl.cpp */; };
-/* End PBXBuildFile section */
-
-/* Begin PBXCopyFilesBuildPhase section */
-		3A3FFF51245435FD006C7AA1 /* CopyFiles */ = {
-			isa = PBXCopyFilesBuildPhase;
-			buildActionMask = 2147483647;
-			dstPath = /usr/share/man/man1/;
-			dstSubfolderSpec = 0;
-			files = (
-			);
-			runOnlyForDeploymentPostprocessing = 1;
-		};
-		3A4828891FD35B130030E113 /* CopyFiles */ = {
-			isa = PBXCopyFilesBuildPhase;
-			buildActionMask = 2147483647;
-			dstPath = /usr/share/man/man1/;
-			dstSubfolderSpec = 0;
-			files = (
-			);
-			runOnlyForDeploymentPostprocessing = 1;
-		};
-		3A8321B01FC9AC4A00354EF5 /* CopyFiles */ = {
-			isa = PBXCopyFilesBuildPhase;
-			buildActionMask = 2147483647;
-			dstPath = /usr/share/man/man1/;
-			dstSubfolderSpec = 0;
-			files = (
-			);
-			runOnlyForDeploymentPostprocessing = 1;
-		};
-		3A8321BB1FC9AC5700354EF5 /* CopyFiles */ = {
-			isa = PBXCopyFilesBuildPhase;
-			buildActionMask = 2147483647;
-			dstPath = /usr/share/man/man1/;
-			dstSubfolderSpec = 0;
-			files = (
-			);
-			runOnlyForDeploymentPostprocessing = 1;
-		};
-		3AB98CCF237B059600090FED /* CopyFiles */ = {
-			isa = PBXCopyFilesBuildPhase;
-			buildActionMask = 2147483647;
-			dstPath = /usr/share/man/man1/;
-			dstSubfolderSpec = 0;
-			files = (
-			);
-			runOnlyForDeploymentPostprocessing = 1;
-		};
-		3AC132472351ED7600D56BE1 /* CopyFiles */ = {
-			isa = PBXCopyFilesBuildPhase;
-			buildActionMask = 2147483647;
-			dstPath = /usr/share/man/man1/;
-			dstSubfolderSpec = 0;
-			files = (
-			);
-			runOnlyForDeploymentPostprocessing = 1;
-		};
-		3AEEFEBB2371923C00506145 /* CopyFiles */ = {
-			isa = PBXCopyFilesBuildPhase;
-			buildActionMask = 2147483647;
-			dstPath = /usr/share/man/man1/;
-			dstSubfolderSpec = 0;
-			files = (
-			);
-			runOnlyForDeploymentPostprocessing = 1;
-		};
-/* End PBXCopyFilesBuildPhase section */
-
 /* Begin PBXFileReference section */
-		3A0282792376FA4800DC9767 /* gnuplot.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = gnuplot.hpp; sourceTree = "<group>"; };
-		3A0FF618239FE144006AB00E /* neighbors.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = neighbors.hpp; sourceTree = "<group>"; };
-		3A3FFF53245435FD006C7AA1 /* Kabsh */ = {isa = PBXFileReference; explicitFileType = "compiled.mach-o.executable"; includeInIndex = 0; path = Kabsh; sourceTree = BUILT_PRODUCTS_DIR; };
-		3A48288B1FD35B130030E113 /* Opt */ = {isa = PBXFileReference; explicitFileType = "compiled.mach-o.executable"; includeInIndex = 0; path = Opt; sourceTree = BUILT_PRODUCTS_DIR; };
-		3A8321A31FC9A8C200354EF5 /* opt.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; path = opt.cpp; sourceTree = "<group>"; };
-		3A8321A41FC9A8C200354EF5 /* tests.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; path = tests.cpp; sourceTree = "<group>"; };
-		3A8321A51FC9A8C200354EF5 /* testVision.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; path = testVision.cpp; sourceTree = "<group>"; };
-		3A8321A61FC9A92500354EF5 /* lagrange.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; path = lagrange.cpp; sourceTree = "<group>"; };
-		3A8321AC1FC9AB0500354EF5 /* curl.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; path = curl.cpp; sourceTree = "<group>"; };
-		3A8321B21FC9AC4A00354EF5 /* Curl */ = {isa = PBXFileReference; explicitFileType = "compiled.mach-o.executable"; includeInIndex = 0; path = Curl; sourceTree = BUILT_PRODUCTS_DIR; };
-		3A8321BD1FC9AC5700354EF5 /* Lagrange */ = {isa = PBXFileReference; explicitFileType = "compiled.mach-o.executable"; includeInIndex = 0; path = Lagrange; sourceTree = BUILT_PRODUCTS_DIR; };
-		3AB98CD1237B059600090FED /* Gnuplot */ = {isa = PBXFileReference; explicitFileType = "compiled.mach-o.executable"; includeInIndex = 0; path = Gnuplot; sourceTree = BUILT_PRODUCTS_DIR; };
-		3AB98CD8237B05F100090FED /* gnuplot.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; path = gnuplot.cpp; sourceTree = "<group>"; };
-		3ABDF9201FD36848007ECD27 /* loader.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; path = loader.cpp; sourceTree = "<group>"; };
-		3AC132492351ED7600D56BE1 /* OpenGL */ = {isa = PBXFileReference; explicitFileType = "compiled.mach-o.executable"; includeInIndex = 0; path = OpenGL; sourceTree = BUILT_PRODUCTS_DIR; };
-		3ACEC7642372B900003BAA11 /* mvee.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = mvee.hpp; sourceTree = "<group>"; };
-		3ACEC7652372B900003BAA11 /* loader.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = loader.hpp; sourceTree = "<group>"; };
-		3ACEC7672372B900003BAA11 /* params.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = params.hpp; sourceTree = "<group>"; };
-		3ACEC7692372B900003BAA11 /* curl.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = curl.hpp; sourceTree = "<group>"; };
-		3ACEC76B2372B900003BAA11 /* RK4.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = RK4.hpp; sourceTree = "<group>"; };
-		3ACEC76D2372B900003BAA11 /* clustering.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = clustering.hpp; sourceTree = "<group>"; };
-		3ACEC76E2372B900003BAA11 /* algorithm.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = algorithm.hpp; sourceTree = "<group>"; };
-		3ACEC76F2372B900003BAA11 /* debug.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = debug.hpp; sourceTree = "<group>"; };
-		3ACEC7702372B900003BAA11 /* mat.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = mat.hpp; sourceTree = "<group>"; };
-		3ACEC7722372B900003BAA11 /* reconstruction.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = reconstruction.hpp; sourceTree = "<group>"; };
-		3ACEC7732372B900003BAA11 /* cameraSystem.hpp.zip */ = {isa = PBXFileReference; lastKnownFileType = archive.zip; path = cameraSystem.hpp.zip; sourceTree = "<group>"; };
-		3ACEC7742372B900003BAA11 /* reprojection.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = reprojection.hpp; sourceTree = "<group>"; };
-		3ACEC7752372B900003BAA11 /* undistort.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = undistort.hpp; sourceTree = "<group>"; };
-		3ACEC7762372B900003BAA11 /* normalization.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = normalization.hpp; sourceTree = "<group>"; };
-		3ACEC7772372B900003BAA11 /* utils.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = utils.hpp; sourceTree = "<group>"; };
-		3ACEC7792372B900003BAA11 /* convert.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = convert.hpp; sourceTree = "<group>"; };
-		3ACEC77A2372B900003BAA11 /* camera.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = camera.hpp; sourceTree = "<group>"; };
-		3ACEC77C2372B900003BAA11 /* multifit.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = multifit.hpp; sourceTree = "<group>"; };
-		3ACEC77D2372B900003BAA11 /* fits.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = fits.hpp; sourceTree = "<group>"; };
-		3ACEC77E2372B900003BAA11 /* math.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = math.hpp; sourceTree = "<group>"; };
-		3ACEC77F2372B900003BAA11 /* configure.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = configure.hpp; sourceTree = "<group>"; };
-		3ACEC7812372B900003BAA11 /* munkres.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = munkres.hpp; sourceTree = "<group>"; };
-		3ACEC7832372B900003BAA11 /* utils.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = utils.h; sourceTree = "<group>"; };
-		3ACEC7842372B900003BAA11 /* matrix.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = matrix.h; sourceTree = "<group>"; };
-		3ACEC7862372B900003BAA11 /* matrix_opencv.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = matrix_opencv.h; sourceTree = "<group>"; };
-		3ACEC7872372B900003BAA11 /* matrix_qt.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = matrix_qt.h; sourceTree = "<group>"; };
-		3ACEC7882372B900003BAA11 /* matrix_armadillo.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = matrix_armadillo.h; sourceTree = "<group>"; };
-		3ACEC7892372B900003BAA11 /* matrix_std_2d_vector.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = matrix_std_2d_vector.h; sourceTree = "<group>"; };
-		3ACEC78A2372B900003BAA11 /* matrix_eigen.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = matrix_eigen.h; sourceTree = "<group>"; };
-		3ACEC78B2372B900003BAA11 /* matrix_boost.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = matrix_boost.h; sourceTree = "<group>"; };
-		3ACEC78C2372B900003BAA11 /* matrix_base.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = matrix_base.h; sourceTree = "<group>"; };
-		3ACEC78D2372B900003BAA11 /* stdio.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = stdio.hpp; sourceTree = "<group>"; };
-		3ACEC78E2372B900003BAA11 /* stdlib.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = stdlib.hpp; sourceTree = "<group>"; };
-		3ACEC78F2372B900003BAA11 /* profile.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = profile.hpp; sourceTree = "<group>"; };
-		3ACEC7912372B900003BAA11 /* kabsch.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = kabsch.hpp; sourceTree = "<group>"; };
-		3ACEC7922372B900003BAA11 /* quaternion.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = quaternion.hpp; sourceTree = "<group>"; };
-		3ACEC7932372B900003BAA11 /* angles.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = angles.hpp; sourceTree = "<group>"; };
-		3ACEC7942372B900003BAA11 /* geometry.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = geometry.hpp; sourceTree = "<group>"; };
-		3ACEC7952372B900003BAA11 /* hull.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = hull.hpp; sourceTree = "<group>"; };
-		3ACEC7962372B900003BAA11 /* log.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = log.hpp; sourceTree = "<group>"; };
-		3ACEC7972372B900003BAA11 /* utils.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = utils.hpp; sourceTree = "<group>"; };
-		3ACEC7982372B900003BAA11 /* opt.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = opt.hpp; sourceTree = "<group>"; };
-		3ACEC7992372B900003BAA11 /* cplex.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = cplex.hpp; sourceTree = "<group>"; };
-		3ACEC79A2372B900003BAA11 /* stat.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = stat.hpp; sourceTree = "<group>"; };
-		3ACEC79C2372B900003BAA11 /* cubicspline.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = cubicspline.hpp; sourceTree = "<group>"; };
-		3ACEC79D2372B900003BAA11 /* lagrange.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = lagrange.hpp; sourceTree = "<group>"; };
-		3AEEFEB62371920000506145 /* mvee.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; path = mvee.cpp; sourceTree = "<group>"; };
-		3AEEFEBD2371923C00506145 /* Mvee */ = {isa = PBXFileReference; explicitFileType = "compiled.mach-o.executable"; includeInIndex = 0; path = Mvee; sourceTree = BUILT_PRODUCTS_DIR; };
+		4D50000000000000000000A1 /* MPL */ = {isa = PBXFileReference; explicitFileType = "compiled.mach-o.executable"; includeInIndex = 0; path = MPL; sourceTree = BUILT_PRODUCTS_DIR; };
+		4D50000000000000000000A2 /* README.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = README.md; sourceTree = "<group>"; };
+		4D50000000000000000000A3 /* CHANGELOG.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = CHANGELOG.md; sourceTree = "<group>"; };
+		4D50000000000000000000A4 /* TODO.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = TODO.md; sourceTree = "<group>"; };
+		4D50000000000000000000A5 /* Makefile */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.make; path = Makefile; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
+/* Begin PBXFileSystemSynchronizedRootGroup section */
+		4D50000000000000000000B1 /* include */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = include;
+			sourceTree = "<group>";
+		};
+		4D50000000000000000000B2 /* src */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = src;
+			sourceTree = "<group>";
+		};
+		4D50000000000000000000B3 /* tests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = tests;
+			sourceTree = "<group>";
+		};
+/* End PBXFileSystemSynchronizedRootGroup section */
+
 /* Begin PBXFrameworksBuildPhase section */
-		3A3FFF50245435FD006C7AA1 /* Frameworks */ = {
-			isa = PBXFrameworksBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-		};
-		3A4828881FD35B130030E113 /* Frameworks */ = {
-			isa = PBXFrameworksBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-		};
-		3A8321AF1FC9AC4A00354EF5 /* Frameworks */ = {
-			isa = PBXFrameworksBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-		};
-		3A8321BA1FC9AC5700354EF5 /* Frameworks */ = {
-			isa = PBXFrameworksBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-		};
-		3AB98CCE237B059600090FED /* Frameworks */ = {
-			isa = PBXFrameworksBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-		};
-		3AC132462351ED7600D56BE1 /* Frameworks */ = {
-			isa = PBXFrameworksBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-		};
-		3AEEFEBA2371923C00506145 /* Frameworks */ = {
+		4D50000000000000000000C1 /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -199,905 +43,185 @@
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
-		3A4F19641FC9A89A00A310AC = {
+		4D50000000000000000000D1 = {
 			isa = PBXGroup;
 			children = (
-				3ACEC7632372B900003BAA11 /* include */,
-				3A8321A11FC9A8C200354EF5 /* src */,
-				3A4F196E1FC9A89A00A310AC /* Products */,
+				4D50000000000000000000A2 /* README.md */,
+				4D50000000000000000000A3 /* CHANGELOG.md */,
+				4D50000000000000000000A4 /* TODO.md */,
+				4D50000000000000000000A5 /* Makefile */,
+				4D50000000000000000000B1 /* include */,
+				4D50000000000000000000B2 /* src */,
+				4D50000000000000000000B3 /* tests */,
+				4D50000000000000000000D2 /* Products */,
 			);
 			sourceTree = "<group>";
 		};
-		3A4F196E1FC9A89A00A310AC /* Products */ = {
+		4D50000000000000000000D2 /* Products */ = {
 			isa = PBXGroup;
 			children = (
-				3A8321B21FC9AC4A00354EF5 /* Curl */,
-				3A8321BD1FC9AC5700354EF5 /* Lagrange */,
-				3A48288B1FD35B130030E113 /* Opt */,
-				3AC132492351ED7600D56BE1 /* OpenGL */,
-				3AEEFEBD2371923C00506145 /* Mvee */,
-				3AB98CD1237B059600090FED /* Gnuplot */,
-				3A3FFF53245435FD006C7AA1 /* Kabsh */,
+				4D50000000000000000000A1 /* MPL */,
 			);
 			name = Products;
-			sourceTree = "<group>";
-		};
-		3A8321A11FC9A8C200354EF5 /* src */ = {
-			isa = PBXGroup;
-			children = (
-				3AEEFEB62371920000506145 /* mvee.cpp */,
-				3AB98CD8237B05F100090FED /* gnuplot.cpp */,
-				3A8321A31FC9A8C200354EF5 /* opt.cpp */,
-				3ABDF9201FD36848007ECD27 /* loader.cpp */,
-				3A8321AC1FC9AB0500354EF5 /* curl.cpp */,
-				3A8321A61FC9A92500354EF5 /* lagrange.cpp */,
-				3A8321A41FC9A8C200354EF5 /* tests.cpp */,
-				3A8321A51FC9A8C200354EF5 /* testVision.cpp */,
-			);
-			path = src;
-			sourceTree = "<group>";
-		};
-		3ACEC7632372B900003BAA11 /* include */ = {
-			isa = PBXGroup;
-			children = (
-				3ACEC7642372B900003BAA11 /* mvee.hpp */,
-				3ACEC7652372B900003BAA11 /* loader.hpp */,
-				3ACEC7672372B900003BAA11 /* params.hpp */,
-				3ACEC7682372B900003BAA11 /* web */,
-				3ACEC76A2372B900003BAA11 /* integration */,
-				3ACEC76D2372B900003BAA11 /* clustering.hpp */,
-				3A0FF618239FE144006AB00E /* neighbors.hpp */,
-				3ACEC76E2372B900003BAA11 /* algorithm.hpp */,
-				3ACEC76F2372B900003BAA11 /* debug.hpp */,
-				3ACEC7702372B900003BAA11 /* mat.hpp */,
-				3ACEC7712372B900003BAA11 /* vision */,
-				3ACEC77B2372B900003BAA11 /* solver */,
-				3ACEC77D2372B900003BAA11 /* fits.hpp */,
-				3ACEC77E2372B900003BAA11 /* math.hpp */,
-				3ACEC77F2372B900003BAA11 /* configure.hpp */,
-				3ACEC7802372B900003BAA11 /* munkres */,
-				3ACEC78D2372B900003BAA11 /* stdio.hpp */,
-				3ACEC78E2372B900003BAA11 /* stdlib.hpp */,
-				3ACEC78F2372B900003BAA11 /* profile.hpp */,
-				3ACEC7902372B900003BAA11 /* geometry */,
-				3ACEC7952372B900003BAA11 /* hull.hpp */,
-				3ACEC7962372B900003BAA11 /* log.hpp */,
-				3ACEC7972372B900003BAA11 /* utils.hpp */,
-				3ACEC7982372B900003BAA11 /* opt.hpp */,
-				3ACEC7992372B900003BAA11 /* cplex.hpp */,
-				3A0282792376FA4800DC9767 /* gnuplot.hpp */,
-				3ACEC79A2372B900003BAA11 /* stat.hpp */,
-				3ACEC79B2372B900003BAA11 /* interpolation */,
-			);
-			path = include;
-			sourceTree = "<group>";
-		};
-		3ACEC7682372B900003BAA11 /* web */ = {
-			isa = PBXGroup;
-			children = (
-				3ACEC7692372B900003BAA11 /* curl.hpp */,
-			);
-			path = web;
-			sourceTree = "<group>";
-		};
-		3ACEC76A2372B900003BAA11 /* integration */ = {
-			isa = PBXGroup;
-			children = (
-				3ACEC76B2372B900003BAA11 /* RK4.hpp */,
-			);
-			path = integration;
-			sourceTree = "<group>";
-		};
-		3ACEC7712372B900003BAA11 /* vision */ = {
-			isa = PBXGroup;
-			children = (
-				3ACEC7722372B900003BAA11 /* reconstruction.hpp */,
-				3ACEC7732372B900003BAA11 /* cameraSystem.hpp.zip */,
-				3ACEC7742372B900003BAA11 /* reprojection.hpp */,
-				3ACEC7752372B900003BAA11 /* undistort.hpp */,
-				3ACEC7762372B900003BAA11 /* normalization.hpp */,
-				3ACEC7772372B900003BAA11 /* utils.hpp */,
-				3ACEC7792372B900003BAA11 /* convert.hpp */,
-				3ACEC77A2372B900003BAA11 /* camera.hpp */,
-			);
-			path = vision;
-			sourceTree = "<group>";
-		};
-		3ACEC77B2372B900003BAA11 /* solver */ = {
-			isa = PBXGroup;
-			children = (
-				3ACEC77C2372B900003BAA11 /* multifit.hpp */,
-			);
-			path = solver;
-			sourceTree = "<group>";
-		};
-		3ACEC7802372B900003BAA11 /* munkres */ = {
-			isa = PBXGroup;
-			children = (
-				3ACEC7812372B900003BAA11 /* munkres.hpp */,
-				3ACEC7822372B900003BAA11 /* include */,
-			);
-			path = munkres;
-			sourceTree = "<group>";
-		};
-		3ACEC7822372B900003BAA11 /* include */ = {
-			isa = PBXGroup;
-			children = (
-				3ACEC7832372B900003BAA11 /* utils.h */,
-				3ACEC7842372B900003BAA11 /* matrix.h */,
-				3ACEC7852372B900003BAA11 /* adapters */,
-				3ACEC78C2372B900003BAA11 /* matrix_base.h */,
-			);
-			path = include;
-			sourceTree = "<group>";
-		};
-		3ACEC7852372B900003BAA11 /* adapters */ = {
-			isa = PBXGroup;
-			children = (
-				3ACEC7862372B900003BAA11 /* matrix_opencv.h */,
-				3ACEC7872372B900003BAA11 /* matrix_qt.h */,
-				3ACEC7882372B900003BAA11 /* matrix_armadillo.h */,
-				3ACEC7892372B900003BAA11 /* matrix_std_2d_vector.h */,
-				3ACEC78A2372B900003BAA11 /* matrix_eigen.h */,
-				3ACEC78B2372B900003BAA11 /* matrix_boost.h */,
-			);
-			path = adapters;
-			sourceTree = "<group>";
-		};
-		3ACEC7902372B900003BAA11 /* geometry */ = {
-			isa = PBXGroup;
-			children = (
-				3ACEC7912372B900003BAA11 /* kabsch.hpp */,
-				3ACEC7922372B900003BAA11 /* quaternion.hpp */,
-				3ACEC7932372B900003BAA11 /* angles.hpp */,
-				3ACEC7942372B900003BAA11 /* geometry.hpp */,
-			);
-			path = geometry;
-			sourceTree = "<group>";
-		};
-		3ACEC79B2372B900003BAA11 /* interpolation */ = {
-			isa = PBXGroup;
-			children = (
-				3ACEC79C2372B900003BAA11 /* cubicspline.hpp */,
-				3ACEC79D2372B900003BAA11 /* lagrange.hpp */,
-			);
-			path = interpolation;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
-		3A3FFF52245435FD006C7AA1 /* Kabsh */ = {
+		4D50000000000000000000E1 /* MPL */ = {
 			isa = PBXNativeTarget;
-			buildConfigurationList = 3A3FFF57245435FD006C7AA1 /* Build configuration list for PBXNativeTarget "Kabsh" */;
+			buildConfigurationList = 4D50000000000000000000F4 /* Build configuration list for PBXNativeTarget "MPL" */;
 			buildPhases = (
-				3A3FFF4F245435FD006C7AA1 /* Sources */,
-				3A3FFF50245435FD006C7AA1 /* Frameworks */,
-				3A3FFF51245435FD006C7AA1 /* CopyFiles */,
+				4D50000000000000000000C2 /* Sources */,
+				4D50000000000000000000C1 /* Frameworks */,
 			);
 			buildRules = (
 			);
 			dependencies = (
 			);
-			name = Kabsh;
-			productName = Kabsh;
-			productReference = 3A3FFF53245435FD006C7AA1 /* Kabsh */;
-			productType = "com.apple.product-type.tool";
-		};
-		3A48288A1FD35B130030E113 /* Opt */ = {
-			isa = PBXNativeTarget;
-			buildConfigurationList = 3A4828911FD35B130030E113 /* Build configuration list for PBXNativeTarget "Opt" */;
-			buildPhases = (
-				3A4828871FD35B130030E113 /* Sources */,
-				3A4828881FD35B130030E113 /* Frameworks */,
-				3A4828891FD35B130030E113 /* CopyFiles */,
+			fileSystemSynchronizedGroups = (
+				4D50000000000000000000B2 /* src */,
 			);
-			buildRules = (
-			);
-			dependencies = (
-			);
-			name = Opt;
-			productName = Opt;
-			productReference = 3A48288B1FD35B130030E113 /* Opt */;
-			productType = "com.apple.product-type.tool";
-		};
-		3A8321B11FC9AC4A00354EF5 /* Curl */ = {
-			isa = PBXNativeTarget;
-			buildConfigurationList = 3A8321B61FC9AC4A00354EF5 /* Build configuration list for PBXNativeTarget "Curl" */;
-			buildPhases = (
-				3A8321AE1FC9AC4A00354EF5 /* Sources */,
-				3A8321AF1FC9AC4A00354EF5 /* Frameworks */,
-				3A8321B01FC9AC4A00354EF5 /* CopyFiles */,
-			);
-			buildRules = (
-			);
-			dependencies = (
-			);
-			name = Curl;
-			productName = Curl;
-			productReference = 3A8321B21FC9AC4A00354EF5 /* Curl */;
-			productType = "com.apple.product-type.tool";
-		};
-		3A8321BC1FC9AC5700354EF5 /* Lagrange */ = {
-			isa = PBXNativeTarget;
-			buildConfigurationList = 3A8321C11FC9AC5700354EF5 /* Build configuration list for PBXNativeTarget "Lagrange" */;
-			buildPhases = (
-				3A8321B91FC9AC5700354EF5 /* Sources */,
-				3A8321BA1FC9AC5700354EF5 /* Frameworks */,
-				3A8321BB1FC9AC5700354EF5 /* CopyFiles */,
-			);
-			buildRules = (
-			);
-			dependencies = (
-			);
-			name = Lagrange;
-			productName = Lagrange;
-			productReference = 3A8321BD1FC9AC5700354EF5 /* Lagrange */;
-			productType = "com.apple.product-type.tool";
-		};
-		3AB98CD0237B059600090FED /* Gnuplot */ = {
-			isa = PBXNativeTarget;
-			buildConfigurationList = 3AB98CD5237B059600090FED /* Build configuration list for PBXNativeTarget "Gnuplot" */;
-			buildPhases = (
-				3AB98CCD237B059600090FED /* Sources */,
-				3AB98CCE237B059600090FED /* Frameworks */,
-				3AB98CCF237B059600090FED /* CopyFiles */,
-			);
-			buildRules = (
-			);
-			dependencies = (
-			);
-			name = Gnuplot;
-			productName = Gnuplot;
-			productReference = 3AB98CD1237B059600090FED /* Gnuplot */;
-			productType = "com.apple.product-type.tool";
-		};
-		3AC132482351ED7600D56BE1 /* OpenGL */ = {
-			isa = PBXNativeTarget;
-			buildConfigurationList = 3AC1324F2351ED7700D56BE1 /* Build configuration list for PBXNativeTarget "OpenGL" */;
-			buildPhases = (
-				3AC132452351ED7600D56BE1 /* Sources */,
-				3AC132462351ED7600D56BE1 /* Frameworks */,
-				3AC132472351ED7600D56BE1 /* CopyFiles */,
-			);
-			buildRules = (
-			);
-			dependencies = (
-			);
-			name = OpenGL;
-			productName = OpenGL;
-			productReference = 3AC132492351ED7600D56BE1 /* OpenGL */;
-			productType = "com.apple.product-type.tool";
-		};
-		3AEEFEBC2371923C00506145 /* Mvee */ = {
-			isa = PBXNativeTarget;
-			buildConfigurationList = 3AEEFEC12371923C00506145 /* Build configuration list for PBXNativeTarget "Mvee" */;
-			buildPhases = (
-				3AEEFEB92371923C00506145 /* Sources */,
-				3AEEFEBA2371923C00506145 /* Frameworks */,
-				3AEEFEBB2371923C00506145 /* CopyFiles */,
-			);
-			buildRules = (
-			);
-			dependencies = (
-			);
-			name = Mvee;
-			productName = mvee;
-			productReference = 3AEEFEBD2371923C00506145 /* Mvee */;
+			name = MPL;
+			productName = MPL;
+			productReference = 4D50000000000000000000A1 /* MPL */;
 			productType = "com.apple.product-type.tool";
 		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
-		3A4F19651FC9A89A00A310AC /* Project object */ = {
+		4D50000000000000000000E2 /* Project object */ = {
 			isa = PBXProject;
 			attributes = {
-				BuildIndependentTargetsInParallel = YES;
+				BuildIndependentTargetsInParallel = 1;
 				LastUpgradeCheck = 2630;
-				ORGANIZATIONNAME = MPL;
-				TargetAttributes = {
-					3A3FFF52245435FD006C7AA1 = {
-						CreatedOnToolsVersion = 11.3.1;
-						ProvisioningStyle = Automatic;
-					};
-					3A48288A1FD35B130030E113 = {
-						CreatedOnToolsVersion = 9.1;
-						ProvisioningStyle = Automatic;
-					};
-					3A8321B11FC9AC4A00354EF5 = {
-						CreatedOnToolsVersion = 9.1;
-						ProvisioningStyle = Automatic;
-					};
-					3A8321BC1FC9AC5700354EF5 = {
-						CreatedOnToolsVersion = 9.1;
-						ProvisioningStyle = Automatic;
-					};
-					3AB98CD0237B059600090FED = {
-						CreatedOnToolsVersion = 11.2;
-						ProvisioningStyle = Automatic;
-					};
-					3AC132482351ED7600D56BE1 = {
-						CreatedOnToolsVersion = 11.1;
-						ProvisioningStyle = Automatic;
-					};
-					3AEEFEBC2371923C00506145 = {
-						CreatedOnToolsVersion = 11.2;
-						ProvisioningStyle = Automatic;
-					};
-				};
 			};
-			buildConfigurationList = 3A4F19681FC9A89A00A310AC /* Build configuration list for PBXProject "MPL" */;
-			compatibilityVersion = "Xcode 8.0";
+			buildConfigurationList = 4D50000000000000000000F1 /* Build configuration list for PBXProject "MPL" */;
 			developmentRegion = en;
 			hasScannedForEncodings = 0;
 			knownRegions = (
 				en,
 				Base,
 			);
-			mainGroup = 3A4F19641FC9A89A00A310AC;
-			productRefGroup = 3A4F196E1FC9A89A00A310AC /* Products */;
+			mainGroup = 4D50000000000000000000D1;
+			minimizedProjectReferenceProxies = 1;
+			preferredProjectObjectVersion = 77;
+			productRefGroup = 4D50000000000000000000D2 /* Products */;
 			projectDirPath = "";
 			projectRoot = "";
 			targets = (
-				3A8321B11FC9AC4A00354EF5 /* Curl */,
-				3A8321BC1FC9AC5700354EF5 /* Lagrange */,
-				3A48288A1FD35B130030E113 /* Opt */,
-				3AC132482351ED7600D56BE1 /* OpenGL */,
-				3AEEFEBC2371923C00506145 /* Mvee */,
-				3AB98CD0237B059600090FED /* Gnuplot */,
-				3A3FFF52245435FD006C7AA1 /* Kabsh */,
+				4D50000000000000000000E1 /* MPL */,
 			);
 		};
 /* End PBXProject section */
 
 /* Begin PBXSourcesBuildPhase section */
-		3A3FFF4F245435FD006C7AA1 /* Sources */ = {
+		4D50000000000000000000C2 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-		};
-		3A4828871FD35B130030E113 /* Sources */ = {
-			isa = PBXSourcesBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-				3A4828921FD35B1C0030E113 /* opt.cpp in Sources */,
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-		};
-		3A8321AE1FC9AC4A00354EF5 /* Sources */ = {
-			isa = PBXSourcesBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-				3AEEFEC42371924C00506145 /* curl.cpp in Sources */,
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-		};
-		3A8321B91FC9AC5700354EF5 /* Sources */ = {
-			isa = PBXSourcesBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-				3A8321C51FC9AC8D00354EF5 /* lagrange.cpp in Sources */,
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-		};
-		3AB98CCD237B059600090FED /* Sources */ = {
-			isa = PBXSourcesBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-				3A30DA3D23F1B3ED00DA575A /* loader.cpp in Sources */,
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-		};
-		3AC132452351ED7600D56BE1 /* Sources */ = {
-			isa = PBXSourcesBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-		};
-		3AEEFEB92371923C00506145 /* Sources */ = {
-			isa = PBXSourcesBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-				3A3FFF4E245435E8006C7AA1 /* mvee.cpp in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXSourcesBuildPhase section */
 
 /* Begin XCBuildConfiguration section */
-		3A3FFF58245435FD006C7AA1 /* Debug */ = {
-			isa = XCBuildConfiguration;
-			buildSettings = {
-				CLANG_CXX_LANGUAGE_STANDARD = "gnu++17";
-				CLANG_ENABLE_OBJC_WEAK = YES;
-				CLANG_WARN_DOCUMENTATION_COMMENTS = NO;
-				CODE_SIGN_IDENTITY = "-";
-				CODE_SIGN_STYLE = Automatic;
-				DEAD_CODE_STRIPPING = YES;
-				HEADER_SEARCH_PATHS = (
-					/usr/local/include/opencv5,
-					/usr/local/include/,
-				);
-				LIBRARY_SEARCH_PATHS = " /usr/local/lib/ ";
-				MACOSX_DEPLOYMENT_TARGET = 11.0;
-				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
-				MTL_FAST_MATH = YES;
-				OTHER_LDFLAGS = (
-					"-lopencv_highgui",
-					"-lopencv_objdetect",
-					"-lopencv_photo",
-					"-lopencv_stitching",
-					"-lopencv_video",
-					"-lopencv_calib",
-					"-lopencv_stereo",
-					"-lopencv_geometry",
-					"-lopencv_features",
-					"-lopencv_flann",
-					"-lopencv_videoio",
-					"-lopencv_imgcodecs",
-					"-lopencv_imgproc",
-					"-lopencv_core",
-				);
-				PRODUCT_NAME = "$(TARGET_NAME)";
-			};
-			name = Debug;
-		};
-		3A3FFF59245435FD006C7AA1 /* Release */ = {
-			isa = XCBuildConfiguration;
-			buildSettings = {
-				CLANG_CXX_LANGUAGE_STANDARD = "gnu++17";
-				CLANG_ENABLE_OBJC_WEAK = YES;
-				CLANG_WARN_DOCUMENTATION_COMMENTS = NO;
-				CODE_SIGN_IDENTITY = "-";
-				CODE_SIGN_STYLE = Automatic;
-				DEAD_CODE_STRIPPING = YES;
-				HEADER_SEARCH_PATHS = (
-					/usr/local/include/opencv5,
-					/usr/local/include/,
-				);
-				LIBRARY_SEARCH_PATHS = " /usr/local/lib/ ";
-				MACOSX_DEPLOYMENT_TARGET = 11.0;
-				MTL_FAST_MATH = YES;
-				OTHER_LDFLAGS = (
-					"-lopencv_highgui",
-					"-lopencv_objdetect",
-					"-lopencv_photo",
-					"-lopencv_stitching",
-					"-lopencv_video",
-					"-lopencv_calib",
-					"-lopencv_stereo",
-					"-lopencv_geometry",
-					"-lopencv_features",
-					"-lopencv_flann",
-					"-lopencv_videoio",
-					"-lopencv_imgcodecs",
-					"-lopencv_imgproc",
-					"-lopencv_core",
-				);
-				PRODUCT_NAME = "$(TARGET_NAME)";
-			};
-			name = Release;
-		};
-		3A48288F1FD35B130030E113 /* Debug */ = {
-			isa = XCBuildConfiguration;
-			buildSettings = {
-				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
-				CLANG_WARN_DOCUMENTATION_COMMENTS = NO;
-				CODE_SIGN_IDENTITY = "-";
-				CODE_SIGN_STYLE = Automatic;
-				DEAD_CODE_STRIPPING = YES;
-				DEVELOPMENT_TEAM = "";
-				HEADER_SEARCH_PATHS = (
-					/usr/local/include,
-					/usr/local/include/opencv5,
-				);
-				PRODUCT_NAME = "$(TARGET_NAME)";
-				SYSTEM_FRAMEWORK_SEARCH_PATHS = /usr/local/lib;
-			};
-			name = Debug;
-		};
-		3A4828901FD35B130030E113 /* Release */ = {
-			isa = XCBuildConfiguration;
-			buildSettings = {
-				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
-				CLANG_WARN_DOCUMENTATION_COMMENTS = NO;
-				CODE_SIGN_IDENTITY = "-";
-				CODE_SIGN_STYLE = Automatic;
-				DEAD_CODE_STRIPPING = YES;
-				DEVELOPMENT_TEAM = "";
-				HEADER_SEARCH_PATHS = (
-					/usr/local/include,
-					/usr/local/include/opencv5,
-				);
-				PRODUCT_NAME = "$(TARGET_NAME)";
-				SYSTEM_FRAMEWORK_SEARCH_PATHS = /usr/local/lib;
-			};
-			name = Release;
-		};
-		3A4F19721FC9A89A00A310AC /* Debug */ = {
+		4D50000000000000000000F2 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
-				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
-				CLANG_ANALYZER_NONNULL = YES;
-				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
-				CLANG_CXX_LANGUAGE_STANDARD = "gnu++17";
-				CLANG_CXX_LIBRARY = "libc++";
-				CLANG_ENABLE_MODULES = YES;
-				CLANG_ENABLE_OBJC_ARC = YES;
-				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
-				CLANG_WARN_BOOL_CONVERSION = YES;
-				CLANG_WARN_COMMA = YES;
-				CLANG_WARN_CONSTANT_CONVERSION = YES;
-				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
-				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_CXX_LANGUAGE_STANDARD = "c++17";
 				CLANG_WARN_DOCUMENTATION_COMMENTS = NO;
-				CLANG_WARN_EMPTY_BODY = YES;
-				CLANG_WARN_ENUM_CONVERSION = YES;
-				CLANG_WARN_INFINITE_RECURSION = YES;
-				CLANG_WARN_INT_CONVERSION = YES;
-				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
-				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
-				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
-				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
-				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
-				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
-				CLANG_WARN_STRICT_PROTOTYPES = YES;
-				CLANG_WARN_SUSPICIOUS_MOVE = YES;
-				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
-				CLANG_WARN_UNREACHABLE_CODE = YES;
-				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
-				CODE_SIGN_IDENTITY = "Mac Developer";
-				COPY_PHASE_STRIP = NO;
-				DEAD_CODE_STRIPPING = YES;
 				DEBUG_INFORMATION_FORMAT = dwarf;
-				ENABLE_STRICT_OBJC_MSGSEND = YES;
 				ENABLE_TESTABILITY = YES;
-				ENABLE_USER_SCRIPT_SANDBOXING = YES;
-				GCC_C_LANGUAGE_STANDARD = gnu11;
-				GCC_DYNAMIC_NO_PIC = NO;
-				GCC_NO_COMMON_BLOCKS = YES;
 				GCC_OPTIMIZATION_LEVEL = 0;
-				GCC_PREPROCESSOR_DEFINITIONS = (
-					"DEBUG=1",
-					"$(inherited)",
-				);
-				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
-				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
-				GCC_WARN_UNDECLARED_SELECTOR = YES;
-				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
-				MACOSX_DEPLOYMENT_TARGET = 11.0;
-				MTL_ENABLE_DEBUG_INFO = YES;
+				HEADER_SEARCH_PATHS = (
+					/usr/local/include/,
+					/opt/homebrew/include/,
+				);
+				LD_RUNPATH_SEARCH_PATHS = (
+					/usr/local/lib,
+					/opt/homebrew/lib,
+				);
+				LIBRARY_SEARCH_PATHS = (
+					/usr/local/lib/,
+					/opt/homebrew/lib/,
+				);
+				MACOSX_DEPLOYMENT_TARGET = 15.0;
 				ONLY_ACTIVE_ARCH = YES;
+				OTHER_LDFLAGS = (
+					"-lopencv_calib",
+					"-lopencv_geometry",
+					"-lopencv_imgproc",
+					"-lopencv_core",
+				);
 				SDKROOT = macosx;
-				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SYSTEM_HEADER_SEARCH_PATHS = (
+					/usr/local/include/opencv5/,
+					/opt/homebrew/include/opencv5/,
+				);
+				WARNING_CFLAGS = (
+					"-Wall",
+					"-Wextra",
+				);
 			};
 			name = Debug;
 		};
-		3A4F19731FC9A89A00A310AC /* Release */ = {
+		4D50000000000000000000F3 /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
-				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
-				CLANG_ANALYZER_NONNULL = YES;
-				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
-				CLANG_CXX_LANGUAGE_STANDARD = "gnu++17";
-				CLANG_CXX_LIBRARY = "libc++";
-				CLANG_ENABLE_MODULES = YES;
-				CLANG_ENABLE_OBJC_ARC = YES;
-				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
-				CLANG_WARN_BOOL_CONVERSION = YES;
-				CLANG_WARN_COMMA = YES;
-				CLANG_WARN_CONSTANT_CONVERSION = YES;
-				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
-				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_CXX_LANGUAGE_STANDARD = "c++17";
 				CLANG_WARN_DOCUMENTATION_COMMENTS = NO;
-				CLANG_WARN_EMPTY_BODY = YES;
-				CLANG_WARN_ENUM_CONVERSION = YES;
-				CLANG_WARN_INFINITE_RECURSION = YES;
-				CLANG_WARN_INT_CONVERSION = YES;
-				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
-				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
-				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
-				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
-				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
-				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
-				CLANG_WARN_STRICT_PROTOTYPES = YES;
-				CLANG_WARN_SUSPICIOUS_MOVE = YES;
-				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
-				CLANG_WARN_UNREACHABLE_CODE = YES;
-				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
-				CODE_SIGN_IDENTITY = "Mac Developer";
-				COPY_PHASE_STRIP = NO;
-				DEAD_CODE_STRIPPING = YES;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
-				ENABLE_NS_ASSERTIONS = NO;
-				ENABLE_STRICT_OBJC_MSGSEND = YES;
-				ENABLE_USER_SCRIPT_SANDBOXING = YES;
-				GCC_C_LANGUAGE_STANDARD = gnu11;
-				GCC_NO_COMMON_BLOCKS = YES;
-				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
-				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
-				GCC_WARN_UNDECLARED_SELECTOR = YES;
-				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_OPTIMIZATION_LEVEL = 2;
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
-				MACOSX_DEPLOYMENT_TARGET = 11.0;
-				MTL_ENABLE_DEBUG_INFO = NO;
-				ONLY_ACTIVE_ARCH = YES;
+				HEADER_SEARCH_PATHS = (
+					/usr/local/include/,
+					/opt/homebrew/include/,
+				);
+				LD_RUNPATH_SEARCH_PATHS = (
+					/usr/local/lib,
+					/opt/homebrew/lib,
+				);
+				LIBRARY_SEARCH_PATHS = (
+					/usr/local/lib/,
+					/opt/homebrew/lib/,
+				);
+				MACOSX_DEPLOYMENT_TARGET = 15.0;
+				OTHER_LDFLAGS = (
+					"-lopencv_calib",
+					"-lopencv_geometry",
+					"-lopencv_imgproc",
+					"-lopencv_core",
+				);
 				SDKROOT = macosx;
-				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SYSTEM_HEADER_SEARCH_PATHS = (
+					/usr/local/include/opencv5/,
+					/opt/homebrew/include/opencv5/,
+				);
+				WARNING_CFLAGS = (
+					"-Wall",
+					"-Wextra",
+				);
 			};
 			name = Release;
 		};
-		3A8321B71FC9AC4A00354EF5 /* Debug */ = {
+		4D50000000000000000000F5 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
-				CLANG_CXX_LANGUAGE_STANDARD = "gnu++17";
-				CLANG_WARN_DOCUMENTATION_COMMENTS = NO;
-				CODE_SIGN_IDENTITY = "-";
 				CODE_SIGN_STYLE = Automatic;
-				DEAD_CODE_STRIPPING = YES;
-				DEVELOPMENT_TEAM = "";
-				HEADER_SEARCH_PATHS = /usr/local/include;
-				OTHER_LDFLAGS = "-lcurl";
-				PRODUCT_NAME = "$(TARGET_NAME)";
-				SYSTEM_FRAMEWORK_SEARCH_PATHS = /usr/local/lib;
-			};
-			name = Debug;
-		};
-		3A8321B81FC9AC4A00354EF5 /* Release */ = {
-			isa = XCBuildConfiguration;
-			buildSettings = {
-				CLANG_CXX_LANGUAGE_STANDARD = "gnu++17";
-				CLANG_WARN_DOCUMENTATION_COMMENTS = NO;
-				CODE_SIGN_IDENTITY = "-";
-				CODE_SIGN_STYLE = Automatic;
-				DEAD_CODE_STRIPPING = YES;
-				DEVELOPMENT_TEAM = "";
-				HEADER_SEARCH_PATHS = /usr/local/include;
-				OTHER_LDFLAGS = "-lcurl";
-				PRODUCT_NAME = "$(TARGET_NAME)";
-				SYSTEM_FRAMEWORK_SEARCH_PATHS = /usr/local/lib;
-			};
-			name = Release;
-		};
-		3A8321C21FC9AC5700354EF5 /* Debug */ = {
-			isa = XCBuildConfiguration;
-			buildSettings = {
-				CLANG_CXX_LANGUAGE_STANDARD = "gnu++17";
-				CLANG_WARN_DOCUMENTATION_COMMENTS = NO;
-				CODE_SIGN_IDENTITY = "-";
-				CODE_SIGN_STYLE = Automatic;
-				DEAD_CODE_STRIPPING = YES;
-				DEVELOPMENT_TEAM = "";
-				HEADER_SEARCH_PATHS = "/usr/local/include ";
-				PRODUCT_NAME = "$(TARGET_NAME)";
-				SYSTEM_FRAMEWORK_SEARCH_PATHS = /usr/local/lib;
-			};
-			name = Debug;
-		};
-		3A8321C31FC9AC5700354EF5 /* Release */ = {
-			isa = XCBuildConfiguration;
-			buildSettings = {
-				CLANG_CXX_LANGUAGE_STANDARD = "gnu++17";
-				CLANG_WARN_DOCUMENTATION_COMMENTS = NO;
-				CODE_SIGN_IDENTITY = "-";
-				CODE_SIGN_STYLE = Automatic;
-				DEAD_CODE_STRIPPING = YES;
-				DEVELOPMENT_TEAM = "";
-				HEADER_SEARCH_PATHS = "/usr/local/include ";
-				PRODUCT_NAME = "$(TARGET_NAME)";
-				SYSTEM_FRAMEWORK_SEARCH_PATHS = /usr/local/lib;
-			};
-			name = Release;
-		};
-		3AB98CD6237B059600090FED /* Debug */ = {
-			isa = XCBuildConfiguration;
-			buildSettings = {
-				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
-				CLANG_ENABLE_OBJC_WEAK = YES;
-				CLANG_WARN_DOCUMENTATION_COMMENTS = NO;
-				CODE_SIGN_IDENTITY = "-";
-				CODE_SIGN_STYLE = Automatic;
-				DEAD_CODE_STRIPPING = YES;
-				MACOSX_DEPLOYMENT_TARGET = 11.0;
-				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
-				MTL_FAST_MATH = YES;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 			};
 			name = Debug;
 		};
-		3AB98CD7237B059600090FED /* Release */ = {
+		4D50000000000000000000F6 /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
-				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
-				CLANG_ENABLE_OBJC_WEAK = YES;
-				CLANG_WARN_DOCUMENTATION_COMMENTS = NO;
-				CODE_SIGN_IDENTITY = "-";
 				CODE_SIGN_STYLE = Automatic;
-				DEAD_CODE_STRIPPING = YES;
-				MACOSX_DEPLOYMENT_TARGET = 11.0;
-				MTL_FAST_MATH = YES;
-				PRODUCT_NAME = "$(TARGET_NAME)";
-			};
-			name = Release;
-		};
-		3AC1324D2351ED7700D56BE1 /* Debug */ = {
-			isa = XCBuildConfiguration;
-			buildSettings = {
-				CLANG_CXX_LANGUAGE_STANDARD = "gnu++17";
-				CLANG_ENABLE_OBJC_WEAK = YES;
-				CLANG_WARN_DOCUMENTATION_COMMENTS = NO;
-				CODE_SIGN_IDENTITY = "-";
-				CODE_SIGN_STYLE = Automatic;
-				DEAD_CODE_STRIPPING = YES;
-				HEADER_SEARCH_PATHS = (
-					/usr/local/include,
-					/usr/local/include/opencv5,
-				);
-				LIBRARY_SEARCH_PATHS = /usr/local/lib;
-				MACOSX_DEPLOYMENT_TARGET = 11.0;
-				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
-				MTL_FAST_MATH = YES;
-				OTHER_LDFLAGS = (
-					"-lglad",
-					"-lglfw3",
-					"-ltiff",
-					"-lassimp",
-					"-lSOIL2",
-					"-framework",
-					Cocoa,
-					"-framework",
-					IOKit,
-					"-framework",
-					CoreVideo,
-					"-framework",
-					OpenGL,
-					"-lopencv_highgui",
-					"-lopencv_objdetect",
-					"-lopencv_photo",
-					"-lopencv_stitching",
-					"-lopencv_video",
-					"-lopencv_calib",
-					"-lopencv_stereo",
-					"-lopencv_geometry",
-					"-lopencv_features",
-					"-lopencv_flann",
-					"-lopencv_videoio",
-					"-lopencv_imgcodecs",
-					"-lopencv_imgproc",
-					"-lopencv_core",
-				);
-				PRODUCT_NAME = "$(TARGET_NAME)";
-				SYSTEM_FRAMEWORK_SEARCH_PATHS = "";
-			};
-			name = Debug;
-		};
-		3AC1324E2351ED7700D56BE1 /* Release */ = {
-			isa = XCBuildConfiguration;
-			buildSettings = {
-				CLANG_CXX_LANGUAGE_STANDARD = "gnu++17";
-				CLANG_ENABLE_OBJC_WEAK = YES;
-				CLANG_WARN_DOCUMENTATION_COMMENTS = NO;
-				CODE_SIGN_IDENTITY = "-";
-				CODE_SIGN_STYLE = Automatic;
-				DEAD_CODE_STRIPPING = YES;
-				HEADER_SEARCH_PATHS = (
-					/usr/local/include,
-					/usr/local/include/opencv5,
-				);
-				LIBRARY_SEARCH_PATHS = /usr/local/lib;
-				MACOSX_DEPLOYMENT_TARGET = 11.0;
-				MTL_FAST_MATH = YES;
-				OTHER_LDFLAGS = (
-					"-lglad",
-					"-lglfw3",
-					"-ltiff",
-					"-lassimp",
-					"-lSOIL2",
-					"-framework",
-					Cocoa,
-					"-framework",
-					IOKit,
-					"-framework",
-					CoreVideo,
-					"-framework",
-					OpenGL,
-					"-lopencv_highgui",
-					"-lopencv_objdetect",
-					"-lopencv_photo",
-					"-lopencv_stitching",
-					"-lopencv_video",
-					"-lopencv_calib",
-					"-lopencv_stereo",
-					"-lopencv_geometry",
-					"-lopencv_features",
-					"-lopencv_flann",
-					"-lopencv_videoio",
-					"-lopencv_imgcodecs",
-					"-lopencv_imgproc",
-					"-lopencv_core",
-				);
-				PRODUCT_NAME = "$(TARGET_NAME)";
-				SYSTEM_FRAMEWORK_SEARCH_PATHS = "";
-			};
-			name = Release;
-		};
-		3AEEFEC22371923C00506145 /* Debug */ = {
-			isa = XCBuildConfiguration;
-			buildSettings = {
-				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
-				CLANG_ENABLE_OBJC_WEAK = YES;
-				CLANG_WARN_DOCUMENTATION_COMMENTS = NO;
-				CODE_SIGN_IDENTITY = "-";
-				CODE_SIGN_STYLE = Automatic;
-				DEAD_CODE_STRIPPING = YES;
-				HEADER_SEARCH_PATHS = (
-					/usr/local/include,
-					/usr/local/include/opencv5,
-				);
-				LIBRARY_SEARCH_PATHS = /usr/local/lib;
-				MACOSX_DEPLOYMENT_TARGET = 11.0;
-				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
-				MTL_FAST_MATH = YES;
-				OTHER_LDFLAGS = (
-					"-lopencv_highgui",
-					"-lopencv_objdetect",
-					"-lopencv_photo",
-					"-lopencv_stitching",
-					"-lopencv_video",
-					"-lopencv_calib",
-					"-lopencv_stereo",
-					"-lopencv_geometry",
-					"-lopencv_features",
-					"-lopencv_flann",
-					"-lopencv_videoio",
-					"-lopencv_imgcodecs",
-					"-lopencv_imgproc",
-					"-lopencv_core",
-				);
-				PRODUCT_NAME = "$(TARGET_NAME)";
-			};
-			name = Debug;
-		};
-		3AEEFEC32371923C00506145 /* Release */ = {
-			isa = XCBuildConfiguration;
-			buildSettings = {
-				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
-				CLANG_ENABLE_OBJC_WEAK = YES;
-				CLANG_WARN_DOCUMENTATION_COMMENTS = NO;
-				CODE_SIGN_IDENTITY = "-";
-				CODE_SIGN_STYLE = Automatic;
-				DEAD_CODE_STRIPPING = YES;
-				HEADER_SEARCH_PATHS = (
-					/usr/local/include,
-					/usr/local/include/opencv5,
-				);
-				LIBRARY_SEARCH_PATHS = /usr/local/lib;
-				MACOSX_DEPLOYMENT_TARGET = 11.0;
-				MTL_FAST_MATH = YES;
-				OTHER_LDFLAGS = (
-					"-lopencv_highgui",
-					"-lopencv_objdetect",
-					"-lopencv_photo",
-					"-lopencv_stitching",
-					"-lopencv_video",
-					"-lopencv_calib",
-					"-lopencv_stereo",
-					"-lopencv_geometry",
-					"-lopencv_features",
-					"-lopencv_flann",
-					"-lopencv_videoio",
-					"-lopencv_imgcodecs",
-					"-lopencv_imgproc",
-					"-lopencv_core",
-				);
 				PRODUCT_NAME = "$(TARGET_NAME)";
 			};
 			name = Release;
@@ -1105,79 +229,25 @@
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
-		3A3FFF57245435FD006C7AA1 /* Build configuration list for PBXNativeTarget "Kabsh" */ = {
+		4D50000000000000000000F1 /* Build configuration list for PBXProject "MPL" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
-				3A3FFF58245435FD006C7AA1 /* Debug */,
-				3A3FFF59245435FD006C7AA1 /* Release */,
+				4D50000000000000000000F2 /* Debug */,
+				4D50000000000000000000F3 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
-		3A4828911FD35B130030E113 /* Build configuration list for PBXNativeTarget "Opt" */ = {
+		4D50000000000000000000F4 /* Build configuration list for PBXNativeTarget "MPL" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
-				3A48288F1FD35B130030E113 /* Debug */,
-				3A4828901FD35B130030E113 /* Release */,
-			);
-			defaultConfigurationIsVisible = 0;
-			defaultConfigurationName = Release;
-		};
-		3A4F19681FC9A89A00A310AC /* Build configuration list for PBXProject "MPL" */ = {
-			isa = XCConfigurationList;
-			buildConfigurations = (
-				3A4F19721FC9A89A00A310AC /* Debug */,
-				3A4F19731FC9A89A00A310AC /* Release */,
-			);
-			defaultConfigurationIsVisible = 0;
-			defaultConfigurationName = Release;
-		};
-		3A8321B61FC9AC4A00354EF5 /* Build configuration list for PBXNativeTarget "Curl" */ = {
-			isa = XCConfigurationList;
-			buildConfigurations = (
-				3A8321B71FC9AC4A00354EF5 /* Debug */,
-				3A8321B81FC9AC4A00354EF5 /* Release */,
-			);
-			defaultConfigurationIsVisible = 0;
-			defaultConfigurationName = Release;
-		};
-		3A8321C11FC9AC5700354EF5 /* Build configuration list for PBXNativeTarget "Lagrange" */ = {
-			isa = XCConfigurationList;
-			buildConfigurations = (
-				3A8321C21FC9AC5700354EF5 /* Debug */,
-				3A8321C31FC9AC5700354EF5 /* Release */,
-			);
-			defaultConfigurationIsVisible = 0;
-			defaultConfigurationName = Release;
-		};
-		3AB98CD5237B059600090FED /* Build configuration list for PBXNativeTarget "Gnuplot" */ = {
-			isa = XCConfigurationList;
-			buildConfigurations = (
-				3AB98CD6237B059600090FED /* Debug */,
-				3AB98CD7237B059600090FED /* Release */,
-			);
-			defaultConfigurationIsVisible = 0;
-			defaultConfigurationName = Release;
-		};
-		3AC1324F2351ED7700D56BE1 /* Build configuration list for PBXNativeTarget "OpenGL" */ = {
-			isa = XCConfigurationList;
-			buildConfigurations = (
-				3AC1324D2351ED7700D56BE1 /* Debug */,
-				3AC1324E2351ED7700D56BE1 /* Release */,
-			);
-			defaultConfigurationIsVisible = 0;
-			defaultConfigurationName = Release;
-		};
-		3AEEFEC12371923C00506145 /* Build configuration list for PBXNativeTarget "Mvee" */ = {
-			isa = XCConfigurationList;
-			buildConfigurations = (
-				3AEEFEC22371923C00506145 /* Debug */,
-				3AEEFEC32371923C00506145 /* Release */,
+				4D50000000000000000000F5 /* Debug */,
+				4D50000000000000000000F6 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
 /* End XCConfigurationList section */
 	};
-	rootObject = 3A4F19651FC9A89A00A310AC /* Project object */;
+	rootObject = 4D50000000000000000000E2 /* Project object */;
 }

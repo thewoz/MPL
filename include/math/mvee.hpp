@@ -17,10 +17,9 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  *
  * NOTE:
- * This file contains code derived from an implementation by Bojan Nikolic
- * related to Khachiyan's algorithm for the Minimum Volume Enclosing Ellipsoid.
- * Before redistributing, verify license compatibility between the original
- * GPL version and the license used by this project.
+ * This file implements Khachiyan's algorithm for the Minimum Volume Enclosing
+ * Ellipsoid, as described in M. J. Todd and E. A. Yildirim, "On Khachiyan's
+ * Algorithm for the Computation of Minimum Volume Enclosing Ellipsoids", 2005.
  */
 
 #ifndef _H_MPL_GEOMETRY_MVEE_H_
@@ -125,9 +124,10 @@ namespace mpl::mvee {
 
       std::vector<double> mahalanobis((size_t)pointCount, 0.0);
 
-      double currentError = eps * 2.0;
+      // di quanto il punto piu' lontano esce dall'ellissoide corrente
+      double excess = 0.0;
 
-      for(int iteration=0; iteration<maxIterations && currentError>eps; ++iteration) {
+      for(int iteration=0; iteration<maxIterations; ++iteration) {
         
         const double * weightData = weights.ptr<double>(0);
 
@@ -203,31 +203,23 @@ namespace mpl::mvee {
         if(!std::isfinite(maximum))
           { fprintf(stderr, "mpl::mvee::fit() error: invalid maximum Mahalanobis value\n"); abort(); }
 
-        const double denominator = (dims + 1.0) * (maximum - 1.0);
-        if(std::abs(denominator) <= DBL_EPSILON)
+        // criterio di Todd e Yildirim: quando nessun punto supera (1 + eps)
+        // il volume e' entro (1 + eps)^((d+1)/2) da quello minimo
+        excess = maximum / (dims + 1.0) - 1.0;
+
+        if(excess <= eps)
           break;
+
+        const double denominator = (dims + 1.0) * (maximum - 1.0);
 
         const double stepSize = (maximum - dims - 1.0) / denominator;
         const double scale = 1.0 - stepSize;
 
-        double squaredNorm = 0.0;
-        double * weightMutableData = weights.ptr<double>(0);
+        // sposto peso verso il punto piu' lontano
+        weights *= scale;
 
-        for(int col=0; col<pointCount; ++col) {
-          
-          double newWeight = weightMutableData[col] * scale;
+        weights.at<double>(maximumIndex) += stepSize;
 
-          if(col == maximumIndex)
-            newWeight += stepSize;
-
-          const double diff = weightMutableData[col] - newWeight;
-          squaredNorm += diff * diff;
-          weightMutableData[col] = newWeight;
-          
-        }
-
-        currentError = std::sqrt(squaredNorm);
-        
       }
 
       cv::Mat weightedP(dims, pointCount, CV_64F);
@@ -249,7 +241,7 @@ namespace mpl::mvee {
       
       A = (1.0 / dims) * invertSymmetricMatrix(covarianceLike);
 
-      return currentError;
+      return excess;
       
     }
 
@@ -258,7 +250,15 @@ namespace mpl::mvee {
   //****************************************************************************/
   // fit()
   //****************************************************************************/
-  inline double fit(const cv::Mat & points, cv::Mat & center, cv::Mat & rotation, cv::Mat & radius, double eps = 1.0e-3, int maxIterations = 1000) {
+  // Ellissoide di volume minimo che contiene i punti (uno per colonna).
+  // Restituisce centro, assi (colonne di rotation) e semiassi (radius).
+  //
+  //    eps:  tolleranza: ci si ferma quando nessun punto esce dall'ellissoide
+  //          di piu' di (1 + eps), in distanza al quadrato
+  //
+  // Il valore restituito e' lo scarto raggiunto: e' maggiore di eps solo se
+  // maxIterations non sono bastate.
+  inline double fit(const cv::Mat & points, cv::Mat & center, cv::Mat & rotation, cv::Mat & radius, double eps = 1.0e-3, int maxIterations = 10000) {
     
     cv::Mat A;
     const double finalError = detail::computeMVEE(points, A, center, eps, maxIterations);
