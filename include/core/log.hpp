@@ -49,6 +49,10 @@ namespace mpl {
     inline static std::FILE * output   = nullptr;
     inline static bool        onScreen = true;
 
+    // testo messo davanti a ogni messaggio scritto nel file di log
+    // (es. "# " per farlo saltare a gnuplot); vuoto di default
+    inline static std::string filePrefix;
+
     log() = delete;
 
     //*************************************************************************/
@@ -66,6 +70,7 @@ namespace mpl {
       }
 
       if(output != nullptr) {
+        if(!filePrefix.empty()) std::fputs(filePrefix.c_str(), output);
         va_list cp;
         va_copy(cp, ap);
         std::vfprintf(output, format, cp);
@@ -84,6 +89,8 @@ namespace mpl {
     static std::FILE * getOutput() { return output; }
 
     static void setOutputOnScreen(bool mode) { onScreen = mode; }
+
+    static void setFilePrefix(const std::string & prefix) { filePrefix = prefix; }
 
     //*************************************************************************/
     // init() - apre (o riapre) il file di log.
