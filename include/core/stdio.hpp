@@ -324,6 +324,15 @@ namespace mpl::io {
 
     const std::string absolutePath = expandPath(filepath);
 
+    // in lettura fopen apre anche una cartella senza dare errore, e poi il
+    // file risulta vuoto: meglio fermarsi subito
+    std::error_code ec;
+
+    if(std::filesystem::is_directory(absolutePath, ec)) {
+      fprintf(stderr, "mpl::io::open() error: '%s' is a folder, not a file\n", absolutePath.c_str());
+      abort();
+    }
+
     FILE * file = fopen(absolutePath.c_str(), mode.c_str());
 
     if(file == nullptr) {
