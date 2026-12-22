@@ -316,7 +316,9 @@ namespace mpl {
 
       }
 
-      fprintf(output, "%s\n", line.c_str());
+      // commentata con # e con il nome del programma davanti, poi una riga vuota
+      if(name.empty()) fprintf(output, "# %s\n\n", line.c_str());
+      else             fprintf(output, "# %s %s\n\n", name.c_str(), line.c_str());
 
       fflush(output);
 
