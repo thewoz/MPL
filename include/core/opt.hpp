@@ -291,7 +291,36 @@ namespace mpl {
     //*****************************************************************************/
     // dump()
     //*****************************************************************************/
-    static void dump(FILE * output) { fprintf(output, "%s\n", args.c_str()); fflush(output); }
+    // Scrive gli argomenti passati e, dopo, le opzioni lasciate al valore di
+    // default come se fossero state passate: la riga e' il comando completo
+    // con cui rifare il run anche se poi cambiano i default
+    static void dump(FILE * output) {
+
+      std::string line = args;
+
+      for(std::size_t i=0; i<opts.size(); ++i) {
+
+        const param_t & opt = opts[i];
+
+        // solo le opzioni con argomento, non passate e con un default
+        if(opt.isInArgv || opt.haveArgument != HAVE_ARGUMENT || opt.value.empty()) continue;
+
+        line.append(!opt.key.empty() ? "-" + opt.key : "--" + opt.longKey);
+        line.append(" ");
+
+        // un valore con spazi (es. "k1 k2") va tra virgolette
+        if(opt.value.find(' ') != std::string::npos) line.append("\"" + opt.value + "\"");
+        else line.append(opt.value);
+
+        line.append(" ");
+
+      }
+
+      fprintf(output, "%s\n", line.c_str());
+
+      fflush(output);
+
+    }
     
     //*****************************************************************************/
     // getArgs()
@@ -325,8 +354,11 @@ namespace mpl {
       // ciclo su tutti gli argomenti saltando il primo
       for(int i=1; i<argc; ++i) {
         
-        // concateno gli argomenti per poi farne il dump
-        args.append(argv[i]); args.append(" ");
+        // concateno gli argomenti per poi farne il dump (tra virgolette se
+        // hanno spazi, cosi' la riga si puo' rilanciare)
+        if(std::string(argv[i]).find(' ') != std::string::npos) { args.append("\""); args.append(argv[i]); args.append("\""); }
+        else args.append(argv[i]);
+        args.append(" ");
         
         if(waitForArgument) {
           // se trovo che il prossimo argomento è un'opzione è un errore
