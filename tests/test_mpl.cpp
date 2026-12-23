@@ -244,6 +244,26 @@ static void test_opt() {
   const char * argv[] = { "test_mpl", "-z", "5" };
   mpl::opt::init(3, argv);
   CHECK(mpl::opt::getInt("z") == 5);
+  // un valore uguale al nome di un'altra opzione resta un valore
+  mpl::opt::add("y yota", "una stringa", mpl::opt::HAVE_ARGUMENT, mpl::opt::NO_MANDATORY);
+  const char * argvName[] = { "test_mpl", "-y", "zeta" };
+  mpl::opt::init(3, argvName);
+  CHECK(mpl::opt::get("yota") == "zeta");
+  // dump: un argomento vuoto o con spazi resta tra virgolette
+  mpl::opt::add("e empty", "una stringa", mpl::opt::HAVE_ARGUMENT, mpl::opt::NO_MANDATORY);
+  mpl::opt::add("s spaces", "una stringa", mpl::opt::HAVE_ARGUMENT, mpl::opt::NO_MANDATORY);
+  mpl::opt::add("d default", "un intero", mpl::opt::HAVE_ARGUMENT, mpl::opt::NO_MANDATORY, "3");
+  const char * argvDump[] = { "test_mpl", "-e", "", "-s", "a b" };
+  mpl::opt::init(5, argvDump);
+  FILE * f = mpl::io::open(tmpPath("dump.txt"), "w");
+  mpl::opt::dump(f);
+  mpl::io::close(f);
+  std::string line;
+  f = mpl::io::open(tmpPath("dump.txt"), "r");
+  CHECK(mpl::io::readLine(f, line));
+  mpl::io::close(f);
+  CHECK(line.find("-e \"\" -s \"a b\" ") != std::string::npos);
+  CHECK(line.compare(0, 2, "# ") == 0 && line.find("-d 3 ") != std::string::npos);
 }
 
 static void test_bimap() {
@@ -844,6 +864,12 @@ static void test_utils() {
   cv::Mat M = cv::Mat_<double>({2,3}, {1,0,1, 0,1,1});
   cv::Mat pinv = mpl::vision::pseudoInverse(M);
   CHECK(cv::norm(M * pinv - cv::Mat::eye(2,2,CV_64F)) < 1e-9);
+  // piu' righe che colonne -> pinv(M) * M = I(2x2)
+  cv::Mat tall = M.t();
+  CHECK(cv::norm(mpl::vision::pseudoInverse(tall) * tall - cv::Mat::eye(2,2,CV_64F)) < 1e-9);
+  // righe dipendenti -> M * pinv(M) * M = M
+  cv::Mat dep = cv::Mat_<double>({2,3}, {1,2,3, 2,4,6});
+  CHECK(cv::norm(dep * mpl::vision::pseudoInverse(dep) * dep - dep) < 1e-9);
 }
 
 static void test_camera() {
@@ -858,6 +884,16 @@ static void test_camera() {
   CHECK(cv::norm(cam.T - cam2.T) < 1e-8);
   CHECK(cv::norm(cam.R - cam2.R) < 1e-8);
   CHECK(cv::norm(cam.K, cam2.K, cv::NORM_INF) < 1e-6);
+  // K e R da matrice; K e' un ritaglio di una matrice piu' grande
+  cv::Mat big = cv::Mat::zeros(5, 6, CV_64F);
+  cam.K.copyTo(big(cv::Rect(1, 1, 3, 3)));
+  mpl::vision::camera_t cam3;
+  cam3.setCameraMatrix(big(cv::Rect(1, 1, 3, 3)), 1000, 800, 1e-5);
+  cam3.setRotationalMatrix(cam.getRotationalMatrix());
+  cam3.setTranslation(0.5, -1.0, 10.0);
+  CHECK(near(cam3.focalLength.x, 0.05, 1e-12) && near(cam3.focalLength.y, 0.05, 1e-12));
+  CHECK(cv::norm(cam.R - cam3.R) < 1e-9);
+  CHECK(cv::norm(cam.P, cam3.P, cv::NORM_INF) < 1e-6);
 }
 
 //############################################################################

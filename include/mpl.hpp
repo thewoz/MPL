@@ -40,6 +40,8 @@
 #ifndef _H_MPL_H_
 #define _H_MPL_H_
 
+#define MPL_LIB_VERSION "MPL Lib v1.0"
+
 // core
 #include <mpl/core/stdio.hpp>
 #include <mpl/core/loader.hpp>

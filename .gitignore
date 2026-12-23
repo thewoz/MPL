@@ -73,6 +73,9 @@ DerivedData/
 *UserInterfaceState.xcuserstate
 
 
+# Claude Code local settings
+/.claude/
+
 # test build artifacts
 /tests/.inc/
 /tests/test_mpl

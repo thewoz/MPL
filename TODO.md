@@ -1,8 +1,7 @@
 # TODO e limiti noti
 
 Solo il lavoro ancora da fare e i limiti documentati di MPL, ordinati per
-priorità (Alta / Media / Bassa); le voci risolte vengono tolte. Gli ID FIX-xxx
-si riferiscono alla revisione di luglio 2026.
+priorità (Media / Bassa); le voci risolte vengono tolte.
 
 ## Limiti noti
 
@@ -35,8 +34,3 @@ si riferiscono alla revisione di luglio 2026.
 - **`core/graph.hpp` e `core/params.hpp`: proprietà dei puntatori.** I nodi e i
   parametri sono puntatori che restano del chiamante; oggi è solo un contratto
   scritto nei commenti. Valutare `std::unique_ptr` (cambia l'API).
-- **Storia git.** Il file `src/curl.cpp`, eliminato, conteneva un login di
-  space-track.org con la password mascherata. Se la credenziale è reale va
-  cambiata, perché resta nella storia del repository.
-- **Tag di versione.** Il `CHANGELOG.md` descrive la `v1.0`, ma nel repository
-  il tag non c'è ancora: va creato al momento del commit.

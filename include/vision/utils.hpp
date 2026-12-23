@@ -748,8 +748,16 @@ namespace mpl::vision {
   //*****************************************************************************/
   // https://it.wikipedia.org/wiki/Pseudo-inversa
   inline cv::Mat pseudoInverse(const cv::Mat & M) {
-    // TODO: devo controllare che A è di dimensioni n×m con n <= m
-    return M.t() * (M*M.t()).inv();
+
+    if(M.empty()) {
+      fprintf(stderr, "mpl::vision::pseudoInverse() error: the matrix is empty\n");
+      abort();
+    }
+
+    // con la SVD vale per qualunque forma e rango; M^t (M M^t)^-1 richiede
+    // invece che le righe siano indipendenti
+    return M.inv(cv::DECOMP_SVD);
+
   }
 
   //*****************************************************************************/

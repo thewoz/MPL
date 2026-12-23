@@ -17,7 +17,7 @@ programs keep rewriting:
 - a Kalman filter and a non-linear least-squares solver
 - multi-view geometry: camera model, triangulation, reprojection, undistortion,
   fundamental and essential matrices
-- optional wrappers around libcurl, libssh, cfitsio / Astrometry.net, gnuplot
+- optional wrappers around libcurl, libssh, cfitsio / Astrometry.net, gnuplot,
   IBM CPLEX and Gurobi
 
 Everything lives in the `mpl` namespace. A module can be included on its own,
@@ -48,7 +48,9 @@ replaces any existing `/usr/local/include/mpl`.
 
 ### Dependencies
 
-- [OpenCV 5](https://opencv.org) (OpenCV 4 still works: `make OPENCV_PKG=opencv4 test`)
+- [OpenCV 5](https://opencv.org) (OpenCV 4 still works: `make OPENCV_PKG=opencv4 test`.
+  If both versions are installed in the same folder, the linker can pick the
+  libraries of the other one, and the build fails with undefined symbols)
 - libcurl, libssh, cfitsio, IBM CPLEX, Gurobi — only for the optional backends, see below
 
 Add the OpenCV flags to your build:
@@ -197,6 +199,8 @@ distribution of the position error (largest: 0.414 mm)
    70% -  80%    71  #########
    80% -  90%    28  ###
    90% - 100%     5  #
+
+done in 69 ms
 ```
 
 ---
@@ -255,6 +259,7 @@ the folders: `<mpl/core/...>`, `<mpl/math/...>`, `<mpl/vision/...>`.
 | `kalman` | `mpl::kalman_t` | 2D constant-velocity Kalman filter |
 | `cplex` | `mpl::cplex` | Set-cover minimization (IBM CPLEX, optional) |
 | `gurobi` | `mpl::gurobi` | The same set-cover minimization with Gurobi (optional) |
+| `solver` | `mpl::solver` | The solver chosen at compile time, CPLEX or Gurobi (optional) |
 
 ### vision
 

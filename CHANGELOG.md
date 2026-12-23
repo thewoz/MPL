@@ -1,6 +1,6 @@
 # Changelog
 
-## v1.0 — 2026-11-27
+## v1.0 — 2026-12-23
 
 First tagged release. The changes are relative to the flat layout the library
 had until June 2026 (headers directly under `include/`, no tests): the headers
@@ -12,6 +12,7 @@ library now comes with a test suite, static analysis and an example. See
 
 - **Three modules.** The headers are grouped in `core/`, `math/` and
   `vision/`, and `<mpl/mpl.hpp>` includes the whole library.
+- **`MPL_LIB_VERSION`**, defined by `<mpl/mpl.hpp>`: the version as a string.
 - **`math/solver.hpp`**: `mpl::solver::minimizeSoft()`, `minimizeHard()` and
   `name()`, the solver chosen at compile time with `MPL_WITH_CPLEX` or
   `MPL_WITH_GUROBI` (CPLEX if both are defined).
@@ -39,9 +40,13 @@ library now comes with a test suite, static analysis and an example. See
 - **`toInt()`, `toDouble()`** convert a string to a number and report a string
   that is not a number, without exceptions; **`vformat()`** formats
   printf-style into a `std::string`.
+- **OpenCV 5** is supported and is the default of the Makefile; OpenCV 4 still
+  works (`make OPENCV_PKG=opencv4`).
+- **`log::setFilePrefix()`** sets a text written before every message in the
+  log file (`"# "` makes gnuplot skip them).
 - **Example**: `src/main.cpp`, built with `make example`. It needs no input
   data.
-- **Tooling**: `make test` and `make test_asan` (232 checks on synthetic
+- **Tooling**: `make test` and `make test_asan` (249 checks on synthetic
   inputs), `make check-backends`, `make check-no-opencv`, and `make lint`
   (`cppcheck` + `clang-tidy`).
 
@@ -58,6 +63,12 @@ library now comes with a test suite, static analysis and an example. See
 - **Input validation**: empty sets, mismatched sizes, singular systems (in
   `fit`, `kabsch`) and unknown keys are reported instead of dividing by zero or
   reading out of bounds.
+- **`camera_t`**: `setCameraMatrix()`, `setProjectionMatrix()` and
+  `setRotationalMatrix()` stop with an error on a matrix of the wrong size or
+  type (it must be `CV_64F`), on a sensor size, pixel size or focal length that
+  is not positive, and on a matrix that is not a rotation (tolerance `1e-6`).
+- **`vision::pseudoInverse()`** uses the SVD: it works for a matrix of any shape
+  and rank, before only when the rows were independent.
 - Each header includes only the OpenCV module it uses (`core`, plus `imgproc`,
   `calib3d`, `ml`, `flann` or `video`), not `<opencv2/opencv.hpp>`.
 - **`mpl::io` is built on `std::filesystem`**: `expandPath`, `cp`, `name`,
@@ -67,6 +78,12 @@ library now comes with a test suite, static analysis and an example. See
 - `opt::getRange/getPoint/getSize/getListPairs` and
   `configure::getRange/getParam<cv::Point2d>` report a value that is not a
   number; before, some read it as 0 and some threw an exception.
+- **`opt::dump()`** writes the complete command that repeats the run: the
+  program name, the arguments (in quotes when empty or with spaces) and the
+  options left at their default value. The line starts with `# ` and is
+  followed by an empty one.
+- **`io::open()`** on a folder stops with an error; in reading mode it was
+  opened as an empty file.
 - `NULL` is `nullptr` throughout.
 - The library builds without warnings with `-Wall -Wextra`, also as C++20 and
   C++23.
@@ -113,6 +130,8 @@ library now comes with a test suite, static analysis and an example. See
 - `io::exists()` could throw.
 - `io::openTempFile()` ignored its `mode` argument and always used `/tmp`.
 - `histo_t::print()`, `log::init()`: the file name was cut at `PATH_MAX`.
+- `mpl::opt`: a value equal to the name of an option (`-f points` with a
+  `--points` option) was rejected as a missing argument.
 - `mpl::opt`: `-h` / `--help` was never registered, so it was rejected as an
   unknown option unless the program added it itself; `init()` now adds it.
 - `mpl::opt::init()` without arguments printed the usage and exited even when
@@ -191,5 +210,5 @@ library now comes with a test suite, static analysis and an example. See
 
 See [TODO.md](TODO.md) (in Italian). In short: developed and tested on macOS
 only, the error paths are not tested because they end in `abort()`,
-`cameraSystem`, `graph_t`, `multifit` and the curl, ssh and fits backends have
+`cameraSystem`, `params_t`, `graph_t`, `multifit` and the curl, ssh and fits backends have
 no tests.

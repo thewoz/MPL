@@ -357,14 +357,16 @@ namespace mpl {
       for(int i=1; i<argc; ++i) {
         
         // concateno gli argomenti per poi farne il dump (tra virgolette se
-        // hanno spazi, cosi' la riga si puo' rilanciare)
-        if(std::string(argv[i]).find(' ') != std::string::npos) { args.append("\""); args.append(argv[i]); args.append("\""); }
+        // sono vuoti o hanno spazi, cosi' la riga si puo' rilanciare)
+        if(argv[i][0] == '\0' || std::string(argv[i]).find(' ') != std::string::npos) { args.append("\""); args.append(argv[i]); args.append("\""); }
         else args.append(argv[i]);
         args.append(" ");
         
         if(waitForArgument) {
-          // se trovo che il prossimo argomento è un'opzione è un errore
-          if(opt::find(extractOption(argv[i]))) {
+          // se trovo che il prossimo argomento è un'opzione è un errore. Conta solo
+          // se ha il trattino: un valore può essere uguale al nome di un'opzione
+          // (es. "-f points" quando esiste anche "--points")
+          if(argv[i][0] == '-' && opt::find(extractOption(argv[i]))) {
             fprintf(stderr, "mpl::opt::init() error: the '%s' option needs an argument\n", option.c_str());
             exit(EXIT_FAILURE);
           }

@@ -25,7 +25,7 @@ Gli altri controlli:
 | `make check-backends` | **sola compilazione** (nessun link, nessuna esecuzione) dei backend opzionali curl, ssh, fits |
 | `make check-solvers` | confronto fra `math/cplex.hpp` e `math/gurobi.hpp` sugli stessi problemi (servono CPLEX e Gurobi) |
 | `make check-no-opencv` | compila ed esegue `tests/test_no_opencv.cpp` **senza** gli header di OpenCV: verifica che i moduli indipendenti (tutto `core/` tranne `fits`, più `angles`, `histogram`, `hull`, `lagrange`, `quaternion`, `rk4`, `point4d`) restino tali |
-| `make lint` | analisi statica: `cppcheck` su ogni header e `clang-tidy` (controlli in `.clang-tidy`) attraverso il programma di test, con i backend curl, ssh, fits attivi; qualunque segnalazione è un errore |
+| `make lint` | analisi statica: `cppcheck` su ogni header e `clang-tidy` (controlli in `.clang-tidy`) attraverso il programma di test e l'esempio `src/main.cpp`, con i backend curl, ssh, fits attivi; qualunque segnalazione è un errore |
 
 ### Nota sulla risoluzione degli include
 
@@ -72,7 +72,8 @@ passato ha dato un bug sta nel test della funzione a cui appartiene.
 | `io::cp`, `io::areFilesEqual` | copia identica, con altro nome, sovrascrittura |
 | `loader::load/minmax` | conta righe e somma una colonna; lista di colonne con spazio in coda |
 | `configure` (getInt/Real/Bool/String/Range/List/isDefined/isEqual/haveKey/getParam/addKey/init) | chiave→valore noto; file con spazi, chiave vuota e valore vuoto |
-| `opt::add/set/getInt/get/init` | valore di default, set/get, riga di comando vuota e con argomenti, opzione di aiuto registrata da `init` |
+| `opt::add/set/getInt/get/init` | valore di default, set/get, riga di comando vuota e con argomenti, opzione di aiuto registrata da `init`, valore uguale al nome di un'opzione |
+| `opt::dump` | argomenti vuoti e con spazi tra virgolette, opzioni lasciate al default |
 | `bimap` (insert/find/contains/erase/size) | inserimenti noti |
 | `range_t` (in/length) | intervallo noto |
 | `neighbors::byDistance/metric/topological` | vicini noti e in ordine; numero richiesto maggiore dei punti disponibili |
@@ -112,8 +113,8 @@ passato ha dato un bug sta nel test della funzione a cui appartiene.
 | `fundamentalFromProjections`, `fundamentalMatrixFromEightPoints` | residuo epipolare ≈0 |
 | `optimalTriangulation` | la riproiezione con [I\|0] dà x1 |
 | `getCameraCenter`, `epipolarLine` | centro/epipolare noti |
-| `alignment`, `isOnConic`, `pseudoInverse` | punti allineati e non, punti su una conica e non, M·M⁺ = I |
-| `camera_t` (setFocalLength/setSensor/set{Rotation,Translation}/setProjectionMatrix) | round-trip K,R,T ↔ P |
+| `alignment`, `isOnConic`, `pseudoInverse` | punti allineati e non, punti su una conica e non, M·M⁺ = I; anche con più righe che colonne e con righe dipendenti |
+| `camera_t` (setFocalLength/setSensor/set{Rotation,Translation}/setProjectionMatrix/setCameraMatrix/setRotationalMatrix) | round-trip K,R,T ↔ P; K e R da matrice, con K ritaglio di una matrice più grande |
 
 ### Quanto sono sensibili i test
 
@@ -125,7 +126,7 @@ fa fallire almeno un `CHECK`.
 
 ## Funzioni NON testate
 
-- **Backend opzionali** (`math/cplex.hpp`, `core/fits.hpp`, `core/ssh.hpp`,
+- **Backend opzionali** (`math/cplex.hpp`, `math/gurobi.hpp`, `core/fits.hpp`, `core/ssh.hpp`,
   `core/curl.hpp`): sono opt-in (`MPL_WITH_*`) e non vengono eseguiti;
   curl/ssh/fits hanno però la verifica di sola compilazione
   `make check-backends`. Fanno eccezione `math/cplex.hpp` e
@@ -139,6 +140,8 @@ fa fallire almeno un `CHECK`.
 - **Serve struttura/derivazione**: `graph_t` (funziona solo per derivazione),
   `log` (output su stdout/file, non asseribile numericamente),
   `algorithm_t` (classe base astratta), `multifit` (richiede callback f/df).
+- **Senza test, per ora**: `cameraSystem_t`, `params_t`, `clustering::gmm`,
+  `Mat4`.
 - **Solo cammini di errore**: qualunque funzione i cui unici comportamenti
   osservabili siano gli `abort()` su input invalido.
 

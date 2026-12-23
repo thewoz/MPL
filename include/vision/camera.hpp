@@ -38,6 +38,34 @@
 namespace mpl::vision {
   
   //*****************************************************************************/
+  // namespace detail
+  //*****************************************************************************/
+  namespace detail {
+
+    // la matrice deve essere rows x cols di double: i suoi elementi vengono
+    // letti direttamente come double
+    inline void checkCameraMatrix(const cv::Mat & matrix, int rows, int cols, const char * function) {
+
+      if(matrix.dims != 2 || matrix.rows != rows || matrix.cols != cols || matrix.type() != CV_64FC1) {
+        fprintf(stderr, "mpl::vision::camera_t::%s() error: the matrix must be %dx%d of type CV_64F\n", function, rows, cols);
+        abort();
+      }
+
+    }
+
+    // il confronto negato scarta anche i NaN
+    inline void checkSensor(int width, int height, double pixelsize, const char * function) {
+
+      if(width <= 0 || height <= 0 || !(pixelsize > 0.0)) {
+        fprintf(stderr, "mpl::vision::camera_t::%s() error: the sensor size and the pixel size must be positive\n", function);
+        abort();
+      }
+
+    }
+
+  } // namespace detail
+
+  //*****************************************************************************/
   // camera_t
   //*****************************************************************************/
   class camera_t {
@@ -442,10 +470,16 @@ namespace mpl::vision {
     //****************************************************************************/
     inline void setCameraMatrix(const cv::Mat & matrix, int width, int height, double pixelsize) {
       
-      //TODO:
-      //assert();
-      
-      if(((double*)matrix.data)[0] != ((double*)matrix.data)[4]) {
+      detail::checkCameraMatrix(matrix, 3, 3, "setCameraMatrix");
+      detail::checkSensor(width, height, pixelsize, "setCameraMatrix");
+
+      // at() e non data[]: la matrice puo' essere un ritaglio di un'altra
+      if(!(matrix.at<double>(0,0) > 0.0)) {
+        fprintf(stderr, "mpl::vision::camera_t::setCameraMatrix() error: the focal length must be positive\n");
+        abort();
+      }
+
+      if(matrix.at<double>(0,0) != matrix.at<double>(1,1)) {
         fprintf(stderr, "mpl::vision::camera_t::setCameraMatrix() error: fx and fy must be equal\n");
         abort();
       }
@@ -475,6 +509,9 @@ namespace mpl::vision {
     //****************************************************************************/
     inline void setProjectionMatrix(const cv::Mat & matrix, int width, int height, double pixelsize){
 
+      detail::checkCameraMatrix(matrix, 3, 4, "setProjectionMatrix");
+      detail::checkSensor(width, height, pixelsize, "setProjectionMatrix");
+
       matrix.copyTo(P);
 
       // ricava K, R, T (e le matrici GL) da P
@@ -499,8 +536,16 @@ namespace mpl::vision {
     //*****************************************************************************/
     inline void setRotationalMatrix(const cv::Mat & matrix){
       
-      //TODO:
-      //assert and if rotational matrix
+      detail::checkCameraMatrix(matrix, 3, 3, "setRotationalMatrix");
+
+      // una rotazione ha R * R^t = I e determinante +1: cv::Rodrigues non lo
+      // controlla, e su un'altra matrice da' un risultato sbagliato
+      const cv::Mat RRt = matrix * matrix.t();
+
+      if(!(cv::norm(RRt, cv::Mat::eye(3, 3, CV_64F), cv::NORM_INF) <= 1e-6) || cv::determinant(matrix) < 0.0) {
+        fprintf(stderr, "mpl::vision::camera_t::setRotationalMatrix() error: the matrix is not a rotation\n");
+        abort();
+      }
 
       cv::Rodrigues(matrix, R);
     
